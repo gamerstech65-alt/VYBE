@@ -69,3 +69,25 @@ drop policy if exists "VYBE admins can delete comments" on public.comments;
 create policy "VYBE admins can delete comments"
 on public.comments for delete to authenticated
 using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
+
+
+-- Admins can inspect private Watch Rooms and their member/chat records.
+drop policy if exists "VYBE admins can view all Watch Rooms" on public.watch_rooms;
+create policy "VYBE admins can view all Watch Rooms"
+on public.watch_rooms for select to authenticated
+using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
+
+drop policy if exists "VYBE admins can view all Watch Room messages" on public.watch_room_messages;
+create policy "VYBE admins can view all Watch Room messages"
+on public.watch_room_messages for select to authenticated
+using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
+
+drop policy if exists "VYBE admins can view all Watch Room members" on public.watch_room_members;
+create policy "VYBE admins can view all Watch Room members"
+on public.watch_room_members for select to authenticated
+using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
+
+drop policy if exists "VYBE admins can view all LINK messages" on public.link_messages;
+create policy "VYBE admins can view all LINK messages"
+on public.link_messages for select to authenticated
+using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
