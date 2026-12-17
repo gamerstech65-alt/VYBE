@@ -28,10 +28,24 @@ async function loadLinkExperiences(){
   box.innerHTML="";
   for(const room of data){
     const card=document.createElement("div");card.className="room-card";
-    card.innerHTML='<h3>'+esc(room.title)+'</h3><p>'+esc(room.description||"Open experience")+'</p><div class="room-card-actions"><button class="btn primary">Join experience</button><span class="muted" style="font-size:12px">'+roomTime(room.created_at)+'</span></div>';
-    card.querySelector("button").onclick=()=>openLinkExperience(room);
+    const isOwner=room.created_by===currentUser().id;
+    card.innerHTML='<h3>'+esc(room.title)+'</h3><p>'+esc(room.description||"Open experience")+'</p><div class="room-card-actions"><button class="btn primary join-room">Join experience</button>'+(isOwner?'<button class="btn delete-room" type="button">Delete</button>':'')+'<span class="muted" style="font-size:12px">'+roomTime(room.created_at)+'</span></div>';
+    card.querySelector(".join-room").onclick=()=>openLinkExperience(room);
+    const deleteButton=card.querySelector(".delete-room");
+    if(deleteButton)deleteButton.onclick=()=>deleteLinkExperience(room,deleteButton);
     box.append(card);
   }
+}
+
+async function deleteLinkExperience(room,button){
+  if(room.created_by!==currentUser()?.id){notify("Only the creator can delete this experience.");return;}
+  if(!confirm('Delete "'+room.title.replace(/"/g,'\\"')+'" and its community chat? This cannot be undone.'))return;
+  button.disabled=true;button.textContent="Deleting…";
+  const {data,error}=await supabase.from("link_experiences").delete()
+    .eq("id",room.id).eq("created_by",currentUser().id).select("id");
+  if(error||!data?.length){button.disabled=false;button.textContent="Delete";notify("Could not delete experience: "+(error?.message||"database permission denied"));return;}
+  if(activeLinkId===room.id){activeLinkId=null;if(linkChannel){await supabase.removeChannel(linkChannel);linkChannel=null;}el("linkRoomPanel").hidden=true;}
+  notify("Community experience deleted.");await loadLinkExperiences();
 }
 
 async function createLinkExperience(event){
@@ -122,8 +136,9 @@ async function loadWatchRooms(){
   box.innerHTML="";
   data.forEach(room=>{
     const card=document.createElement("div");card.className="room-card";
-    card.innerHTML='<h3>'+esc(room.title)+' '+(room.is_private?'🔒':'🌐')+'</h3><p>'+(room.is_private?'Private Watch Room':'Public Watch Room')+' · '+roomTime(room.created_at)+'</p><div class="room-card-actions"><button class="btn primary">'+(room.is_private?'Open room':'Join room')+'</button></div>';
-    card.querySelector("button").onclick=async()=>{
+    const isOwner=room.created_by===currentUser().id;
+    card.innerHTML='<h3>'+esc(room.title)+' '+(room.is_private?'🔒':'🌐')+'</h3><p>'+(room.is_private?'Private Watch Room':'Public Watch Room')+' · '+roomTime(room.created_at)+'</p><div class="room-card-actions"><button class="btn primary join-room">'+(room.is_private?'Open room':'Join room')+'</button>'+(isOwner?'<button class="btn delete-room" type="button">Delete</button>':'')+'</div>';
+    card.querySelector(".join-room").onclick=async()=>{
       let code=null;
       if(room.is_private&&room.created_by!==currentUser().id)code=prompt("Enter the private room invite code:");
       if(room.is_private&&room.created_by!==currentUser().id&&!code)return;
@@ -131,8 +146,20 @@ async function loadWatchRooms(){
       if(joinError){notify(joinError.message);return;}
       openWatchRoom(room);
     };
+    const deleteButton=card.querySelector(".delete-room");
+    if(deleteButton)deleteButton.onclick=()=>deleteWatchRoom(room,deleteButton);
     box.append(card);
   });
+}
+async function deleteWatchRoom(room,button){
+  if(room.created_by!==currentUser()?.id){notify("Only the creator can delete this Watch Room.");return;}
+  if(!confirm('Delete "'+room.title.replace(/"/g,'\\"')+'" and its Watch Room chat? This cannot be undone.'))return;
+  button.disabled=true;button.textContent="Deleting…";
+  const {data,error}=await supabase.from("watch_rooms").delete()
+    .eq("id",room.id).eq("created_by",currentUser().id).select("id");
+  if(error||!data?.length){button.disabled=false;button.textContent="Delete";notify("Could not delete Watch Room: "+(error?.message||"database permission denied"));return;}
+  if(activeWatchId===room.id){activeWatchId=null;if(watchChannel){await supabase.removeChannel(watchChannel);watchChannel=null;}el("watchPlayer").src="";el("watchRoomPanel").hidden=true;}
+  notify("Watch Room deleted.");await loadWatchRooms();
 }
 async function createWatchRoom(event){
   event.preventDefault();if(!requireRoomLogin())return;
