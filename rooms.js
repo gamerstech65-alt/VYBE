@@ -38,7 +38,7 @@ async function createLinkExperience(event){
   event.preventDefault();
   if(!requireRoomLogin())return;
   const form=event.currentTarget,button=form.querySelector("button[type=submit]");
-  const title=form.title.value.trim(),description=form.description.value.trim();
+  const title=form.elements.namedItem("title").value.trim(),description=form.elements.namedItem("description").value.trim();
   if(title.length<3){notify("Give your experience a title (at least 3 characters).");return;}
   button.disabled=true;
   const {data,error}=await supabase.from("link_experiences")
@@ -137,8 +137,8 @@ async function loadWatchRooms(){
 async function createWatchRoom(event){
   event.preventDefault();if(!requireRoomLogin())return;
   const form=event.currentTarget,button=form.querySelector("button[type=submit]");
-  const title=form.title.value.trim(),video_url=form.video_url.value.trim();
-  const is_private=form.visibility.value==="private",invite_code=form.invite_code.value.trim();
+  const title=form.elements.namedItem("title").value.trim(),video_url=form.elements.namedItem("video_url").value.trim();
+  const is_private=form.elements.namedItem("visibility").value==="private",invite_code=form.elements.namedItem("invite_code").value.trim();
   if(!youtubeEmbed(video_url)){notify("Enter a valid video URL beginning with https://");return;}
   if(is_private&&invite_code.length<4){notify("Private room invite code must be at least 4 characters.");return;}
   button.disabled=true;
