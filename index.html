@@ -179,6 +179,48 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* VYBE premium motion layer — subtle, fast and touch-friendly */
+@keyframes vybeFadeUp{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes vybeSoftPop{0%{opacity:0;transform:scale(.94)}65%{opacity:1;transform:scale(1.015)}100%{transform:scale(1)}}
+@keyframes vybeGlowSweep{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes vybeStoryPulse{0%,100%{filter:saturate(1);box-shadow:0 0 0 0 #9b72f200}50%{filter:saturate(1.18);box-shadow:0 0 0 4px #9b72f21a}}
+@keyframes vybeFloatIn{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.view.active .panel{animation:vybeFadeUp .42s cubic-bezier(.2,.75,.25,1) both}
+.view.active .panel:nth-child(2){animation-delay:.045s}
+.view.active .panel:nth-child(3){animation-delay:.09s}
+.view.active .panel:nth-child(4){animation-delay:.13s}
+.view.active .post{animation:vybeFloatIn .38s cubic-bezier(.2,.75,.25,1) both}
+.view.active .post:nth-of-type(2){animation-delay:.035s}
+.view.active .post:nth-of-type(3){animation-delay:.07s}
+.view.active .post:nth-of-type(4){animation-delay:.1s}
+.story-ring{transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s;animation:vybeStoryPulse 3.8s ease-in-out infinite}
+.story:hover .story-ring,button.story:focus-visible .story-ring{transform:scale(1.07);filter:saturate(1.2)}
+.avatar{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s}
+button:has(>.avatar):hover>.avatar,.avatar-btn:hover .avatar{transform:scale(1.055);box-shadow:0 5px 18px #6d3df52e}
+.header-quick,.iconbtn,.side-link,.bottomnav button,.post-actions button,.chat-row,.notice-row{transition:transform .2s cubic-bezier(.2,.8,.2,1),background .22s,color .22s,box-shadow .22s}
+.header-quick:hover,.iconbtn:hover{transform:translateY(-2px);background:#6d3df510}
+.side-link:active,.post-actions button:active,.header-quick:active{transform:scale(.94)}
+.bottomnav button:active{transform:translateY(2px) scale(.93)}
+.primary,.follow-button{position:relative;overflow:hidden;isolation:isolate;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,filter .22s}
+.primary:hover,.follow-button:not(.following):hover{transform:translateY(-2px);box-shadow:0 8px 22px #6d3df538;filter:saturate(1.12)}
+.primary:active,.follow-button:active{transform:scale(.96)}
+.primary:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 20%,#ffffff35 48%,transparent 72%);background-size:220% 100%;background-position:100% 0;transition:background-position .65s ease}
+.primary:hover:before{background-position:-120% 0}
+.modal{animation:vybeSoftPop .26s cubic-bezier(.2,.8,.2,1) both}
+.modal-backdrop{animation:vybeFadeUp .18s ease both}
+.toast{animation:vybeFloatIn .25s cubic-bezier(.2,.8,.2,1) both}
+.chat-row:hover,.notice-row:hover{transform:translateX(3px)}
+.post-art,.post-photos img{transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s}
+.post-art:hover{filter:saturate(1.08);transform:scale(1.008)}
+.post-photos img:hover{transform:scale(1.012)}
+input,textarea,.search{transition:border-color .2s,box-shadow .2s,background .2s}
+input:focus,textarea:focus,.search:focus{box-shadow:0 0 0 3px #6d3df51a}
+@media(prefers-reduced-motion:reduce){
+ .view.active .panel,.view.active .post,.story-ring,.modal,.modal-backdrop,.toast{animation:none!important}
+ .primary:before{display:none}
+}
+
 </style>
 </head>
 <body>
