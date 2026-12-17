@@ -1,4 +1,4 @@
-plugins { id "com.android.application" }
+plugins { id "com.android.application"; id "com.google.gms.google-services" }
 
 def webDir = layout.buildDirectory.dir("generated/webAssets")
 def copyWeb = tasks.register("copyWeb", Sync) {
@@ -19,3 +19,9 @@ android {
     sourceSets.main.assets.srcDir webDir
 }
 tasks.named("preBuild") { dependsOn copyWeb }
+
+
+dependencies {
+    implementation platform("com.google.firebase:firebase-bom:35.3.0")
+    implementation "com.google.firebase:firebase-messaging"
+}
