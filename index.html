@@ -105,6 +105,12 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 [data-theme=dark] .profile-info .avatar{border-color:#110c22}
 .vbadge{display:inline-grid;place-items:center;width:17px;height:17px;margin-left:5px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:11px;font-weight:900;vertical-align:middle;box-shadow:0 0 10px #1d9bf080}
 .report-row{padding:12px 0;border-bottom:1px solid var(--line)}.report-row p{margin:6px 0 10px;overflow-wrap:anywhere;white-space:pre-wrap}
+.story-view{position:fixed;inset:0;z-index:6000;display:flex;flex-direction:column;color:#fff;padding:14px}
+.story-bars{display:flex;gap:4px}.story-bars i{flex:1;height:3px;border-radius:3px;background:#ffffff40}.story-bars i.on{background:#fff}
+.story-head{display:flex;align-items:center;gap:8px;margin-top:12px}.story-head b{flex:1}.story-head button{border:0;background:#0003;color:#fff;border-radius:20px;padding:9px 13px}
+.story-body{flex:1;display:grid;place-items:center;text-align:center;font-size:27px;font-weight:800;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap;padding:20px;min-width:0;cursor:pointer}
+.story-reply{display:flex;gap:8px}.story-reply input{flex:1;min-width:0;border:1px solid #fff5;border-radius:26px;background:#0002;color:#fff;padding:13px 16px;outline:none}.story-reply input::placeholder{color:#fffb}.story-reply button{border:0;border-radius:26px;padding:0 17px;background:#fff;color:#222;font-weight:750}
+.swatches{display:flex;gap:10px;margin:4px 0 16px}.swatches button{width:36px;height:36px;border-radius:50%;border:3px solid transparent}.swatches button.on{border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -127,6 +133,7 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 
 <main>
 <section class="view active" id="view-home">
+<div class="panel" id="storiesPanel" hidden><div class="strip-title">Stories</div><div class="stories" id="storyStrip"></div></div>
 <div class="panel" id="peoplePanel" hidden><div class="strip-title">Tap to message</div><div class="stories" id="peopleStrip"></div></div>
 <div class="panel"><div class="compose"><div class="compose-row"><div class="avatar" id="composeAvatar">V</div><textarea id="postText" placeholder="What's happening in your world?"></textarea></div><div class="compose-bottom"><div class="compose-tools"><span>Text post</span></div><button class="btn primary" onclick="createPost('postText')">Post</button></div></div></div>
 <div class="panel"><div class="feed-tabs"><button class="feed-tab on" data-feed="all">For you</button><button class="feed-tab" data-feed="following">Following</button></div><div id="feed"><div class="empty">Loading your feed...</div></div></div>
@@ -241,6 +248,51 @@ async function openAdminPanel(){
   row.append(who,text,del,keep);box.append(row)});
 }
 window.openAdminPanel=openAdminPanel;
+const STORY_BG=['linear-gradient(150deg,#6d3df5,#e0489e)','linear-gradient(150deg,#0f766e,#22d3ee)','linear-gradient(150deg,#be123c,#fb923c)','linear-gradient(150deg,#1e1b4b,#7c3aed)','linear-gradient(150deg,#111,#3f3f46)'];
+async function loadStories(){
+ if(!window.vybeSession)return;const me=window.vybeSession.user.id,panel=$('storiesPanel');
+ const {data,error}=await supabase.from('stories').select('id,user_id,content,bg,created_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(300);
+ if(error){panel.hidden=true;return}
+ panel.hidden=false;
+ const groups=new Map();(data||[]).forEach(x=>{if(!groups.has(x.user_id))groups.set(x.user_id,[]);groups.get(x.user_id).push(x)});
+ let people=[];if(groups.size){const r=await supabase.from('profiles').select('id,username,display_name').in('id',[...groups.keys()]);people=r.data||[]}
+ const map=new Map(people.map(p=>[p.id,p])),strip=$('storyStrip');strip.innerHTML='';
+ const add=(symbol,label,fn)=>{const b=document.createElement('button');b.className='story';const ring=document.createElement('div');ring.className='story-ring';const inner=document.createElement('div');inner.className='story-inner';inner.textContent=symbol;ring.append(inner);const n=document.createElement('div');n.className='story-name';n.textContent=label;b.append(ring,n);b.onclick=fn;strip.append(b)};
+ add('＋','Add story',createStory);
+ [...groups.keys()].sort((a,b)=>(b===me)-(a===me)).forEach(id=>{const p=map.get(id)||{id,username:'member'};add(avatarText(p.username),id===me?'Your story':(p.display_name||p.username),()=>viewStories(groups.get(id),{...p,id}))});
+}
+function createStory(){
+ const modal=document.createElement('div');modal.className='modal-backdrop';
+ modal.innerHTML='<form class="modal"><button type="button" class="modal-close" aria-label="Close">×</button><h2>New story</h2><textarea class="field" rows="4" maxlength="500" placeholder="What\'s your vybe today?"></textarea><div class="swatches"></div><p class="muted" style="font-size:12px">Disappears after 24 hours.</p><button class="btn primary" type="submit">Share story</button></form>';
+ let bg=0;const sw=modal.querySelector('.swatches');
+ STORY_BG.forEach((g,i)=>{const b=document.createElement('button');b.type='button';b.style.background=g;b.setAttribute('aria-label','Colour '+(i+1));if(!i)b.className='on';b.onclick=()=>{bg=i;[...sw.children].forEach(x=>x.classList.toggle('on',x===b))};sw.append(b)});
+ modal.querySelector('.modal-close').onclick=()=>modal.remove();
+ modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const content=modal.querySelector('textarea').value.trim();if(!content){toast('Write something first.');return}
+  const {error}=await supabase.from('stories').insert({content,bg});
+  if(error){toast('Story failed: '+error.message);return}
+  modal.remove();toast('Story shared!');loadStories()};
+ document.body.append(modal);
+}
+function viewStories(list,person){
+ const me=window.vybeSession.user.id;let i=0;
+ const v=document.createElement('div');v.className='story-view';
+ v.innerHTML='<div class="story-bars"></div><div class="story-head"><b></b><button data-del hidden>Delete</button><button data-close aria-label="Close">✕</button></div><div class="story-body"></div><form class="story-reply"><input maxlength="1000" placeholder="Reply to story..."><button>Send</button></form>';
+ const q=x=>v.querySelector(x);
+ const draw=()=>{const st=list[i];v.style.background=STORY_BG[st.bg]||STORY_BG[0];q('.story-body').textContent=st.content;q('.story-bars').innerHTML=list.map((_,n)=>'<i class="'+(n<=i?'on':'')+'"></i>').join('');q('b').textContent=(person.display_name||person.username)+' · '+new Date(st.created_at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
+ q('.story-body').onclick=e=>{if(e.clientX<innerWidth/3)i=Math.max(0,i-1);else if(i<list.length-1)i++;else{v.remove();return}draw()};
+ q('[data-close]').onclick=()=>v.remove();
+ q('[data-del]').hidden=!(person.id===me||isAdmin);
+ q('[data-del]').onclick=async e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';return}
+  const {data,error}=await supabase.from('stories').delete().eq('id',list[i].id).select('id');
+  if(error||!data?.length){toast('Could not delete: '+(error?.message||'blocked by your database rules'));return}
+  v.remove();toast('Story deleted.');loadStories()};
+ if(person.id===me)q('.story-reply').remove();
+ else q('.story-reply').onsubmit=async e=>{e.preventDefault();const t=q('input').value.trim();if(!t)return;
+  const {error}=await supabase.from('messages').insert({sender_id:me,receiver_id:person.id,content:'Replied to your story: “'+list[i].content.slice(0,80)+'”\n'+t});
+  if(error){toast('Reply failed: '+error.message);return}
+  v.remove();toast('Reply sent.')};
+ draw();document.body.append(v);
+}
 async function refreshProfileCounts(userId){
  const [f1,f2]=await Promise.all([
   supabase.from('follows').select('*',{count:'exact',head:true}).eq('following_id',userId),
@@ -271,7 +323,7 @@ async function refreshAuth(){
  authArea.innerHTML='<span style="font-weight:750;color:var(--purple)">@'+safe(username)+'</span><button class="btn soft" id="logoutBtn">Log Out</button>';
  $('logoutBtn').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){toast('Logout failed: '+error.message);return}location.reload()});
  await Promise.all([refreshProfileCounts(session.user.id),loadRoles(session.user.id)]);
- await Promise.all([loadFeed(),loadPeople(),loadMyProfile(),loadConversations(),loadNotifications()]);
+ await Promise.all([loadFeed(),loadStories(),loadPeople(),loadMyProfile(),loadConversations(),loadNotifications()]);
  subscribeToUpdates();
  openSharedPost();
 }
@@ -557,14 +609,14 @@ function toggleMessageActions(m,bubble,mine){
  const input=$('messageInput');
  if(dmRepliesSupported)add('↩ Reply',()=>{if(composeState?.kind==='edit')input.value='';setComposeMode({kind:'reply',msg:m});input.focus()});
  if(mine)add('✎ Edit',()=>{setComposeMode({kind:'edit',msg:m});input.value=m.content;input.focus()});
- if(mine)add('🗑 Delete',()=>deleteMessage(m));
+ if(mine)add('↶ Unsend',()=>deleteMessage(m));
  add('⧉ Copy',async()=>{try{await navigator.clipboard.writeText(m.content);toast('Copied.')}catch{toast('Copy is not available.')}});
  if(!mine)add('⚑ Report',()=>reportMessage(m));
  bubble.after(bar);bar.scrollIntoView({block:'nearest'});
 }
 function deleteMessage(m){
  const modal=document.createElement('div');modal.className='modal-backdrop';
- modal.innerHTML='<div class="modal"><h2>Delete this message?</h2><p class="muted">It will be deleted for both of you. This cannot be undone.</p><div style="display:flex;gap:8px"><button class="btn soft" data-no>Cancel</button><button class="btn primary" data-yes>Delete</button></div></div>';
+ modal.innerHTML='<div class="modal"><h2>Unsend this message?</h2><p class="muted">It will be deleted for both of you. This cannot be undone.</p><div style="display:flex;gap:8px"><button class="btn soft" data-no>Cancel</button><button class="btn primary" data-yes>Unsend</button></div></div>';
  modal.querySelector('[data-no]').onclick=()=>modal.remove();
  modal.querySelector('[data-yes]').onclick=async e=>{e.target.disabled=true;
   const {data,error}=await supabase.from('messages').delete().eq('id',m.id).eq('sender_id',window.vybeSession.user.id).select('id');
@@ -572,7 +624,7 @@ function deleteMessage(m){
   if(error){toast('Delete failed: '+error.message);return}
   if(!data?.length){toast('Delete was blocked by your database rules.');return}
   if(composeState?.msg.id===m.id){if(composeState.kind==='edit')$('messageInput').value='';setComposeMode(null)}
-  await loadChatMessages();await loadConversations();toast('Message deleted.')};
+  await loadChatMessages();await loadConversations();toast('Message unsent.')};
  document.body.append(modal);
 }
 async function loadChatMessages(){
