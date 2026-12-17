@@ -214,3 +214,27 @@ begin
   alter publication supabase_realtime add table public.watch_room_messages;
 exception when duplicate_object then null;
 end $$;
+
+
+-- Follow-up helpers/policies for private-room discovery and owner auto-join.
+drop policy if exists "users join public watch rooms" on public.watch_room_members;
+create policy "users join public watch rooms" on public.watch_room_members
+for insert to authenticated with check (
+  user_id = auth.uid() and (
+    exists (select 1 from public.watch_rooms r where r.id = room_id and r.is_private = false)
+    or exists (select 1 from public.watch_rooms r where r.id = room_id and r.created_by = auth.uid())
+  )
+);
+
+create or replace function public.vybe_join_watch_room_by_code(p_invite_code text)
+returns jsonb language plpgsql security definer set search_path = public
+as $$
+declare v_room_id uuid;
+begin
+  select id into v_room_id from public.watch_rooms
+    where is_private = true and invite_code = p_invite_code;
+  if v_room_id is null then raise exception 'Invalid private room invite code.'; end if;
+  return public.vybe_join_watch_room(v_room_id, p_invite_code);
+end;
+$$;
+grant execute on function public.vybe_join_watch_room_by_code(text) to authenticated;
