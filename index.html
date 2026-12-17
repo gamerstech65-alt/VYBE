@@ -221,6 +221,13 @@ input:focus,textarea:focus,.search:focus{box-shadow:0 0 0 3px #6d3df51a}
  .primary:before{display:none}
 }
 
+
+/* Remove the browser's blue tap flash on touch devices without hiding keyboard focus. */
+*{-webkit-tap-highlight-color:transparent}
+button,a,[role="button"],input,textarea{-webkit-tap-highlight-color:transparent}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+
 </style>
 </head>
 <body>
