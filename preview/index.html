@@ -251,6 +251,26 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-off
  body.chat-open #view-messages.active{animation:none!important;transform:none!important}
 }
 
+
+/* Chat is mounted at body level to escape view/container clipping */
+@media(max-width:650px){
+ body.chat-open #chatPanel:not([hidden]){
+  position:fixed!important;inset:0!important;width:100vw!important;
+  height:100vh!important;height:100dvh!important;max-height:none!important;
+  z-index:100000!important;display:block!important;overflow:hidden!important;
+  margin:0!important;padding:0!important;background:var(--bg)!important;
+ }
+ body.chat-open #chatPanel .chat-window{
+  width:100%!important;height:100%!important;height:100dvh!important;
+  min-height:0!important;max-height:none!important;border-radius:0!important;
+  display:flex!important;flex-direction:column!important;
+ }
+ body.chat-open #chatPanel .chat-messages{
+  flex:1 1 0!important;min-height:0!important;max-height:none!important;
+  overflow-y:auto!important;
+ }
+}
+
 </style>
 </head>
 <body>
@@ -954,10 +974,10 @@ window.loadConversations=loadConversations;
 $('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLowerCase();document.querySelectorAll('#chatList .chat-row').forEach(r=>r.style.display=r.dataset.search.includes(t)?'':'none');document.querySelectorAll('#chatList .chat-row').forEach(r=>r.hidden=false)});
 
   async function openChat(person){
- if(!requireUser())return;activeChatUser=person;document.body.classList.add('chat-open');const panel=$('chatPanel');panel.hidden=false;
+ if(!requireUser())return;activeChatUser=person;document.body.classList.add('chat-open');const panel=$('chatPanel');if(!panel.__vybeHome)panel.__vybeHome=panel.parentNode;document.body.appendChild(panel);panel.hidden=false;
  panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b></div><div class="chat-messages" id="chatMessages">Loading messages...</div><div class="quick"><button type="button">👋</button><button type="button">😂</button><button type="button">❤️</button><button type="button">🔥</button></div><div class="compose-mode" id="composeMode" hidden><span></span><button type="button" aria-label="Cancel">×</button></div><div class="dm-pending" id="dmPending" hidden></div><form class="chat-send" id="chatSend"><button type="button" class="chat-cam" id="chatCam" aria-label="Send a photo">📷</button><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary" aria-label="Send">➤</button></form></div>`;
  panel.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{const i=$('messageInput');i.value+=b.textContent;i.focus()});
- $('backChats').onclick=()=>{panel.hidden=true;document.body.classList.remove('chat-open');activeChatUser=null;loadConversations()};
+ $('backChats').onclick=()=>{panel.hidden=true;if(panel.__vybeHome)panel.__vybeHome.appendChild(panel);document.body.classList.remove('chat-open');activeChatUser=null;loadConversations()};
  paintBadge(panel.querySelector('.chat-top b'),person.id);paintAvatar(panel.querySelector('.chat-top .avatar'),person.id);
  setDmPhoto(null);$('chatCam').hidden=!dmPhotosSupported;$('chatCam').onclick=pickDmPhoto;
  setComposeMode(null);
