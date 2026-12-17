@@ -229,6 +229,28 @@ button,a,[role="button"],input,textarea{-webkit-tap-highlight-color:transparent}
 button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
 
+
+/* VYBE mobile DM overlay sizing fix */
+@media(max-width:650px){
+ body.chat-open :is(.topbar,.bottomnav){display:none!important}
+ body.chat-open #chatPanel:not([hidden]){
+  position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-height:none!important;z-index:100000!important;display:block!important;
+  overflow:hidden!important;background:var(--bg)!important;margin:0!important;padding:0!important;
+ }
+ body.chat-open #chatPanel .chat-window{
+  display:flex!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+  margin:0!important;border-radius:0!important;overflow:hidden!important;
+ }
+ body.chat-open #chatPanel .chat-messages{
+  display:flex!important;flex:1 1 auto!important;min-height:0!important;
+  max-height:none!important;overflow-y:auto!important;
+ }
+ body.chat-open #view-messages.active{animation:none!important;transform:none!important}
+}
+
 </style>
 </head>
 <body>
