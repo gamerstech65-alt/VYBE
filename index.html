@@ -612,6 +612,17 @@ async function refreshProfileCounts(userId){
  if(!f2.error)$('myFollowing').textContent=f2.count??0;
 }
 
+
+async function syncVybePushToken(userId){
+ try{
+  if(!window.VybeNative?.getFcmToken)return;
+  const token=window.VybeNative.getFcmToken();
+  if(!token){setTimeout(()=>syncVybePushToken(userId),2500);return}
+  const {error}=await supabase.from('device_tokens').upsert({token,user_id:userId,platform:'android',updated_at:new Date().toISOString()},{onConflict:'token'});
+  if(error)console.warn('Push token registration:',error.message);
+ }catch(e){console.warn('Push token sync:',e)}
+}
+
 async function refreshAuth(){
  const {data,error}=await supabase.auth.getSession();
  if(error){console.error('Session check:',error);toast('Could not check login session.');return}
