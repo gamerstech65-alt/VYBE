@@ -89,9 +89,16 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
+        s.setSupportMultipleWindows(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         web.addJavascriptInterface(new NativeBridge(), "VybeNative");
+        web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
         FirebaseMessaging.getInstance().getToken().addOnSuccessListener(token ->
                 getSharedPreferences("vybe_push", MODE_PRIVATE).edit().putString("fcm_token", token).apply());
         if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -139,7 +146,17 @@ public class MainActivity extends Activity {
                 if (!HOST.equals(u.getHost())) return null;
                 String path = u.getPath();
                 if (path == null || path.equals("/")) path = "/index.html";
-                String mime = path.endsWith(".js") ? "text/javascript" : "text/html";
+                String lower = path.toLowerCase(java.util.Locale.ROOT);
+                String mime = lower.endsWith(".js") ? "text/javascript"
+                        : lower.endsWith(".css") ? "text/css"
+                        : lower.endsWith(".json") ? "application/json"
+                        : lower.endsWith(".svg") ? "image/svg+xml"
+                        : lower.endsWith(".png") ? "image/png"
+                        : lower.endsWith(".jpg") || lower.endsWith(".jpeg") ? "image/jpeg"
+                        : lower.endsWith(".webp") ? "image/webp"
+                        : lower.endsWith(".woff2") ? "font/woff2"
+                        : lower.endsWith(".woff") ? "font/woff"
+                        : lower.endsWith(".ttf") ? "font/ttf" : "text/html";
                 try {
                     return new WebResourceResponse(mime, "utf-8", getAssets().open("www" + path));
                 } catch (IOException e) {
@@ -169,8 +186,10 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        if (state == null || web.restoreState(state) == null)
-            web.loadUrl(LIVE);
+        if (state == null || web.restoreState(state) == null) {
+            usingBundled = true;
+            web.loadUrl(BUNDLED);
+        }
     }
 
     @Override
