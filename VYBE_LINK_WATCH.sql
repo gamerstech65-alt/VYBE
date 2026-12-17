@@ -243,3 +243,35 @@ grant execute on function public.vybe_join_watch_room_by_code(text) to authentic
 
 -- Compatibility for databases where the first version was already applied.
 alter table public.link_messages add column if not exists identity_label text not null default 'VYBE member';
+
+
+-- Enforce participant-selected identity labels server-side.
+create or replace function public.vybe_set_link_message_identity()
+returns trigger language plpgsql security definer set search_path = public
+as $$
+declare v_mode text; v_username text;
+begin
+  select identity_mode into v_mode from public.link_participants
+    where experience_id=new.experience_id and user_id=new.user_id;
+  if v_mode = 'anonymous' then
+    new.identity_label := 'Anonymous';
+  else
+    select coalesce(display_name, username, 'VYBE member') into v_username
+      from public.profiles where id=new.user_id;
+    new.identity_label := coalesce(v_username, 'VYBE member');
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists vybe_link_message_identity on public.link_messages;
+create trigger vybe_link_message_identity
+before insert on public.link_messages
+for each row execute function public.vybe_set_link_message_identity();
+
+grant select, insert, update on public.link_experiences to authenticated;
+grant select, insert, update on public.link_participants to authenticated;
+grant select, insert on public.link_messages to authenticated;
+grant select, insert, update on public.watch_rooms to authenticated;
+grant select, insert, update on public.watch_room_members to authenticated;
+grant select, insert on public.watch_room_messages to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
