@@ -148,10 +148,10 @@ async function loadWatchRooms(){
     card.innerHTML='<h3>'+esc(room.title)+' '+(room.is_private?'🔒':'🌐')+'</h3><p>'+(room.is_private?'Private Watch Room':'Public Watch Room')+' · '+roomTime(room.created_at)+'</p><div class="room-card-actions"><button class="btn primary join-room">'+(room.is_private?'Open room':'Join room')+'</button>'+(canDelete?'<button class="btn delete-room" type="button">Delete</button>':'')+'</div>';
     card.querySelector(".join-room").onclick=async()=>{
       let code=null;
-      if(room.is_private&&room.created_by!==currentUser().id)code=prompt("Enter the private room invite code:");
-      if(room.is_private&&room.created_by!==currentUser().id&&!code)return;
-      const {error:joinError}=await supabase.rpc("vybe_join_watch_room",{p_room_id:room.id,p_invite_code:code});
-      if(joinError){notify(joinError.message);return;}
+      const admin=window.vybeIsAdmin===true;
+      if(room.is_private&&room.created_by!==currentUser().id&&!admin)code=prompt("Enter the private room invite code:");
+      if(room.is_private&&room.created_by!==currentUser().id&&!admin&&!code)return;
+      if(!(admin&&room.is_private&&room.created_by!==currentUser().id)){const {error:joinError}=await supabase.rpc("vybe_join_watch_room",{p_room_id:room.id,p_invite_code:code});if(joinError){notify(joinError.message);return;}}
       openWatchRoom(room);
     };
     const deleteButton=card.querySelector(".delete-room");
