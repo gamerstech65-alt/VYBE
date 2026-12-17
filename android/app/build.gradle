@@ -2,7 +2,7 @@ plugins { id "com.android.application"; id "com.google.gms.google-services" }
 
 def webDir = layout.buildDirectory.dir("generated/webAssets")
 def copyWeb = tasks.register("copyWeb", Sync) {
-    from(rootProject.file("..")) { include "index.html", "Login.html", "Register.html", "supabase.js" }
+    from(rootProject.file("..")) { include "index.html", "Login.html", "Register.html", "supabase.js", "calls.js" }
     into webDir.map { it.dir("www") }
 }
 
