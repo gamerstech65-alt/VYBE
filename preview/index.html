@@ -1067,7 +1067,7 @@ async function loadChatMessages(){
 function updateHeaderUnread(rows){
  const unread=(rows||[]).filter(n=>!n.is_read);
  const messageCount=unread.filter(n=>String(n.type||'').toLowerCase()==='message').length;
- const notificationCount=unread.filter(n=>String(n.type||'').toLowerCase()!=='message').length;
+ const notificationCount=unread.length;
  const setBadge=(button,count,label)=>{
   if(!button)return;
   let badge=button.querySelector('.unread-count');
@@ -1088,7 +1088,7 @@ function updateHeaderUnread(rows){
 }
 async function loadNotifications(){
  if(!requireUser())return;const box=$('notificationsList');box.innerHTML='<div class="empty">Loading notifications...</div>';
- const {data:rows,error}=await supabase.from('notifications').select('id,actor_id,type,entity_id,message,is_read,created_at').eq('recipient_id',window.vybeSession.user.id).order('created_at',{ascending:false}).limit(80);
+ const {data:rows,error}=await supabase.from('notifications').select('id,actor_id,type,entity_id,message,is_read,created_at').eq('recipient_id',window.vybeSession.user.id).order('created_at',{ascending:false});
  if(error){box.textContent='Could not load notifications: '+error.message;return}updateHeaderUnread(rows||[]);
  if(!rows?.length){box.innerHTML='<div class="empty">You are all caught up. 💜</div>';return}
  const ids=[...new Set(rows.map(n=>n.actor_id).filter(Boolean))];let profiles=[];if(ids.length){const r=await supabase.from('profiles').select('id,username,display_name').in('id',ids);profiles=r.data||[]}
