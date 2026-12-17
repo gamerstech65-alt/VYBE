@@ -11,7 +11,21 @@ import java.io.IOException;
 
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
+    private static final String LIVE = "https://gamerstech65-alt.github.io/VYBE/";
+    private static final String BUNDLED = "https://" + HOST + "/index.html";
     private WebView web;
+    private boolean usingBundled = false;
+
+    private static boolean isLive(Uri u) {
+        return "https".equals(u.getScheme()) && "gamerstech65-alt.github.io".equals(u.getHost())
+                && u.getPath() != null && u.getPath().startsWith("/VYBE/");
+    }
+
+    private void fallBack(WebResourceRequest r) {
+        if (usingBundled || !r.isForMainFrame() || !isLive(r.getUrl())) return;
+        usingBundled = true;
+        web.post(() -> web.loadUrl(BUNDLED));
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -45,9 +59,19 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+                fallBack(r);
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) {
+                fallBack(r);
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                if (HOST.equals(u.getHost())) return false;
+                if (HOST.equals(u.getHost()) || isLive(u)) return false;
                 String scheme = u.getScheme();
                 if (r.isForMainFrame() && ("https".equals(scheme) || "http".equals(scheme))) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
@@ -56,7 +80,7 @@ public class MainActivity extends Activity {
             }
         });
         if (state == null || web.restoreState(state) == null)
-            web.loadUrl("https://" + HOST + "/index.html");
+            web.loadUrl(LIVE);
     }
 
     @Override
