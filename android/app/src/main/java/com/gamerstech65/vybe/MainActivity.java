@@ -15,6 +15,48 @@ public class MainActivity extends Activity {
     private static final String BUNDLED = "https://" + HOST + "/index.html";
     private WebView web;
     private boolean usingBundled = false;
+    private ValueCallback<Uri[]> fileCallback;
+    private PermissionRequest pendingPermission;
+    private static final int PICK_FILES = 1, MEDIA_PERMISSIONS = 2;
+
+    private static String androidPermission(String resource) {
+        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) return android.Manifest.permission.RECORD_AUDIO;
+        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) return android.Manifest.permission.CAMERA;
+        return null;
+    }
+
+    private void answerPermission(PermissionRequest request) {
+        java.util.List<String> allowed = new java.util.ArrayList<>();
+        for (String res : request.getResources()) {
+            String p = androidPermission(res);
+            if (p != null && checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED) allowed.add(res);
+        }
+        if (allowed.isEmpty()) request.deny(); else request.grant(allowed.toArray(new String[0]));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        if (code == MEDIA_PERMISSIONS && pendingPermission != null) {
+            answerPermission(pendingPermission);
+            pendingPermission = null;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        if (code != PICK_FILES || fileCallback == null) return;
+        Uri[] uris = null;
+        if (result == RESULT_OK && data != null) {
+            if (data.getClipData() != null) {
+                uris = new Uri[data.getClipData().getItemCount()];
+                for (int i = 0; i < uris.length; i++) uris[i] = data.getClipData().getItemAt(i).getUri();
+            } else if (data.getData() != null) {
+                uris = new Uri[]{data.getData()};
+            }
+        }
+        fileCallback.onReceiveValue(uris);
+        fileCallback = null;
+    }
 
     private static boolean isLive(Uri u) {
         return "https".equals(u.getScheme()) && "gamerstech65-alt.github.io".equals(u.getHost())
@@ -41,7 +83,41 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("image/*");
+                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                try {
+                    startActivityForResult(i, PICK_FILES);
+                } catch (Exception e) {
+                    fileCallback = null;
+                    return false;
+                }
+                return true;
+            }
+
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> {
+                    String host = request.getOrigin().getHost();
+                    if (!HOST.equals(host) && !"gamerstech65-alt.github.io".equals(host)) { request.deny(); return; }
+                    java.util.List<String> missing = new java.util.ArrayList<>();
+                    for (String res : request.getResources()) {
+                        String p = androidPermission(res);
+                        if (p != null && checkSelfPermission(p) != android.content.pm.PackageManager.PERMISSION_GRANTED) missing.add(p);
+                    }
+                    if (missing.isEmpty()) { answerPermission(request); return; }
+                    if (pendingPermission != null) pendingPermission.deny();
+                    pendingPermission = request;
+                    requestPermissions(missing.toArray(new String[0]), MEDIA_PERMISSIONS);
+                });
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
