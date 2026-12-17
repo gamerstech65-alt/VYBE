@@ -273,6 +273,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-off
  }
 }
 
+ .message-seen{display:block;font-size:10px;font-weight:800;color:#d9d0ff;text-align:right;margin-top:3px;letter-spacing:.15px}
+[data-theme=dark] .message-seen{color:#e9d5ff}
 </style>
 </head>
 <body>
@@ -508,7 +510,7 @@ function viewStories(list,person){
   v.remove();toast('Reply sent.')};
  draw();document.body.append(v);
 }
-let photosSupported=false,dmPhotosSupported=false,dmPhoto=null,dmSending=false;
+let photosSupported=false,dmPhotosSupported=false,dmPhoto=null,dmSending=false,dmReadReceiptsSupported=null;
 function setDmPhoto(file){
  if(dmPhoto)URL.revokeObjectURL(dmPhoto.url);
  dmPhoto=file?{file,url:URL.createObjectURL(file)}:null;
@@ -1043,7 +1045,10 @@ async function loadChatMessages(){
  if(!activeChatUser)return;const me=window.vybeSession.user.id,other=activeChatUser.id;
  const fetchRows=cols=>supabase.from('messages').select(cols).or(`and(sender_id.eq.${me},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${me})`).order('created_at',{ascending:false}).limit(300);
  const base='id,sender_id,receiver_id,content,created_at'+(dmPhotosSupported?',image':'');
- let res=await fetchRows(dmRepliesSupported===false?base:base+',reply_to');
+ const readBase=base+(dmReadReceiptsSupported===false?'':',read_at');
+ let res=await fetchRows((dmRepliesSupported===false?readBase:readBase+',reply_to'));
+ if(res.error&&/read_at/.test(res.error.message||'')){dmReadReceiptsSupported=false;res=await fetchRows(dmRepliesSupported===false?base:base+',reply_to')}
+ else if(!res.error)dmReadReceiptsSupported=true;
  if(res.error&&/reply_to/.test(res.error.message||'')){dmRepliesSupported=false;res=await fetchRows(base)}
  else if(!res.error&&dmRepliesSupported===null)dmRepliesSupported=true;
  if(activeChatUser?.id!==other)return;
@@ -1060,8 +1065,10 @@ async function loadChatMessages(){
    img.onclick=e=>{e.stopPropagation();const full=document.createElement('div');full.className='photo-full';const big=document.createElement('img');big.src=img.src;big.alt='';full.append(big);full.onclick=()=>full.remove();document.body.append(full)};bubble.append(img)}
   if(!(m.image&&m.content==='📷 Photo'))bubble.append(document.createTextNode(m.content));
   const t=document.createElement('time');t.textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});bubble.append(t);
+  if(mine&&m.read_at){const seen=document.createElement('span');seen.className='message-seen';seen.textContent='Seen ✓✓';bubble.append(seen)}
   bubble.onclick=()=>toggleMessageActions(m,bubble,mine);box.append(bubble)});
  if(!data?.length)box.innerHTML='<div class="empty">Say hello 👋</div>';box.scrollTop=box.scrollHeight;
+ if(dmReadReceiptsSupported&&((data||[]).some(m=>m.sender_id===other&&!m.read_at)))supabase.rpc('mark_vybe_messages_seen',{p_sender_id:other}).then(({error})=>{if(error)console.warn('VYBE read receipt:',error.message)});
 }
 
 function updateHeaderUnread(rows){
