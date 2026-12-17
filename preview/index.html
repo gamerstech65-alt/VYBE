@@ -50,7 +50,7 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 #view-messages .panel>div{padding:4px 2px!important}
 #view-messages .section-title{font-size:28px;letter-spacing:-.8px}
 .chat-filter{width:100%;border:0;border-radius:18px;background:#fff;padding:13px 17px;outline-color:var(--purple);margin-bottom:14px;box-shadow:0 6px 24px #4d2a880d}
-#chatList:has(~ #chatPanel:not([hidden])){display:none}
+body.chat-open #chatList{display:none}
 .chat-row{background:#fff;border:0;border-radius:22px;margin-bottom:10px;padding:13px;box-shadow:0 6px 24px #4d2a880d;transition:transform .15s}
 .chat-row:active{transform:scale(.97)}
 .chat-row .avatar,.chat-top .avatar{border-radius:38% 62% 55% 45%/48% 42% 58% 52%;background:linear-gradient(135deg,#6d3df5,#e0489e 60%,#ff8a4c)}
@@ -70,10 +70,11 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 .chat-send input{border:0;background:#fff;border-radius:26px;padding:14px 18px;box-shadow:0 6px 24px #4d2a8814}
 .chat-send .btn{width:48px;height:48px;border-radius:50%;padding:0;font-size:20px;flex:none}
 @media(max-width:650px){
- body:has(#view-messages.active #chatPanel:not([hidden])) :is(.topbar,.bottomnav){display:none}
- #view-messages.active #chatPanel:not([hidden]){position:fixed;inset:0;z-index:40}
- #view-messages.active:has(#chatPanel:not([hidden])){animation:none}
- #view-messages .chat-window{height:100%;border-radius:0}
+ body.chat-open :is(.topbar,.bottomnav){display:none}
+ body.chat-open #view-messages.active #chatPanel:not([hidden]){position:fixed;inset:0;z-index:9999;display:block;background:var(--bg);overflow:hidden}
+ body.chat-open #view-messages.active{animation:none}
+ body.chat-open #view-messages .chat-window{height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;border-radius:0;display:flex;flex-direction:column;background:var(--bg)}
+ body.chat-open #view-messages .chat-messages{flex:1;min-height:0;overflow-y:auto}
  #view-messages{padding-bottom:75px}
 }
 .own-actions{display:flex;gap:8px;margin-left:auto}.own-actions button,.reply-btn{border:0;background:transparent;color:var(--muted);font-size:12px;padding:6px}
@@ -931,10 +932,10 @@ window.loadConversations=loadConversations;
 $('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLowerCase();document.querySelectorAll('#chatList .chat-row').forEach(r=>r.style.display=r.dataset.search.includes(t)?'':'none');document.querySelectorAll('#chatList .chat-row').forEach(r=>r.hidden=false)});
 
   async function openChat(person){
- if(!requireUser())return;activeChatUser=person;const panel=$('chatPanel');panel.hidden=false;
+ if(!requireUser())return;activeChatUser=person;document.body.classList.add('chat-open');const panel=$('chatPanel');panel.hidden=false;
  panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b></div><div class="chat-messages" id="chatMessages">Loading messages...</div><div class="quick"><button type="button">👋</button><button type="button">😂</button><button type="button">❤️</button><button type="button">🔥</button></div><div class="compose-mode" id="composeMode" hidden><span></span><button type="button" aria-label="Cancel">×</button></div><div class="dm-pending" id="dmPending" hidden></div><form class="chat-send" id="chatSend"><button type="button" class="chat-cam" id="chatCam" aria-label="Send a photo">📷</button><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary" aria-label="Send">➤</button></form></div>`;
  panel.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{const i=$('messageInput');i.value+=b.textContent;i.focus()});
- $('backChats').onclick=()=>{panel.hidden=true;activeChatUser=null;loadConversations()};
+ $('backChats').onclick=()=>{panel.hidden=true;document.body.classList.remove('chat-open');activeChatUser=null;loadConversations()};
  paintBadge(panel.querySelector('.chat-top b'),person.id);paintAvatar(panel.querySelector('.chat-top .avatar'),person.id);
  setDmPhoto(null);$('chatCam').hidden=!dmPhotosSupported;$('chatCam').onclick=pickDmPhoto;
  setComposeMode(null);
