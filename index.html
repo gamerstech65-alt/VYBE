@@ -217,7 +217,7 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 
 <section class="view" id="view-messages"><div class="panel"><div style="padding:18px"><h2 class="section-title">Messages</h2><input class="chat-filter" id="chatFilter" placeholder="Search chats..." aria-label="Search chats"><div id="chatList"><div class="empty">Your private conversations will appear here.</div></div><div id="chatPanel" hidden></div></div></div></section>
 
-<section class="view" id="view-profile"><div class="panel"><div class="profile-cover"></div><div class="profile-info"><div class="avatar" id="profileAvatar">V</div><h2 id="profileName" style="margin:10px 0 2px">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div><p id="profileBio" class="muted">Your VYBE profile.</p><div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><button class="stat-link" onclick="openFollowList(null,'followers')"><b id="myFollowers">0</b> Followers</button><button class="stat-link" onclick="openFollowList(null,'following')"><b id="myFollowing">0</b> Following</button></div><button class="btn soft" style="margin-top:15px" onclick="editMyProfile()">Edit profile</button> <button class="btn soft avatar-btn" onclick="openAvatarMenu()">📷 Profile photo</button> <button class="btn soft" style="margin-top:8px" onclick="openAccounts()">Switch account</button> <button class="btn primary" id="adminBtn" hidden onclick="openAdminPanel()">Admin panel</button></div><div id="myProfilePosts"></div></div></section>
+<section class="view" id="view-profile"><div class="panel"><div class="profile-cover"></div><div class="profile-info"><div class="avatar" id="profileAvatar">V</div><h2 id="profileName" style="margin:10px 0 2px">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div><p id="profileBio" class="muted">Your VYBE profile.</p><div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><button class="stat-link" onclick="openFollowList(null,'followers')"><b id="myFollowers">0</b> Followers</button><button class="stat-link" onclick="openFollowList(null,'following')"><b id="myFollowing">0</b> Following</button></div><button class="btn soft" style="margin-top:15px" onclick="editMyProfile()">Edit profile</button> <button class="btn soft avatar-btn" onclick="openAvatarMenu()">📷 Profile photo</button> <button class="btn primary" id="adminBtn" hidden onclick="openAdminPanel()">Admin panel</button></div><div id="myProfilePosts"></div></div></section>
 </main>
 
 <aside class="rightbox"><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Explore.</p></div></aside>
@@ -533,7 +533,20 @@ async function refreshAuth(){
  $('profileName').textContent=display;$('profileHandle').textContent='@'+username;$('profileBio').textContent=profile?.bio||'No bio yet.';
  $('profileAvatar').textContent=avatarText(username);$('composeAvatar').textContent=avatarText(username);
  authArea.innerHTML='<div class="header-tools"><button class="header-quick" type="button" aria-label="Chats" title="Chats" onclick="goView(&quot;messages&quot;)">▤</button><button class="header-quick" type="button" aria-label="Alerts" title="Alerts" onclick="goView(&quot;notifications&quot;)">🔔</button><button class="header-profile" id="headerProfile" type="button" aria-label="Open profile" title="Profile">'+avatarText(username)+'</button></div>';
- $('headerProfile').addEventListener('click',()=>goView('profile'));
+ const profileButton=$('headerProfile');
+ let profileHoldTimer=null,profileHoldTriggered=false;
+ const cancelProfileHold=()=>{if(profileHoldTimer!==null){clearTimeout(profileHoldTimer);profileHoldTimer=null}};
+ profileButton.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  profileHoldTriggered=false;cancelProfileHold();
+  profileHoldTimer=setTimeout(()=>{profileHoldTriggered=true;window.openAccounts?.();},550);
+ });
+ ['pointerup','pointercancel','pointerleave'].forEach(type=>profileButton.addEventListener(type,cancelProfileHold));
+ profileButton.addEventListener('contextmenu',e=>e.preventDefault());
+ profileButton.addEventListener('click',e=>{
+  if(profileHoldTriggered){e.preventDefault();e.stopPropagation();profileHoldTriggered=false;return}
+  goView('profile');
+ });
  paintAvatar($('headerProfile'),session.user.id);
  paintAvatar($('sideProfileAvatar'),session.user.id);
  paintAvatar($('bottomProfileAvatar'),session.user.id);
