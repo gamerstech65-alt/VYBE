@@ -103,6 +103,8 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 [data-theme=dark] .chat-window{background:#0a0616 radial-gradient(circle at 100% 0,#3b1578 0,transparent 50%)}
 [data-theme=dark] .chat-top{background:linear-gradient(105deg,#4c1d95,#86198f 65%,#be185d);box-shadow:0 0 30px #a855f766}
 [data-theme=dark] .profile-info .avatar{border-color:#110c22}
+.vbadge{display:inline-grid;place-items:center;width:17px;height:17px;margin-left:5px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:11px;font-weight:900;vertical-align:middle;box-shadow:0 0 10px #1d9bf080}
+.report-row{padding:12px 0;border-bottom:1px solid var(--line)}.report-row p{margin:6px 0 10px;overflow-wrap:anywhere;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -138,7 +140,7 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 
 <section class="view" id="view-messages"><div class="panel"><div style="padding:18px"><h2 class="section-title">Messages</h2><input class="chat-filter" id="chatFilter" placeholder="Search chats..." aria-label="Search chats"><div id="chatList"><div class="empty">Your private conversations will appear here.</div></div><div id="chatPanel" hidden></div></div></div></section>
 
-<section class="view" id="view-profile"><div class="panel"><div class="profile-cover"></div><div class="profile-info"><div class="avatar" id="profileAvatar">V</div><h2 id="profileName" style="margin:10px 0 2px">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div><p id="profileBio" class="muted">Your VYBE profile.</p><div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><button class="stat-link" onclick="openFollowList(null,'followers')"><b id="myFollowers">0</b> Followers</button><button class="stat-link" onclick="openFollowList(null,'following')"><b id="myFollowing">0</b> Following</button></div><button class="btn soft" style="margin-top:15px" onclick="editMyProfile()">Edit profile</button></div><div id="myProfilePosts"></div></div></section>
+<section class="view" id="view-profile"><div class="panel"><div class="profile-cover"></div><div class="profile-info"><div class="avatar" id="profileAvatar">V</div><h2 id="profileName" style="margin:10px 0 2px">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div><p id="profileBio" class="muted">Your VYBE profile.</p><div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><button class="stat-link" onclick="openFollowList(null,'followers')"><b id="myFollowers">0</b> Followers</button><button class="stat-link" onclick="openFollowList(null,'following')"><b id="myFollowing">0</b> Following</button></div><button class="btn soft" style="margin-top:15px" onclick="editMyProfile()">Edit profile</button> <button class="btn primary" id="adminBtn" hidden onclick="openAdminPanel()">Admin panel</button></div><div id="myProfilePosts"></div></div></section>
 </main>
 
 <aside class="rightbox"><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Explore.</p></div></aside>
@@ -190,6 +192,55 @@ function timeLabel(value){const d=new Date(value);return isNaN(d)?'':d.toLocaleS
 function requireUser(){if(!window.vybeSession){toast('Please log in first.');return false}return true}
 function avatarText(username){return (username||'?').charAt(0).toUpperCase()}
 
+let isAdmin=false,verified=new Set();
+async function loadRoles(userId){
+ const [a,v]=await Promise.all([
+  supabase.from('admins').select('user_id').eq('user_id',userId).maybeSingle(),
+  supabase.from('verified_users').select('user_id').limit(5000)
+ ]);
+ isAdmin=!a.error&&!!a.data;verified=new Set((v.error?[]:v.data||[]).map(x=>x.user_id));
+ $('adminBtn').hidden=!isAdmin;paintBadge($('profileName'),userId);
+}
+function paintBadge(el,userId){
+ if(!el)return;el.dataset.uid=userId;el.querySelector('.vbadge')?.remove();
+ if(!verified.has(userId))return;
+ const b=document.createElement('span');b.className='vbadge';b.textContent='✓';b.title='Verified';b.setAttribute('aria-label','Verified');el.append(b);
+}
+async function toggleVerified(userId,button){
+ const on=verified.has(userId);button.disabled=true;
+ const {error}=on?await supabase.from('verified_users').delete().eq('user_id',userId):await supabase.from('verified_users').insert({user_id:userId});
+ button.disabled=false;if(error){toast('Could not change verification: '+error.message);return}
+ if(on)verified.delete(userId);else verified.add(userId);
+ button.textContent=on?'Give blue tick':'Remove blue tick';
+ document.querySelectorAll('[data-uid]').forEach(el=>{if(el.dataset.uid===userId)paintBadge(el,userId)});
+ toast(on?'Verification removed.':'User verified.');
+}
+async function reportMessage(m){
+ const {error}=await supabase.rpc('report_message',{mid:String(m.id)});
+ toast(error?'Report failed: '+error.message:'Reported. An admin will review it.');
+}
+async function openAdminPanel(){
+ if(!isAdmin)return;
+ const modal=document.createElement('div');modal.className='modal-backdrop';
+ modal.innerHTML='<div class="modal"><button class="modal-close" aria-label="Close">×</button><h2>Admin panel</h2><p class="muted">To give someone a blue tick, open their profile.</p><h3>Reported messages</h3><div class="list"><div class="empty">Loading...</div></div></div>';
+ modal.querySelector('.modal-close').onclick=()=>modal.remove();document.body.append(modal);
+ const box=modal.querySelector('.list');
+ const {data,error}=await supabase.from('message_reports').select('message_id,sender_id,content,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error){box.textContent='Could not load reports: '+error.message;return}
+ if(!data?.length){box.innerHTML='<div class="empty">No reported messages.</div>';return}
+ const {data:people}=await supabase.from('profiles').select('id,username').in('id',[...new Set(data.map(r=>r.sender_id))]);
+ const names=new Map((people||[]).map(p=>[p.id,p.username]));box.innerHTML='';
+ data.forEach(r=>{const row=document.createElement('div');row.className='report-row';
+  const who=document.createElement('b');who.textContent='From @'+(names.get(r.sender_id)||'unknown');
+  const text=document.createElement('p');text.textContent=r.content;
+  const del=document.createElement('button');del.className='btn primary';del.textContent='Delete message';
+  const keep=document.createElement('button');keep.className='btn soft';keep.textContent='Dismiss';keep.style.marginLeft='8px';
+  const done=(res,msg)=>{if(res.error){toast('Failed: '+res.error.message);return}row.remove();toast(msg)};
+  del.onclick=async()=>{if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='Tap again to delete';return}done(await supabase.rpc('admin_remove_message',{mid:r.message_id}),'Message deleted.')};
+  keep.onclick=async()=>done(await supabase.from('message_reports').delete().eq('message_id',r.message_id),'Report dismissed.');
+  row.append(who,text,del,keep);box.append(row)});
+}
+window.openAdminPanel=openAdminPanel;
 async function refreshProfileCounts(userId){
  const [f1,f2]=await Promise.all([
   supabase.from('follows').select('*',{count:'exact',head:true}).eq('following_id',userId),
@@ -219,7 +270,7 @@ async function refreshAuth(){
  $('profileAvatar').textContent=avatarText(username);$('composeAvatar').textContent=avatarText(username);
  authArea.innerHTML='<span style="font-weight:750;color:var(--purple)">@'+safe(username)+'</span><button class="btn soft" id="logoutBtn">Log Out</button>';
  $('logoutBtn').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){toast('Logout failed: '+error.message);return}location.reload()});
- await refreshProfileCounts(session.user.id);
+ await Promise.all([refreshProfileCounts(session.user.id),loadRoles(session.user.id)]);
  await Promise.all([loadFeed(),loadPeople(),loadMyProfile(),loadConversations(),loadNotifications()]);
  subscribeToUpdates();
  openSharedPost();
@@ -230,7 +281,7 @@ function makeUserCard(profile,isFollowing){
  const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=avatarText(profile.username);
  const info=document.createElement('div');info.className='user-result-info';
  const name=document.createElement('div');name.className='user-result-name';name.textContent=profile.display_name||profile.username;
- const handle=document.createElement('div');handle.className='user-result-handle';handle.textContent='@'+profile.username;info.append(name,handle);
+ const handle=document.createElement('div');handle.className='user-result-handle';handle.textContent='@'+profile.username;info.append(name,handle);paintBadge(name,profile.id);
  const button=document.createElement('button');button.className='follow-button'+(isFollowing?' following':'');button.textContent=isFollowing?'Following':'Follow';
  button.addEventListener('click',e=>{e.stopPropagation();toggleFollow(profile.id,button)});
  card.addEventListener('click',()=>openUserProfile(profile.id));card.append(avatar,info,button);return card;
@@ -278,6 +329,8 @@ async function openUserProfile(userId){
  modal.querySelector('#modalFollow').onclick=async()=>{const b=modal.querySelector('#modalFollow');await toggleFollow(userId,b);};
  modal.querySelector('#modalMessage').onclick=()=>{modal.remove();goView('messages');openChat({id:p.id,username:p.username,display_name:p.display_name})};
  modal.querySelectorAll('[data-list]').forEach(b=>b.onclick=()=>{if(p.is_private&&userId!==window.vybeSession.user.id&&!isFollowing){toast('This account is private.');return}modal.remove();openFollowList(userId,b.dataset.list)});
+ paintBadge(modal.querySelector('h2'),userId);
+ if(isAdmin){const vb=document.createElement('button');vb.className='btn soft';vb.textContent=verified.has(userId)?'Remove blue tick':'Give blue tick';vb.onclick=()=>toggleVerified(userId,vb);modal.querySelector('#modalMessage').after(vb);vb.parentElement.style.flexWrap='wrap'}
  const postsBox=modal.querySelector('#otherUserPosts');
  if(p.is_private&&userId!==window.vybeSession.user.id&&!isFollowing){postsBox.textContent='This account is private. Follow this user to see their posts.';return}
  const {data:posts, error:postError}=await supabase.from('posts').select('id,user_id,content,created_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(20);
@@ -309,7 +362,7 @@ async function loadFeed(){
  const head=document.createElement('div');head.className='post-head';
  const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(profile.username);
  const identity=document.createElement('div');const nm=document.createElement('div');nm.className='post-name';nm.textContent=profile.display_name||profile.username;
- const handle=document.createElement('div');handle.className='handle';handle.textContent='@'+profile.username+' · '+timeLabel(post.created_at);identity.append(nm,handle);head.append(av,identity);
+ const handle=document.createElement('div');handle.className='handle';handle.textContent='@'+profile.username+' · '+timeLabel(post.created_at);identity.append(nm,handle);paintBadge(nm,post.user_id);head.append(av,identity);
  head.style.cursor='pointer';head.onclick=()=>openUserProfile(post.user_id);
  const content=document.createElement('p');content.className='post-text';content.textContent=post.content;
  const actions=document.createElement('div');actions.className='post-actions';
@@ -446,7 +499,7 @@ async function loadMyProfile(){
  if(error){$('myProfilePosts').textContent='Could not load your posts.';return}
  $('myPosts').textContent=posts?.length??0;$('myProfilePosts').innerHTML='';
  if(!posts?.length){$('myProfilePosts').innerHTML='<div class="empty">You have not posted yet.</div>';return}
- const p={username:window.vybeUsername,display_name:$('profileName').textContent};posts.forEach(post=>$('myProfilePosts').appendChild(renderPost(post,p)));
+ const p={username:window.vybeUsername,display_name:$('profileName').firstChild?.textContent||window.vybeUsername};posts.forEach(post=>$('myProfilePosts').appendChild(renderPost(post,p)));
 }
 window.loadMyProfile=loadMyProfile;
 
@@ -457,7 +510,7 @@ async function editMyProfile(){
  document.body.append(modal);modal.querySelector('.modal-close').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
  modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const update={display_name:String(f.get('display_name')||'').trim(),bio:String(f.get('bio')||'').trim(),avatar_url:String(f.get('avatar_url')||'').trim()||null,is_private:f.get('is_private')==='on'};
  const {error}=await supabase.from('profiles').update(update).eq('id',window.vybeSession.user.id);if(error){toast('Profile update failed: '+error.message);return}
- $('profileName').textContent=update.display_name||window.vybeUsername;$('profileBio').textContent=update.bio||'No bio yet.';modal.remove();toast('Profile updated!')};
+ $('profileName').textContent=update.display_name||window.vybeUsername;paintBadge($('profileName'),window.vybeSession.user.id);$('profileBio').textContent=update.bio||'No bio yet.';modal.remove();toast('Profile updated!')};
 }
 window.editMyProfile=editMyProfile;
 
@@ -469,7 +522,7 @@ window.editMyProfile=editMyProfile;
  const latest=new Map();(rows||[]).forEach(m=>{const other=m.sender_id===me?m.receiver_id:m.sender_id;if(!latest.has(other))latest.set(other,m)});
  if(!latest.size){box.innerHTML='<div class="empty">No conversations yet. Find someone in Explore and tap Message.</div>';return}
  const ids=[...latest.keys()];const {data:profiles}=await supabase.from('profiles').select('id,username,display_name').in('id',ids);const map=new Map((profiles||[]).map(p=>[p.id,p]));
- box.innerHTML='';for(const [id,m] of latest){const p=map.get(id)||{username:'member'};const row=document.createElement('div');row.className='chat-row';const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(p.username);const info=document.createElement('div');info.className='chat-meta';const title=document.createElement('b');title.textContent=p.display_name||p.username;const preview=document.createElement('small');preview.textContent=(m.sender_id===me?'You: ':'')+m.content;info.append(title,preview);const when=document.createElement('span');when.className='chat-time';const d=new Date(m.created_at);when.textContent=d.toDateString()===new Date().toDateString()?d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([], {day:'numeric',month:'short'});row.dataset.search=((p.display_name||'')+' '+p.username).toLowerCase();row.hidden=!row.dataset.search.includes($('chatFilter').value.trim().toLowerCase());row.append(av,info,when);row.onclick=()=>openChat({id,username:p.username,display_name:p.display_name});box.append(row)}
+ box.innerHTML='';for(const [id,m] of latest){const p=map.get(id)||{username:'member'};const row=document.createElement('div');row.className='chat-row';const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(p.username);const info=document.createElement('div');info.className='chat-meta';const title=document.createElement('b');title.textContent=p.display_name||p.username;const preview=document.createElement('small');paintBadge(title,id);preview.textContent=(m.sender_id===me?'You: ':'')+m.content;info.append(title,preview);const when=document.createElement('span');when.className='chat-time';const d=new Date(m.created_at);when.textContent=d.toDateString()===new Date().toDateString()?d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([], {day:'numeric',month:'short'});row.dataset.search=((p.display_name||'')+' '+p.username).toLowerCase();row.hidden=!row.dataset.search.includes($('chatFilter').value.trim().toLowerCase());row.append(av,info,when);row.onclick=()=>openChat({id,username:p.username,display_name:p.display_name});box.append(row)}
 }
 window.loadConversations=loadConversations;
 $('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLowerCase();document.querySelectorAll('#chatList .chat-row').forEach(r=>r.style.display=r.dataset.search.includes(t)?'':'none');document.querySelectorAll('#chatList .chat-row').forEach(r=>r.hidden=false)});
@@ -479,6 +532,7 @@ $('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLow
  panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b></div><div class="chat-messages" id="chatMessages">Loading messages...</div><div class="quick"><button type="button">👋</button><button type="button">😂</button><button type="button">❤️</button><button type="button">🔥</button></div><div class="compose-mode" id="composeMode" hidden><span></span><button type="button" aria-label="Cancel">×</button></div><form class="chat-send" id="chatSend"><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary" aria-label="Send">➤</button></form></div>`;
  panel.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{const i=$('messageInput');i.value+=b.textContent;i.focus()});
  $('backChats').onclick=()=>{panel.hidden=true;activeChatUser=null;loadConversations()};
+ paintBadge(panel.querySelector('.chat-top b'),person.id);
  setComposeMode(null);
  $('composeMode').querySelector('button').onclick=()=>{if(composeState?.kind==='edit')$('messageInput').value='';setComposeMode(null)};
  $('chatSend').onsubmit=async e=>{e.preventDefault();const input=$('messageInput'),content=input.value.trim();if(!content)return;const btn=e.submitter;btn.disabled=true;const me=window.vybeSession.user.id,st=composeState;let error;
@@ -504,6 +558,7 @@ function toggleMessageActions(m,bubble,mine){
  if(dmRepliesSupported)add('↩ Reply',()=>{if(composeState?.kind==='edit')input.value='';setComposeMode({kind:'reply',msg:m});input.focus()});
  if(mine)add('✎ Edit',()=>{setComposeMode({kind:'edit',msg:m});input.value=m.content;input.focus()});
  add('⧉ Copy',async()=>{try{await navigator.clipboard.writeText(m.content);toast('Copied.')}catch{toast('Copy is not available.')}});
+ if(!mine)add('⚑ Report',()=>reportMessage(m));
  bubble.after(bar);bar.scrollIntoView({block:'nearest'});
 }
 async function loadChatMessages(){
