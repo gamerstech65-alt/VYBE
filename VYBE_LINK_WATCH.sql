@@ -274,4 +274,4 @@ grant select, insert on public.link_messages to authenticated;
 grant select, insert, update on public.watch_rooms to authenticated;
 grant select, insert, update on public.watch_room_members to authenticated;
 grant select, insert on public.watch_room_messages to authenticated;
-grant usage, select on all sequences in schema public to authenticated;
+grant usage, select on sequence public.link_messages_id_seq, public.watch_room_messages_id_seq to authenticated;
