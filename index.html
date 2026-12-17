@@ -120,6 +120,9 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 .chat-photo{display:block;width:220px;max-width:100%;max-height:300px;object-fit:cover;border-radius:16px;margin-bottom:6px;cursor:zoom-in;background:#8884}
 .chat-cam{border:0;background:transparent;font-size:23px;padding:6px;flex:none}.chat-cam[hidden]{display:none}
 .dm-pending{display:flex;margin:8px 14px 0}.dm-pending[hidden]{display:none}
+.acct-chip{border:0;background:transparent;font-weight:750;color:var(--purple);padding:8px 2px;min-width:0;max-width:34vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-row{display:flex;gap:8px;align-items:center;margin-bottom:10px}.acct-pick{flex:1;min-width:0;display:flex;gap:11px;align-items:center;border:1px solid var(--line);background:transparent;color:inherit;border-radius:16px;padding:10px;text-align:left}
+.acct-pick.current{border-color:var(--purple)}.acct-pick b{flex:1;min-width:0;overflow-wrap:anywhere}.acct-remove{border:0;background:transparent;color:var(--muted);font-size:22px;padding:10px}
 </style>
 </head>
 <body>
@@ -156,7 +159,7 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 
 <section class="view" id="view-messages"><div class="panel"><div style="padding:18px"><h2 class="section-title">Messages</h2><input class="chat-filter" id="chatFilter" placeholder="Search chats..." aria-label="Search chats"><div id="chatList"><div class="empty">Your private conversations will appear here.</div></div><div id="chatPanel" hidden></div></div></div></section>
 
-<section class="view" id="view-profile"><div class="panel"><div class="profile-cover"></div><div class="profile-info"><div class="avatar" id="profileAvatar">V</div><h2 id="profileName" style="margin:10px 0 2px">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div><p id="profileBio" class="muted">Your VYBE profile.</p><div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><button class="stat-link" onclick="openFollowList(null,'followers')"><b id="myFollowers">0</b> Followers</button><button class="stat-link" onclick="openFollowList(null,'following')"><b id="myFollowing">0</b> Following</button></div><button class="btn soft" style="margin-top:15px" onclick="editMyProfile()">Edit profile</button> <button class="btn primary" id="adminBtn" hidden onclick="openAdminPanel()">Admin panel</button></div><div id="myProfilePosts"></div></div></section>
+<section class="view" id="view-profile"><div class="panel"><div class="profile-cover"></div><div class="profile-info"><div class="avatar" id="profileAvatar">V</div><h2 id="profileName" style="margin:10px 0 2px">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div><p id="profileBio" class="muted">Your VYBE profile.</p><div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><button class="stat-link" onclick="openFollowList(null,'followers')"><b id="myFollowers">0</b> Followers</button><button class="stat-link" onclick="openFollowList(null,'following')"><b id="myFollowing">0</b> Following</button></div><button class="btn soft" style="margin-top:15px" onclick="editMyProfile()">Edit profile</button> <button class="btn soft" style="margin-top:8px" onclick="openAccounts()">Switch account</button> <button class="btn primary" id="adminBtn" hidden onclick="openAdminPanel()">Admin panel</button></div><div id="myProfilePosts"></div></div></section>
 </main>
 
 <aside class="rightbox"><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Explore.</p></div></aside>
@@ -352,6 +355,50 @@ function photoGrid(paths){
   img.onclick=()=>{const full=document.createElement('div');full.className='photo-full';const big=document.createElement('img');big.src=img.src;big.alt='';full.append(big);full.onclick=()=>full.remove();document.body.append(full)};grid.append(img)});
  return grid;
 }
+function readAccounts(){try{const a=JSON.parse(localStorage.getItem('vybeAccounts')||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id&&x.refresh_token):[]}catch{return[]}}
+function writeAccounts(list){try{localStorage.setItem('vybeAccounts',JSON.stringify(list))}catch{}}
+function rememberAccount(session,username){
+ if(!session?.refresh_token)return;
+ const list=readAccounts(),entry={id:session.user.id,username,access_token:session.access_token,refresh_token:session.refresh_token},i=list.findIndex(x=>x.id===entry.id);
+ if(i<0)list.push(entry);else list[i]=entry;writeAccounts(list);
+}
+function forgetAccount(id){writeAccounts(readAccounts().filter(x=>x.id!==id))}
+let switching=false;
+async function switchTo(account){
+ if(switching)return false;switching=true;
+ const {data}=await supabase.auth.getSession();
+ if(data.session)rememberAccount(data.session,window.vybeUsername);
+ const {error}=await supabase.auth.setSession({access_token:account.access_token,refresh_token:account.refresh_token});
+ if(error){switching=false;
+  if(error.status>=400&&error.status<500){forgetAccount(account.id);toast('Please log in to @'+account.username+' again.')}
+  else toast('Could not switch. Check your internet and try again.');
+  return false}
+ location.reload();return true;
+}
+async function logOut(){
+ const id=window.vybeSession?.user.id;
+ const {error}=await supabase.auth.signOut({scope:'local'});
+ if(error){toast('Logout failed: '+error.message);return}
+ forgetAccount(id);location.reload();
+}
+function openAccounts(){
+ document.querySelector('.acct-modal')?.remove();
+ const modal=document.createElement('div');modal.className='modal-backdrop acct-modal';
+ modal.innerHTML='<div class="modal"><button class="modal-close" aria-label="Close">×</button><h2>Accounts</h2><div class="list"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn primary" href="Login.html">＋ Add account</a><a class="btn soft" href="Register.html">Create new</a><button class="btn soft" data-logout>Log out</button></div></div>';
+ modal.querySelector('.modal-close').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
+ modal.querySelector('[data-logout]').onclick=logOut;
+ const box=modal.querySelector('.list'),me=window.vybeSession?.user.id;
+ readAccounts().forEach(a=>{const row=document.createElement('div');row.className='acct-row';
+  const b=document.createElement('button');b.className='acct-pick'+(a.id===me?' current':'');
+  const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(a.username);
+  const n=document.createElement('b');n.textContent='@'+a.username;b.append(av,n);
+  if(a.id===me)b.append(document.createTextNode('✓'));
+  b.onclick=()=>a.id===me?modal.remove():switchTo(a);row.append(b);
+  if(a.id!==me){const x=document.createElement('button');x.className='acct-remove';x.textContent='×';x.setAttribute('aria-label','Remove @'+a.username+' from this phone');x.onclick=()=>{if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='Remove?';x.style.fontSize='13px';return}forgetAccount(a.id);row.remove()};row.append(x)}
+  box.append(row)});
+ document.body.append(modal);
+}
+window.openAccounts=openAccounts;
 async function refreshProfileCounts(userId){
  const [f1,f2]=await Promise.all([
   supabase.from('follows').select('*',{count:'exact',head:true}).eq('following_id',userId),
@@ -367,6 +414,7 @@ async function refreshAuth(){
  const session=data.session;window.vybeSession=session;
  if(!session){
   window.vybeUsername=null;
+  const saved=readAccounts();if(saved.length&&!switching&&await switchTo(saved[0]))return;
   authArea.innerHTML='<a class="btn soft" href="Login.html">Log In</a><a class="btn primary" href="Register.html">Join</a>';
   $('feed').innerHTML='<div class="empty">Log in to see the VYBE feed.</div>';
   return;
@@ -376,11 +424,12 @@ async function refreshAuth(){
  if(profileError)console.warn('Profile lookup:',profileError.message);
  if(profile?.username)username=profile.username;
  window.vybeUsername=username;
+ if(!switching)rememberAccount(session,username);
  const display=profile?.display_name||username;
  $('profileName').textContent=display;$('profileHandle').textContent='@'+username;$('profileBio').textContent=profile?.bio||'No bio yet.';
  $('profileAvatar').textContent=avatarText(username);$('composeAvatar').textContent=avatarText(username);
- authArea.innerHTML='<span style="font-weight:750;color:var(--purple)">@'+safe(username)+'</span><button class="btn soft" id="logoutBtn">Log Out</button>';
- $('logoutBtn').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){toast('Logout failed: '+error.message);return}location.reload()});
+ authArea.innerHTML='<button class="acct-chip" id="acctChip" aria-label="Switch account">@'+safe(username)+' ▾</button>';
+ $('acctChip').addEventListener('click',openAccounts);
  await Promise.all([refreshProfileCounts(session.user.id),loadRoles(session.user.id),detectPhotos()]);
  await Promise.all([loadFeed(),loadStories(),loadPeople(),loadMyProfile(),loadConversations(),loadNotifications()]);
  subscribeToUpdates();
