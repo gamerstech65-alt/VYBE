@@ -94,10 +94,19 @@ async function loadLinkMessages(){
   (data||[]).forEach(m=>{
     const line=document.createElement("div");line.className="room-chat-line";
     line.innerHTML="<b>"+esc(m.identity_label||"VYBE member")+"</b>"+esc(m.content);
+    if(window.vybeIsAdmin===true){const del=document.createElement("button");del.type="button";del.className="room-admin-delete";del.textContent="Delete";del.onclick=()=>deleteRoomMessage("link_messages",m.id,del);line.append(del);}
     box.append(line);
   });
   if(!data?.length)box.innerHTML='<div class="empty">Say hello and start the conversation 👋</div>';
   box.scrollTop=box.scrollHeight;
+}
+async function deleteRoomMessage(table,messageId,button){
+  if(window.vybeIsAdmin!==true){notify("Admin access required.");return;}
+  if(!confirm("Delete this message for everyone?"))return;
+  button.disabled=true;
+  const {data,error}=await supabase.from(table).delete().eq("id",messageId).select("id");
+  if(error||!data?.length){button.disabled=false;notify("Could not delete message: "+(error?.message||"database permission denied"));return;}
+  notify("Message deleted.");if(table==="link_messages")await loadLinkMessages();else await loadWatchMessages();
 }
 async function sendLinkMessage(event){
   event.preventDefault();if(!activeLinkId||!requireRoomLogin())return;
@@ -218,7 +227,7 @@ async function loadWatchMessages(){
   const {data:profiles}=ids.length?await supabase.from("profiles").select("id,username,display_name").in("id",ids):{data:[]};
   const names=new Map((profiles||[]).map(p=>[p.id,p.display_name||p.username]));
   box.innerHTML="";
-  (data||[]).forEach(m=>{const line=document.createElement("div");line.className="room-chat-line";line.innerHTML="<b>"+esc(names.get(m.user_id)||"VYBE member")+"</b>"+esc(m.content);box.append(line);});
+  (data||[]).forEach(m=>{const line=document.createElement("div");line.className="room-chat-line";line.innerHTML="<b>"+esc(names.get(m.user_id)||"VYBE member")+"</b>"+esc(m.content);if(window.vybeIsAdmin===true){const del=document.createElement("button");del.type="button";del.className="room-admin-delete";del.textContent="Delete";del.onclick=()=>deleteRoomMessage("watch_room_messages",m.id,del);line.append(del);}box.append(line);});
   if(!data?.length)box.innerHTML='<div class="empty">Chat with everyone in this Watch Room.</div>';
   box.scrollTop=box.scrollHeight;
 }
