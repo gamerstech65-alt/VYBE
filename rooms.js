@@ -213,11 +213,13 @@ async function updateWatchVideo(event){
 }
 async function appointModerator(event){
   event.preventDefault();if(!activeWatchId)return;
-  const userId=el("watchModeratorUserId").value.trim();
-  if(!/^[0-9a-f-]{36}$/i.test(userId)){notify("Enter the user's profile UUID.");return;}
-  const {error}=await supabase.rpc("vybe_set_watch_moderator",{p_room_id:activeWatchId,p_user_id:userId,p_make_moderator:true});
+  const username=el("watchModeratorUserId").value.trim().replace(/^@/,"").toLowerCase();
+  if(!/^[a-z0-9_]{3,20}$/.test(username)){notify("Enter a valid VYBE username.");return;}
+  const {data:profile,error:lookupError}=await supabase.from("profiles").select("id,username").eq("username",username).maybeSingle();
+  if(lookupError||!profile){notify("Could not find that VYBE user.");return;}
+  const {error}=await supabase.rpc("vybe_set_watch_moderator",{p_room_id:activeWatchId,p_user_id:profile.id,p_make_moderator:true});
   if(error){notify(error.message);return;}
-  el("watchModeratorUserId").value="";notify("Moderator appointed.");
+  el("watchModeratorUserId").value="";notify("@"+profile.username+" is now a moderator.");
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
