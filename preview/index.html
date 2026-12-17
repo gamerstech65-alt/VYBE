@@ -127,6 +127,7 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 .has-photo{background-size:cover!important;background-position:center!important;color:transparent!important}
 .profile-info{position:relative}.avatar-btn{display:block;margin-top:10px}
 .header-quick{width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--ink);font-size:21px;position:relative}.header-quick:hover{background:var(--bg)}.header-profile{width:38px;height:38px;border:2px solid var(--line);border-radius:50%;padding:0;overflow:hidden;background:var(--bg);display:grid;place-items:center;font-weight:800;color:var(--purple);cursor:pointer}.header-profile.has-photo{background-size:cover!important;background-position:center!important;color:transparent!important}.header-tools{display:flex;align-items:center;gap:5px}.header-tools button{flex:none}
+.profile-nav-avatar,.bottom-profile-avatar{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;overflow:hidden;vertical-align:middle;font-size:12px!important;background:var(--bg);color:var(--purple)}.profile-nav-avatar.has-photo,.bottom-profile-avatar.has-photo{background-size:cover!important;background-position:center!important;color:transparent!important}
 </style>
 </head>
 <body>
@@ -144,7 +145,7 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 <button class="side-link" data-view="messages"><span class="side-icon">✉</span>Messages</button>
 <button class="side-link" data-view="link"><span class="side-icon">↗</span>VIBE LINK</button>
 <button class="side-link" data-view="watch"><span class="side-icon">▶</span>VIBE WATCH</button>
-<button class="side-link" data-view="profile"><span class="side-icon">◉</span>Profile</button>
+<button class="side-link" data-view="profile"><span class="side-icon profile-nav-avatar" id="sideProfileAvatar">◉</span>Profile</button>
 <button class="btn primary side-create" onclick="goView('create')">＋ Create post</button>
 <p style="font-size:12px;color:#999;padding:10px">Your world. Your people. Your VYBE. 💜</p>
 </aside>
@@ -222,7 +223,7 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 <aside class="rightbox"><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Explore.</p></div></aside>
 </div>
 
-<nav class="bottomnav"><button class="active" data-view="home"><span>⌂</span>Home</button><button data-view="explore"><span>⌕</span>Explore</button><button data-view="create"><span>＋</span>Create</button><button data-view="notifications"><span>♡</span>Alerts</button><button data-view="messages"><span>✉</span>Chats</button><button data-view="link"><span>↗</span>LINK</button><button data-view="watch"><span>▶</span>WATCH</button><button data-view="profile"><span>◉</span>Profile</button></nav>
+<nav class="bottomnav"><button class="active" data-view="home"><span>⌂</span>Home</button><button data-view="explore"><span>⌕</span>Explore</button><button data-view="create"><span>＋</span>Create</button><button data-view="notifications"><span>♡</span>Alerts</button><button data-view="messages"><span>✉</span>Chats</button><button data-view="link"><span>↗</span>LINK</button><button data-view="watch"><span>▶</span>WATCH</button><button data-view="profile"><span class="bottom-profile-avatar" id="bottomProfileAvatar">◉</span>Profile</button></nav>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -531,9 +532,9 @@ async function refreshAuth(){
  const display=profile?.display_name||username;
  $('profileName').textContent=display;$('profileHandle').textContent='@'+username;$('profileBio').textContent=profile?.bio||'No bio yet.';
  $('profileAvatar').textContent=avatarText(username);$('composeAvatar').textContent=avatarText(username);
- authArea.innerHTML='<div class="header-tools"><button class="header-quick" type="button" aria-label="Chats" title="Chats" onclick="goView(&quot;messages&quot;)">▤</button><button class="header-quick" type="button" aria-label="Alerts" title="Alerts" onclick="goView(&quot;notifications&quot;)">♧</button><button class="header-profile" id="headerProfile" type="button" aria-label="Open profile" title="Profile">'+avatarText(username)+'</button></div>';
+ authArea.innerHTML='<div class="header-tools"><button class="header-quick" type="button" aria-label="Chats" title="Chats" onclick="goView(&quot;messages&quot;)">▤</button><button class="header-quick" type="button" aria-label="Alerts" title="Alerts" onclick="goView(&quot;notifications&quot;)">🔔</button><button class="header-profile" id="headerProfile" type="button" aria-label="Open profile" title="Profile">'+avatarText(username)+'</button></div>';
  $('headerProfile').addEventListener('click',()=>goView('profile'));
- paintAvatar($('headerProfile'),session.user.id);
+ paintAvatar($('headerProfile'),session.user.id);\n paintAvatar($('sideProfileAvatar'),session.user.id);\n paintAvatar($('bottomProfileAvatar'),session.user.id);
  paintAvatar($('profileAvatar'),session.user.id);paintAvatar($('composeAvatar'),session.user.id);
  await Promise.all([loadAvatars(),refreshProfileCounts(session.user.id),loadRoles(session.user.id),detectPhotos()]);
  await Promise.all([loadFeed(),loadStories(),loadPeople(),loadMyProfile(),loadConversations(),loadNotifications()]);
