@@ -126,13 +126,14 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 .acct-pick.current{border-color:var(--purple)}.acct-pick b{flex:1;min-width:0;overflow-wrap:anywhere}.acct-remove{border:0;background:transparent;color:var(--muted);font-size:22px;padding:10px}
 .has-photo{background-size:cover!important;background-position:center!important;color:transparent!important}
 .profile-info{position:relative}.avatar-btn{display:block;margin-top:10px}
+.header-quick{width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--ink);font-size:21px;position:relative}.header-quick:hover{background:var(--bg)}.header-profile{width:38px;height:38px;border:2px solid var(--line);border-radius:50%;padding:0;overflow:hidden;background:var(--bg);display:grid;place-items:center;font-weight:800;color:var(--purple);cursor:pointer}.header-profile.has-photo{background-size:cover!important;background-position:center!important;color:transparent!important}.header-tools{display:flex;align-items:center;gap:5px}.header-tools button{flex:none}
 </style>
 </head>
 <body>
 <header class="topbar">
 <a class="logo" href="index.html">VYBE.</a>
 <input class="search" id="searchBox" placeholder="Search VYBE..." aria-label="Search VYBE">
-<div class="header-actions"><button class="theme-btn" id="themeBtn" aria-label="Change theme" onclick="applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')"></button><button class="iconbtn" title="Search" onclick="document.getElementById('searchBox').focus()">⌕</button><div class="auth-area" id="authArea"><a class="btn soft" href="Login.html">Log In</a><a class="btn primary" href="Register.html">Join</a></div></div>
+<div class="header-actions"><button class="theme-btn" id="themeBtn" aria-label="Change theme" onclick="applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')"></button><div class="auth-area" id="authArea"><a class="btn soft" href="Login.html">Log In</a><a class="btn primary" href="Register.html">Join</a></div></div>
 </header>
 
 <div class="layout">
@@ -530,8 +531,9 @@ async function refreshAuth(){
  const display=profile?.display_name||username;
  $('profileName').textContent=display;$('profileHandle').textContent='@'+username;$('profileBio').textContent=profile?.bio||'No bio yet.';
  $('profileAvatar').textContent=avatarText(username);$('composeAvatar').textContent=avatarText(username);
- authArea.innerHTML='<button class="acct-chip" id="acctChip" aria-label="Switch account">@'+safe(username)+' ▾</button>';
- $('acctChip').addEventListener('click',openAccounts);
+ authArea.innerHTML='<div class="header-tools"><button class="header-quick" type="button" aria-label="Chats" title="Chats" onclick="goView('messages')">▤</button><button class="header-quick" type="button" aria-label="Alerts" title="Alerts" onclick="goView('notifications')">♧</button><button class="header-profile" id="headerProfile" type="button" aria-label="Open profile" title="Profile">'+avatarText(username)+'</button></div>';
+ $('headerProfile').addEventListener('click',()=>goView('profile'));
+ paintAvatar($('headerProfile'),session.user.id);
  paintAvatar($('profileAvatar'),session.user.id);paintAvatar($('composeAvatar'),session.user.id);
  await Promise.all([loadAvatars(),refreshProfileCounts(session.user.id),loadRoles(session.user.id),detectPhotos()]);
  await Promise.all([loadFeed(),loadStories(),loadPeople(),loadMyProfile(),loadConversations(),loadNotifications()]);
