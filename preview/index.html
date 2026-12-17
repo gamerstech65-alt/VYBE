@@ -337,6 +337,13 @@ input,textarea,[contenteditable="true"],[contenteditable=""],.selectable-text{
 
 .dm-call-actions{display:flex;gap:7px;margin-left:auto}.dm-call-actions button{width:38px;height:38px;border:0;border-radius:50%;background:#ffffff26;color:inherit;font-size:18px}.dm-call-actions button:active{transform:scale(.92)}
 .vybe-call-overlay{position:fixed;inset:0;z-index:12000;background:radial-gradient(circle at 50% 0,#39206f,#090611 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));font-family:inherit}.vybe-call-overlay[hidden]{display:none}.vybe-call-person{text-align:center;margin-top:8vh}.vybe-call-avatar{width:104px;height:104px;border-radius:36%;display:grid;place-items:center;margin:0 auto 18px;background:linear-gradient(135deg,#7545dc,#e0489e);font-size:38px;font-weight:900;box-shadow:0 12px 45px #a855f766}.vybe-call-name{font-size:25px;font-weight:850}.vybe-call-status{color:#d8c9ff;margin-top:9px}.vybe-call-videos{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;overflow:hidden}.vybe-call-videos video{width:100%;height:100%;object-fit:cover}.vybe-call-videos #vybeLocalVideo{position:absolute;right:16px;top:calc(18px + env(safe-area-inset-top));width:104px;height:148px;border-radius:18px;border:1px solid #fff8;object-fit:cover;background:#201533}.vybe-call-videos #vybeRemoteVideo{background:#120c20}.vybe-call-person,.vybe-call-controls{z-index:2}.vybe-call-overlay.video-active .vybe-call-person{background:#08051099;padding:15px 24px;border-radius:20px;margin-top:4vh}.vybe-call-controls{display:flex;gap:18px;align-items:center;justify-content:center}.vybe-call-controls button{width:58px;height:58px;border:0;border-radius:50%;background:#ffffff25;color:#fff;font-size:22px}.vybe-call-controls button.end{background:#f0445c;width:68px;height:68px}.vybe-call-controls button:disabled{opacity:.5}.vybe-call-overlay.video-active .vybe-call-controls{margin-top:auto}
+.chat-mic{border:0;background:transparent;font-size:23px;padding:6px;flex:none}.chat-mic[hidden]{display:none}
+.voice-bar{display:flex;align-items:center;gap:10px;margin:8px 14px 0;padding:10px 14px;border-radius:22px;background:#e0489e1f}.voice-bar[hidden]{display:none}
+.voice-bar .rec-dot{width:11px;height:11px;border-radius:50%;background:#e11d48;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.25}}
+.voice-bar b{flex:1;font-variant-numeric:tabular-nums}.voice-bar button{border:0;border-radius:20px;padding:9px 15px;font-weight:750}
+.voice-bar [data-vcancel]{background:transparent;color:var(--muted)}.voice-bar [data-vsend]{background:linear-gradient(110deg,#7c3aed,#db2777);color:#fff}
+.modal-backdrop{z-index:200000!important}.photo-full{z-index:200001!important}.toast{z-index:200002!important}
+.chat-voice{display:block;width:230px;max-width:100%;height:40px;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -573,7 +580,7 @@ function viewStories(list,person){
   v.remove();toast('Reply sent.')};
  draw();document.body.append(v);
 }
-let photosSupported=false,dmPhotosSupported=false,dmPhoto=null,dmSending=false,dmReadReceiptsSupported=null;
+let photosSupported=false,dmPhotosSupported=false,dmPhoto=null,dmSending=false,dmReadReceiptsSupported=null,dmVoiceSupported=false,rec=null;
 function setDmPhoto(file){
  if(dmPhoto)URL.revokeObjectURL(dmPhoto.url);
  dmPhoto=file?{file,url:URL.createObjectURL(file)}:null;
@@ -590,6 +597,7 @@ function postCols(){return 'id,user_id,content,created_at'+(photosSupported?',im
 async function detectPhotos(){
  const {error}=await supabase.from('posts').select('images').limit(1);
  dmPhotosSupported=!(await supabase.from('messages').select('image').limit(1)).error;
+ dmVoiceSupported=!!(window.MediaRecorder&&navigator.mediaDevices?.getUserMedia)&&!(await supabase.from('messages').select('audio').limit(1)).error;
  photosSupported=!error;document.querySelectorAll('.photo-btn').forEach(b=>b.hidden=!photosSupported);
 }
 const picked={postText:[],createText:[]};
@@ -1047,10 +1055,13 @@ $('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLow
  const me=window.vybeSession.user.id;
  const {error:readError}=await supabase.from('notifications').update({is_read:true}).eq('recipient_id',me).eq('actor_id',person.id).eq('type','message').eq('is_read',false);
  if(!readError)await loadNotifications();document.body.classList.add('chat-open');const panel=$('chatPanel');if(!panel.__vybeHome)panel.__vybeHome=panel.parentNode;document.body.appendChild(panel);panel.hidden=false;
- panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b><div class="dm-call-actions"><button type="button" id="voiceCallButton" aria-label="Voice call" title="Voice call">📞</button><button type="button" id="videoCallButton" aria-label="Video call" title="Video call">🎥</button></div></div><div class="chat-messages" id="chatMessages">Loading messages...</div><div class="quick"><button type="button">👋</button><button type="button">😂</button><button type="button">❤️</button><button type="button">🔥</button></div><div class="compose-mode" id="composeMode" hidden><span></span><button type="button" aria-label="Cancel">×</button></div><div class="dm-pending" id="dmPending" hidden></div><form class="chat-send" id="chatSend"><button type="button" class="chat-cam" id="chatCam" aria-label="Send a photo">📷</button><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary" aria-label="Send">➤</button></form></div>`;
+ panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b><div class="dm-call-actions"><button type="button" id="voiceCallButton" aria-label="Voice call" title="Voice call">📞</button><button type="button" id="videoCallButton" aria-label="Video call" title="Video call">🎥</button></div></div><div class="chat-messages" id="chatMessages">Loading messages...</div><div class="quick"><button type="button">👋</button><button type="button">😂</button><button type="button">❤️</button><button type="button">🔥</button></div><div class="compose-mode" id="composeMode" hidden><span></span><button type="button" aria-label="Cancel">×</button></div><div class="dm-pending" id="dmPending" hidden></div><div class="voice-bar" id="voiceBar" hidden><span class="rec-dot"></span><b id="voiceTime">0:00</b><button type="button" data-vcancel>Cancel</button><button type="button" data-vsend>Send ➤</button></div><form class="chat-send" id="chatSend"><button type="button" class="chat-cam" id="chatCam" aria-label="Send a photo">📷</button><button type="button" class="chat-mic" id="chatMic" aria-label="Record a voice message" hidden>🎤</button><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary" aria-label="Send">➤</button></form></div>`;
  panel.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{const i=$('messageInput');i.value+=b.textContent;i.focus()});
- $('backChats').onclick=()=>{panel.hidden=true;if(panel.__vybeHome)panel.__vybeHome.appendChild(panel);document.body.classList.remove('chat-open');activeChatUser=null;loadConversations()};
+ $('backChats').onclick=()=>{stopVoice(true);panel.hidden=true;if(panel.__vybeHome)panel.__vybeHome.appendChild(panel);document.body.classList.remove('chat-open');activeChatUser=null;loadConversations()};
  paintBadge(panel.querySelector('.chat-top b'),person.id);paintAvatar(panel.querySelector('.chat-top .avatar'),person.id);
+ stopVoice(true);$('chatMic').hidden=!dmVoiceSupported;$('chatMic').onclick=()=>startVoice(person);
+ $('voiceBar').querySelector('[data-vcancel]').onclick=()=>stopVoice(true);
+ $('voiceBar').querySelector('[data-vsend]').onclick=()=>stopVoice(false);
  setDmPhoto(null);$('chatCam').hidden=!dmPhotosSupported;$('chatCam').onclick=pickDmPhoto;
  setComposeMode(null);
  $('composeMode').querySelector('button').onclick=()=>{if(composeState?.kind==='edit')$('messageInput').value='';setComposeMode(null)};
@@ -1085,11 +1096,50 @@ function toggleMessageActions(m,bubble,mine){
  const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{bar.remove();fn()};bar.append(b)};
  const input=$('messageInput');
  if(dmRepliesSupported)add('↩ Reply',()=>{if(composeState?.kind==='edit')input.value='';setComposeMode({kind:'reply',msg:m});input.focus()});
- if(mine)add('✎ Edit',()=>{setComposeMode({kind:'edit',msg:m});input.value=m.content;input.focus()});
+ if(mine&&!m.audio)add('✎ Edit',()=>{setComposeMode({kind:'edit',msg:m});input.value=m.content;input.focus()});
  if(mine)add('↶ Unsend',()=>deleteMessage(m));
- add('⧉ Copy',async()=>{try{await navigator.clipboard.writeText(m.content);toast('Copied.')}catch{toast('Copy is not available.')}});
+ if(!m.audio)add('⧉ Copy',async()=>{try{await navigator.clipboard.writeText(m.content);toast('Copied.')}catch{toast('Copy is not available.')}});
  if(!mine)add('⚑ Report',()=>reportMessage(m));
  bubble.after(bar);bar.scrollIntoView({block:'nearest'});
+}
+const MAX_VOICE=120;
+function stopVoice(discard){
+ const r=rec;if(!r)return;rec=null;clearInterval(r.timer);r.discard=discard;
+ try{if(r.mr.state!=='inactive')r.mr.stop()}catch{}
+ r.stream.getTracks().forEach(t=>t.stop());
+ const bar=$('voiceBar');if(bar)bar.hidden=true;
+ const mic=$('chatMic');if(mic)mic.disabled=false;
+}
+async function startVoice(person){
+ if(rec||dmSending)return;
+ if(composeState?.kind==='edit'){toast('Finish editing first.');return}
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+ catch{toast('Vybe needs microphone permission to record voice messages.');return}
+ const type=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+ let mr;try{mr=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:32000}:{})}catch{stream.getTracks().forEach(t=>t.stop());toast('Voice recording is not supported here.');return}
+ const chunks=[],start=Date.now(),r=rec={mr,stream,discard:false,timer:null};
+ mr.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+ mr.onstop=()=>{if(r.discard)return;const secs=Math.round((Date.now()-start)/1000);
+  if(secs<1||!chunks.length){toast('Hold on a little longer to record.');return}
+  sendVoice(person,new Blob(chunks,{type:mr.mimeType||type||'audio/webm'}))};
+ const bar=$('voiceBar'),label=$('voiceTime');bar.hidden=false;$('chatMic').disabled=true;
+ const tick=()=>{const s=Math.floor((Date.now()-start)/1000);label.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=MAX_VOICE)stopVoice(false)};tick();
+ r.timer=setInterval(tick,250);mr.start();
+}
+async function sendVoice(person,blob){
+ if(dmSending)return;dmSending=true;const me=window.vybeSession.user.id,st=composeState;let path=null;
+ try{
+  if(blob.size>2*1024*1024)throw new Error('That recording is too large.');
+  const ext=blob.type.includes('mp4')?'m4a':'webm',mime=ext==='m4a'?'audio/mp4':'audio/webm';
+  const p=me+'/'+person.id+'/'+crypto.randomUUID()+'.'+ext;toast('Sending voice message...');
+  const up=await supabase.storage.from('chat-voice').upload(p,blob,{contentType:mime});if(up.error)throw up.error;path=p;
+  const row={sender_id:me,receiver_id:person.id,content:'🎤 Voice message',audio:p};if(st?.kind==='reply')row.reply_to=st.msg.id;
+  const {error}=await supabase.from('messages').insert(row);if(error)throw error;
+ }catch(err){if(path)supabase.storage.from('chat-voice').remove([path]);toast('Voice message failed: '+err.message);return}
+ finally{dmSending=false}
+ if(activeChatUser?.id===person.id){setComposeMode(null);await loadChatMessages()}
+ await loadConversations();
 }
 function deleteMessage(m){
  const modal=document.createElement('div');modal.className='modal-backdrop';
@@ -1101,6 +1151,7 @@ function deleteMessage(m){
   if(error){toast('Delete failed: '+error.message);return}
   if(!data?.length){toast('Delete was blocked by your database rules.');return}
   if(m.image)supabase.storage.from('chat-photos').remove([m.image]);
+  if(m.audio)supabase.storage.from('chat-voice').remove([m.audio]);
   if(composeState?.msg.id===m.id){if(composeState.kind==='edit')$('messageInput').value='';setComposeMode(null)}
   await loadChatMessages();await loadConversations();toast('Message unsent.')};
  document.body.append(modal);
@@ -1108,7 +1159,7 @@ function deleteMessage(m){
 async function loadChatMessages(){
  if(!activeChatUser)return;const me=window.vybeSession.user.id,other=activeChatUser.id;
  const fetchRows=cols=>supabase.from('messages').select(cols).or(`and(sender_id.eq.${me},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${me})`).order('created_at',{ascending:false}).limit(300);
- const base='id,sender_id,receiver_id,content,created_at'+(dmPhotosSupported?',image':'');
+ const base='id,sender_id,receiver_id,content,created_at'+(dmPhotosSupported?',image':'')+(dmVoiceSupported?',audio':'');
  const readBase=base+(dmReadReceiptsSupported===false?'':',read_at');
  let res=await fetchRows((dmRepliesSupported===false?readBase:readBase+',reply_to'));
  if(res.error&&/read_at/.test(res.error.message||'')){dmReadReceiptsSupported=false;res=await fetchRows(dmRepliesSupported===false?base:base+',reply_to')}
@@ -1119,15 +1170,19 @@ async function loadChatMessages(){
  const {error}=res,data=res.data?[...res.data].sort((x,y)=>new Date(x.created_at)-new Date(y.created_at)):null;
  const box=$('chatMessages');if(!box)return;if(error){box.textContent='Could not load messages: '+error.message;return}
  const byId=new Map((data||[]).map(m=>[m.id,m]));
- const paths=(data||[]).map(m=>m.image).filter(Boolean),urls=new Map();
- if(paths.length){const signed=await supabase.storage.from('chat-photos').createSignedUrls(paths,3600);(signed.data||[]).forEach(x=>{if(x.signedUrl)urls.set(x.path,x.signedUrl)});if(activeChatUser?.id!==other)return}
+ const paths=(data||[]).map(m=>m.image).filter(Boolean),urls=new Map(),vpaths=(data||[]).map(m=>m.audio).filter(Boolean),vurls=new Map();
+ if(paths.length){const signed=await supabase.storage.from('chat-photos').createSignedUrls(paths,3600);(signed.data||[]).forEach(x=>{if(x.signedUrl)urls.set(x.path,x.signedUrl)})}
+ if(vpaths.length){const signed=await supabase.storage.from('chat-voice').createSignedUrls(vpaths,3600);(signed.data||[]).forEach(x=>{if(x.signedUrl)vurls.set(x.path,x.signedUrl)})}
+ if(activeChatUser?.id!==other)return;
+ const playing=[...document.querySelectorAll('.chat-voice')].find(a=>!a.paused);if(playing)return;
  box.innerHTML='';let lastDay='';(data||[]).forEach(m=>{const d=new Date(m.created_at),key=d.toDateString();if(key!==lastDay){lastDay=key;const day=document.createElement('div');day.className='day';day.textContent=key===new Date().toDateString()?'Today':d.toLocaleDateString([], {day:'numeric',month:'short'});box.append(day)}
   const mine=m.sender_id===me,bubble=document.createElement('div');bubble.className='bubble'+(mine?' mine':'');
   if(m.reply_to){const q=document.createElement('span');q.className='quote';q.textContent=byId.get(m.reply_to)?.content||'Earlier message';bubble.append(q)}
   if(m.image&&urls.has(m.image)){const img=document.createElement('img');img.className='chat-photo';img.alt='Photo message';img.src=urls.get(m.image);
    img.onload=()=>{box.scrollTop=box.scrollHeight};
    img.onclick=e=>{e.stopPropagation();const full=document.createElement('div');full.className='photo-full';const big=document.createElement('img');big.src=img.src;big.alt='';full.append(big);full.onclick=()=>full.remove();document.body.append(full)};bubble.append(img)}
-  if(!(m.image&&m.content==='📷 Photo'))bubble.append(document.createTextNode(m.content));
+  if(m.audio){if(vurls.has(m.audio)){const a=document.createElement('audio');a.className='chat-voice';a.controls=true;a.preload='metadata';a.src=vurls.get(m.audio);a.onclick=e=>e.stopPropagation();a.onplay=()=>document.querySelectorAll('.chat-voice').forEach(x=>{if(x!==a)x.pause()});bubble.append(a)}else bubble.append(document.createTextNode('🎤 Voice message (unavailable)'))}
+  else if(!(m.image&&m.content==='📷 Photo'))bubble.append(document.createTextNode(m.content));
   const t=document.createElement('time');t.textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});bubble.append(t);
   if(mine&&m.read_at){const seen=document.createElement('span');seen.className='message-seen';seen.textContent='Seen ✓✓';bubble.append(seen)}
   bubble.onclick=()=>toggleMessageActions(m,bubble,mine);box.append(bubble)});
