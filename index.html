@@ -44,6 +44,37 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 .bubble{animation:rise .2s ease both}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:650px){.topbar .search{display:none}}
+
+#view-messages .panel{background:transparent;border:0;box-shadow:none}
+#view-messages .panel>div{padding:4px 2px!important}
+#view-messages .section-title{font-size:28px;letter-spacing:-.8px}
+.chat-filter{width:100%;border:0;border-radius:18px;background:#fff;padding:13px 17px;outline-color:var(--purple);margin-bottom:14px;box-shadow:0 6px 24px #4d2a880d}
+#chatList:has(~ #chatPanel:not([hidden])){display:none}
+.chat-row{background:#fff;border:0;border-radius:22px;margin-bottom:10px;padding:13px;box-shadow:0 6px 24px #4d2a880d;transition:transform .15s}
+.chat-row:active{transform:scale(.97)}
+.chat-row .avatar,.chat-top .avatar{border-radius:38% 62% 55% 45%/48% 42% 58% 52%;background:linear-gradient(135deg,#6d3df5,#e0489e 60%,#ff8a4c)}
+.chat-row .avatar{width:50px;height:50px}
+.chat-time{font-size:11px;color:var(--muted);align-self:flex-start;padding-top:5px;flex:none}
+.chat-window{background:#fbf9ff radial-gradient(circle at 100% 0,#eadfff 0,transparent 45%) ;border-radius:26px;overflow:hidden;height:70vh;min-height:0}
+.chat-top{background:linear-gradient(105deg,#6d3df5,#c23fc4 65%,#f0659a);color:#fff;border:0;border-radius:0 0 28px 28px;padding:14px}
+.chat-top .avatar{background:#ffffff33}
+.chat-top .small-btn{background:#ffffff26;color:#fff;border-radius:50%;width:40px;height:40px;padding:0;font-size:20px}
+.chat-messages{max-height:none;min-height:0;gap:6px;padding:14px}
+.day{align-self:center;font-size:11px;font-weight:750;color:var(--muted);background:#f0eafb;border-radius:20px;padding:5px 12px;margin:10px 0 4px}
+.bubble{max-width:78%;background:#fff;border-radius:22px 22px 22px 6px;box-shadow:0 3px 12px #4d2a8810}
+.bubble.mine{background:linear-gradient(120deg,#6d3df5,#b23fd0);border-radius:22px 22px 6px 22px}
+.bubble time{display:block;font-size:10px;opacity:.6;text-align:right;margin-top:4px}
+.quick{display:flex;gap:8px;padding:6px 14px 0}.quick button{border:0;background:#fff;border-radius:18px;padding:7px 12px;font-size:17px;box-shadow:0 3px 12px #4d2a8810}
+.chat-send{border:0;padding:10px 12px 14px;align-items:center}
+.chat-send input{border:0;background:#fff;border-radius:26px;padding:14px 18px;box-shadow:0 6px 24px #4d2a8814}
+.chat-send .btn{width:48px;height:48px;border-radius:50%;padding:0;font-size:20px;flex:none}
+@media(max-width:650px){
+ body:has(#view-messages.active #chatPanel:not([hidden])) :is(.topbar,.bottomnav){display:none}
+ #view-messages.active #chatPanel:not([hidden]){position:fixed;inset:0;z-index:40}
+ #view-messages.active:has(#chatPanel:not([hidden])){animation:none}
+ #view-messages .chat-window{height:100%;border-radius:0}
+ #view-messages{padding-bottom:75px}
+}
 </style>
 </head>
 <body>
@@ -77,7 +108,7 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 
 <section class="view" id="view-notifications"><div class="panel"><div style="padding:18px"><h2 class="section-title">Notifications</h2><div id="notificationsList"><div class="empty">Log in to see your notifications.</div></div></div></div></section>
 
-<section class="view" id="view-messages"><div class="panel"><div style="padding:18px"><h2 class="section-title">Messages</h2><div id="chatList"><div class="empty">Your private conversations will appear here.</div></div><div id="chatPanel" hidden></div></div></div></section>
+<section class="view" id="view-messages"><div class="panel"><div style="padding:18px"><h2 class="section-title">Messages</h2><input class="chat-filter" id="chatFilter" placeholder="Search chats..." aria-label="Search chats"><div id="chatList"><div class="empty">Your private conversations will appear here.</div></div><div id="chatPanel" hidden></div></div></div></section>
 
 <section class="view" id="view-profile"><div class="panel"><div class="profile-cover"></div><div class="profile-info"><div class="avatar" id="profileAvatar">V</div><h2 id="profileName" style="margin:10px 0 2px">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div><p id="profileBio" class="muted">Your VYBE profile.</p><div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><span><b id="myFollowers">0</b> Followers</span><span><b id="myFollowing">0</b> Following</span></div><button class="btn soft" style="margin-top:15px" onclick="editMyProfile()">Edit profile</button></div><div id="myProfilePosts"></div></div></section>
 </main>
@@ -317,13 +348,15 @@ window.editMyProfile=editMyProfile;
  const latest=new Map();(rows||[]).forEach(m=>{const other=m.sender_id===me?m.receiver_id:m.sender_id;if(!latest.has(other))latest.set(other,m)});
  if(!latest.size){box.innerHTML='<div class="empty">No conversations yet. Find someone in Explore and tap Message.</div>';return}
  const ids=[...latest.keys()];const {data:profiles}=await supabase.from('profiles').select('id,username,display_name').in('id',ids);const map=new Map((profiles||[]).map(p=>[p.id,p]));
- box.innerHTML='';for(const [id,m] of latest){const p=map.get(id)||{username:'member'};const row=document.createElement('div');row.className='chat-row';const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(p.username);const info=document.createElement('div');info.className='chat-meta';const title=document.createElement('b');title.textContent=p.display_name||p.username;const preview=document.createElement('small');preview.textContent=(m.sender_id===me?'You: ':'')+m.content;info.append(title,preview);row.append(av,info);row.onclick=()=>openChat({id,username:p.username,display_name:p.display_name});box.append(row)}
+ box.innerHTML='';for(const [id,m] of latest){const p=map.get(id)||{username:'member'};const row=document.createElement('div');row.className='chat-row';const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(p.username);const info=document.createElement('div');info.className='chat-meta';const title=document.createElement('b');title.textContent=p.display_name||p.username;const preview=document.createElement('small');preview.textContent=(m.sender_id===me?'You: ':'')+m.content;info.append(title,preview);const when=document.createElement('span');when.className='chat-time';const d=new Date(m.created_at);when.textContent=d.toDateString()===new Date().toDateString()?d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([], {day:'numeric',month:'short'});row.dataset.search=((p.display_name||'')+' '+p.username).toLowerCase();row.hidden=!row.dataset.search.includes($('chatFilter').value.trim().toLowerCase());row.append(av,info,when);row.onclick=()=>openChat({id,username:p.username,display_name:p.display_name});box.append(row)}
 }
 window.loadConversations=loadConversations;
+$('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLowerCase();document.querySelectorAll('#chatList .chat-row').forEach(r=>r.style.display=r.dataset.search.includes(t)?'':'none');document.querySelectorAll('#chatList .chat-row').forEach(r=>r.hidden=false)});
 
   async function openChat(person){
  if(!requireUser())return;activeChatUser=person;const panel=$('chatPanel');panel.hidden=false;
- panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b></div><div class="chat-messages" id="chatMessages">Loading messages...</div><form class="chat-send" id="chatSend"><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary">Send</button></form></div>`;
+ panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b></div><div class="chat-messages" id="chatMessages">Loading messages...</div><div class="quick"><button type="button">👋</button><button type="button">😂</button><button type="button">❤️</button><button type="button">🔥</button></div><form class="chat-send" id="chatSend"><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary" aria-label="Send">➤</button></form></div>`;
+ panel.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{const i=$('messageInput');i.value+=b.textContent;i.focus()});
  $('backChats').onclick=()=>{panel.hidden=true;activeChatUser=null;loadConversations()};
  $('chatSend').onsubmit=async e=>{e.preventDefault();const input=$('messageInput'),content=input.value.trim();if(!content)return;const btn=e.submitter;btn.disabled=true;const {error}=await supabase.from('messages').insert({sender_id:window.vybeSession.user.id,receiver_id:person.id,content});btn.disabled=false;if(error){toast('Message failed: '+error.message);return}input.value='';await loadChatMessages();await loadConversations()};
  await loadChatMessages();
@@ -334,7 +367,7 @@ async function loadChatMessages(){
  if(!activeChatUser)return;const me=window.vybeSession.user.id,other=activeChatUser.id;
  const {data,error}=await supabase.from('messages').select('id,sender_id,receiver_id,content,created_at').or(`and(sender_id.eq.${me},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${me})`).order('created_at',{ascending:true}).limit(300);
  const box=$('chatMessages');if(!box)return;if(error){box.textContent='Could not load messages: '+error.message;return}
- box.innerHTML='';(data||[]).forEach(m=>{const bubble=document.createElement('div');bubble.className='bubble'+(m.sender_id===me?' mine':'');bubble.textContent=m.content;box.append(bubble)});if(!data?.length)box.innerHTML='<div class="empty">Say hello 👋</div>';box.scrollTop=box.scrollHeight;
+ box.innerHTML='';let lastDay='';(data||[]).forEach(m=>{const d=new Date(m.created_at),key=d.toDateString();if(key!==lastDay){lastDay=key;const day=document.createElement('div');day.className='day';day.textContent=key===new Date().toDateString()?'Today':d.toLocaleDateString([], {day:'numeric',month:'short'});box.append(day)}const bubble=document.createElement('div');bubble.className='bubble'+(m.sender_id===me?' mine':'');bubble.textContent=m.content;const t=document.createElement('time');t.textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});bubble.append(t);box.append(bubble)});if(!data?.length)box.innerHTML='<div class="empty">Say hello 👋</div>';box.scrollTop=box.scrollHeight;
 }
 
 async function loadNotifications(){
