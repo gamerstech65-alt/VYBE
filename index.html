@@ -243,7 +243,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-off
 <button class="side-link" data-view="explore"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m16.5 16.5 4 4"/></svg></span>Explore</button>
 <button class="side-link" data-view="notifications"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span>Notifications</button>
 <button class="side-link" data-view="messages"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M7 11h10M7 14h6"/></svg></span>Messages</button>
-<button class="side-link" data-view="link"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.1-1.1"/></svg></span>VIBE LINK</button>
+<button class="side-link" data-view="link"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.1-1.1"/></svg></span>VIBE COMMUNITY</button>
 <button class="side-link" data-view="watch"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span>VIBE WATCH</button>
 <button class="side-link" data-view="profile"><span class="side-icon profile-nav-avatar" id="sideProfileAvatar">◉</span>Profile</button>
 <button class="btn primary side-create" onclick="goView('create')">＋ Create post</button>
@@ -262,14 +262,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-off
 
 <section class="view" id="view-link">
  <div class="panel">
-  <div class="room-toolbar"><div><h2 class="section-title" style="margin:0">VIBE LINK ✨</h2><p class="muted" style="margin:5px 0 0;font-size:13px">Join public experiences and meet people around shared interests.</p></div><button class="small-btn" id="linkRefresh">Refresh</button></div>
+  <div class="room-toolbar"><div><h2 class="section-title" style="margin:0">VIBE COMMUNITY ✨</h2><p class="muted" style="margin:5px 0 0;font-size:13px">Join public experiences and meet people around shared interests.</p></div><button class="small-btn" id="linkRefresh">Refresh</button></div>
   <form class="room-form" id="linkCreateForm">
    <h3 style="margin:0">Create a public experience</h3>
    <input class="field" name="title" minlength="3" maxlength="100" placeholder="Experience title" required>
    <textarea class="field" name="description" maxlength="500" placeholder="What's it about? (optional)" rows="2"></textarea>
    <button class="btn primary" type="submit">Create experience</button>
   </form>
-  <div class="room-grid" id="linkList"><div class="empty">Log in to explore VIBE LINK.</div></div>
+  <div class="room-grid" id="linkList"><div class="empty">Log in to explore VIBE COMMUNITY.</div></div>
  </div>
  <div class="panel" id="linkRoomPanel" hidden>
   <div class="room-toolbar"><div><h2 class="section-title" id="linkRoomTitle" style="margin:0">Experience</h2><p class="muted" id="linkRoomDescription" style="font-size:13px;margin:5px 0 0"></p></div><button class="small-btn" id="linkClose">Close</button></div>
@@ -323,7 +323,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-off
 <aside class="rightbox"><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Explore.</p></div></aside>
 </div>
 
-<nav class="bottomnav"><button class="active" data-view="home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button><button data-view="explore"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m16.5 16.5 4 4"/></svg></span>Explore</button><button data-view="create"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Create</button><button data-view="link"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.1-1.1"/></svg></span>LINK</button><button data-view="watch"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span>WATCH</button></nav>
+<nav class="bottomnav"><button class="active" data-view="home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button><button data-view="explore"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m16.5 16.5 4 4"/></svg></span>Explore</button><button data-view="create"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Create</button><button data-view="link"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.1-1.1"/></svg></span>Community</button><button data-view="watch"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span>WATCH</button></nav>
 <div class="toast" id="toast"></div>
 
 <script>
