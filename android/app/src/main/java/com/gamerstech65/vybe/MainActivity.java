@@ -187,8 +187,11 @@ public class MainActivity extends Activity {
             }
         });
         if (state == null || web.restoreState(state) == null) {
-            usingBundled = true;
-            web.loadUrl(BUNDLED);
+            // Load the live website first so the website and APK always run the same
+            // deployed frontend and share the same Supabase-backed experience.
+            // If the live site cannot be reached, fallBack() loads the bundled copy.
+            usingBundled = false;
+            web.loadUrl(LIVE);
         }
     }
 
