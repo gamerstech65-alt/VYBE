@@ -735,6 +735,7 @@ async function refreshAuth(){
  if(error){console.error('Session check:',error);toast('Could not check login session.');return}
  const session=data.session;window.vybeSession=session;
  if(session)syncVybePushToken(session.user.id);
+ isAdmin=false;window.vybeIsAdmin=false;
  if(!session){
   window.vybeUsername=null;
   const saved=readAccounts();if(saved.length&&!switching&&await switchTo(saved[0]))return;
