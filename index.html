@@ -140,6 +140,8 @@ body.chat-open #chatList{display:none}
 .header-quick{width:40px;height:40px;border:1px solid transparent;border-radius:13px;background:transparent;color:var(--muted);transition:background .18s,border-color .18s,color .18s}
 .header-quick:hover{background:var(--bg);border-color:var(--line);color:var(--purple)}
 .header-quick svg{width:20px;height:20px}.header-quick.has-unread{color:#e53945!important}.header-quick.has-unread svg{stroke:#e53945;filter:drop-shadow(0 0 3px #e5394540)}
+.header-quick .unread-count{position:absolute;top:-5px;right:-5px;z-index:2;min-width:19px;height:19px;padding:0 4px;display:grid;place-items:center;border:2px solid var(--card);border-radius:999px;background:#e53945;color:#fff;font-size:10px;font-weight:850;line-height:1;letter-spacing:-.2px;box-shadow:0 2px 7px #e5394550;pointer-events:none}
+.header-quick .unread-count[hidden]{display:none}
 .header-profile{width:39px;height:39px;border:2px solid color-mix(in srgb,var(--purple) 24%,var(--line));box-shadow:0 2px 8px #20133312}
 @media(max-width:650px){
  .bottomnav{padding:8px 5px calc(8px + env(safe-area-inset-bottom));gap:3px;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(16px);border-top:1px solid var(--line);box-shadow:0 -5px 22px #2013330b}
@@ -1058,7 +1060,28 @@ async function loadChatMessages(){
  if(!data?.length)box.innerHTML='<div class="empty">Say hello 👋</div>';box.scrollTop=box.scrollHeight;
 }
 
-function updateHeaderUnread(rows){const unread=(rows||[]).filter(n=>!n.is_read);const chats=$('headerChats'),alerts=$('headerAlerts');if(chats){const has=unread.some(n=>String(n.type||'').toLowerCase()==='message');chats.classList.toggle('has-unread',has);chats.setAttribute('aria-label',has?'Chats, unread messages':'Chats')}if(alerts){const has=unread.length>0;alerts.classList.toggle('has-unread',has);alerts.setAttribute('aria-label',has?'Alerts, unread notifications':'Alerts')}}
+function updateHeaderUnread(rows){
+ const unread=(rows||[]).filter(n=>!n.is_read);
+ const messageCount=unread.filter(n=>String(n.type||'').toLowerCase()==='message').length;
+ const notificationCount=unread.filter(n=>String(n.type||'').toLowerCase()!=='message').length;
+ const setBadge=(button,count,label)=>{
+  if(!button)return;
+  let badge=button.querySelector('.unread-count');
+  if(count>0){
+   if(!badge){badge=document.createElement('span');badge.className='unread-count';button.append(badge)}
+   badge.textContent=count>99?'99+':String(count);
+   badge.hidden=false;
+   button.classList.add('has-unread');
+   button.setAttribute('aria-label',label+', '+count+' unread');
+  }else{
+   if(badge)badge.remove();
+   button.classList.remove('has-unread');
+   button.setAttribute('aria-label',label);
+  }
+ };
+ setBadge($('headerChats'),messageCount,'Chats');
+ setBadge($('headerAlerts'),notificationCount,'Alerts');
+}
 async function loadNotifications(){
  if(!requireUser())return;const box=$('notificationsList');box.innerHTML='<div class="empty">Loading notifications...</div>';
  const {data:rows,error}=await supabase.from('notifications').select('id,actor_id,type,entity_id,message,is_read,created_at').eq('recipient_id',window.vybeSession.user.id).order('created_at',{ascending:false}).limit(80);
