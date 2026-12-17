@@ -80,13 +80,36 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 .stat-link{border:0;background:transparent;padding:6px 0;color:inherit;font:inherit}
 .replying{font-size:12px;color:var(--purple);margin-top:8px;display:flex;justify-content:space-between;align-items:center}.replying[hidden]{display:none}
 @media(max-width:650px){.layout{padding-bottom:90px}}
+
+.theme-btn{border:0;border-radius:50%;width:38px;height:38px;background:#f0eafb;font-size:17px;flex:none}
+.bubble{cursor:pointer}.bubble .quote{display:block;font-size:12px;opacity:.8;border-left:3px solid currentColor;border-radius:6px;background:#8b5cf61a;padding:6px 8px;margin-bottom:6px;max-height:54px;overflow:hidden}
+.msg-actions{display:flex;gap:6px;align-self:flex-start;animation:rise .15s ease both}.msg-actions.mine{align-self:flex-end}
+.msg-actions button{border:1px solid var(--line);background:#fff;color:var(--purple);border-radius:16px;padding:8px 13px;font-size:12px;font-weight:750}
+.compose-mode{display:flex;align-items:center;gap:8px;margin:6px 14px 0;padding:8px 12px;border-radius:14px;background:#8b5cf61a;font-size:12px}.compose-mode[hidden]{display:none}
+.compose-mode span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compose-mode button{border:0;background:transparent;color:inherit;font-size:18px}
+[data-theme=dark]{color-scheme:dark;--purple:#a78bfa;--ink:#f1edff;--muted:#958cb3;--line:#2b2445;--bg:#07040f;--card:#110c22}
+[data-theme=dark] body{background:radial-gradient(circle at 10% 0,#2b1064 0,transparent 42%),radial-gradient(circle at 100% 85%,#4a0b3d 0,transparent 45%),#07040f fixed}
+[data-theme=dark] .topbar,[data-theme=dark] .bottomnav{background:#0b0718e6;backdrop-filter:blur(18px);border-color:var(--line)}
+[data-theme=dark] .panel,[data-theme=dark] .modal{background:#110c22d9;color:var(--ink);border:1px solid #8b5cf633;box-shadow:0 0 28px #7c3aed1f}
+[data-theme=dark] .modal{background:#110c22}
+[data-theme=dark] #view-messages .panel{background:transparent;border:0;box-shadow:none}
+[data-theme=dark] :is(.search,.chat-filter,.field,textarea,.chat-send input,.comment-form input){background:#181030;color:var(--ink);border-color:var(--line)}
+[data-theme=dark] .compose textarea{background:transparent}
+[data-theme=dark] :is(.soft,.small-btn,.theme-btn,.follow-button.following,.side-link.active,.side-link:hover,.day){background:#22163f;color:#c4b5fd}
+[data-theme=dark] :is(.primary,.bubble.mine,.follow-button:not(.following)){background:linear-gradient(110deg,#7c3aed,#db2777);color:#fff;box-shadow:0 0 18px #a855f759}
+[data-theme=dark] :is(.chat-row,.quick button,.msg-actions button,.bubble:not(.mine)){background:#181030;color:var(--ink);box-shadow:0 0 0 1px #8b5cf62e}
+[data-theme=dark] .chat-row:hover,[data-theme=dark] .notice-row:hover{background:#1f153d}
+[data-theme=dark] .notice-row{background:transparent!important}
+[data-theme=dark] .chat-window{background:#0a0616 radial-gradient(circle at 100% 0,#3b1578 0,transparent 50%)}
+[data-theme=dark] .chat-top{background:linear-gradient(105deg,#4c1d95,#86198f 65%,#be185d);box-shadow:0 0 30px #a855f766}
+[data-theme=dark] .profile-info .avatar{border-color:#110c22}
 </style>
 </head>
 <body>
 <header class="topbar">
 <a class="logo" href="index.html">VYBE.</a>
 <input class="search" id="searchBox" placeholder="Search VYBE..." aria-label="Search VYBE">
-<div class="header-actions"><button class="iconbtn" title="Search" onclick="document.getElementById('searchBox').focus()">⌕</button><div class="auth-area" id="authArea"><a class="btn soft" href="Login.html">Log In</a><a class="btn primary" href="Register.html">Join</a></div></div>
+<div class="header-actions"><button class="theme-btn" id="themeBtn" aria-label="Change theme" onclick="applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')"></button><button class="iconbtn" title="Search" onclick="document.getElementById('searchBox').focus()">⌕</button><div class="auth-area" id="authArea"><a class="btn soft" href="Login.html">Log In</a><a class="btn primary" href="Register.html">Join</a></div></div>
 </header>
 
 <div class="layout">
@@ -125,6 +148,9 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 <div class="toast" id="toast"></div>
 
 <script>
+function applyTheme(t){document.documentElement.dataset.theme=t;const b=document.getElementById('themeBtn');if(b)b.textContent=t==='dark'?'☀️':'🌙';try{localStorage.setItem('vybeTheme',t)}catch{}}
+let savedTheme='dark';try{savedTheme=localStorage.getItem('vybeTheme')||'dark'}catch{}
+applyTheme(savedTheme);
 function toast(message){const el=document.getElementById('toast');el.textContent=message;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',3000)}
 function goView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='messages')window.loadConversations?.();if(name==='notifications')window.loadNotifications?.();if(name==='profile')window.loadMyProfile?.()}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.view)));
@@ -450,19 +476,54 @@ $('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLow
 
   async function openChat(person){
  if(!requireUser())return;activeChatUser=person;const panel=$('chatPanel');panel.hidden=false;
- panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b></div><div class="chat-messages" id="chatMessages">Loading messages...</div><div class="quick"><button type="button">👋</button><button type="button">😂</button><button type="button">❤️</button><button type="button">🔥</button></div><form class="chat-send" id="chatSend"><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary" aria-label="Send">➤</button></form></div>`;
+ panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b></div><div class="chat-messages" id="chatMessages">Loading messages...</div><div class="quick"><button type="button">👋</button><button type="button">😂</button><button type="button">❤️</button><button type="button">🔥</button></div><div class="compose-mode" id="composeMode" hidden><span></span><button type="button" aria-label="Cancel">×</button></div><form class="chat-send" id="chatSend"><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary" aria-label="Send">➤</button></form></div>`;
  panel.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{const i=$('messageInput');i.value+=b.textContent;i.focus()});
  $('backChats').onclick=()=>{panel.hidden=true;activeChatUser=null;loadConversations()};
- $('chatSend').onsubmit=async e=>{e.preventDefault();const input=$('messageInput'),content=input.value.trim();if(!content)return;const btn=e.submitter;btn.disabled=true;const {error}=await supabase.from('messages').insert({sender_id:window.vybeSession.user.id,receiver_id:person.id,content});btn.disabled=false;if(error){toast('Message failed: '+error.message);return}input.value='';await loadChatMessages();await loadConversations()};
+ setComposeMode(null);
+ $('composeMode').querySelector('button').onclick=()=>{if(composeState?.kind==='edit')$('messageInput').value='';setComposeMode(null)};
+ $('chatSend').onsubmit=async e=>{e.preventDefault();const input=$('messageInput'),content=input.value.trim();if(!content)return;const btn=e.submitter;btn.disabled=true;const me=window.vybeSession.user.id,st=composeState;let error;
+  if(st?.kind==='edit'){const r=await supabase.from('messages').update({content}).eq('id',st.msg.id).eq('sender_id',me).select('id');error=r.error||(!r.data?.length&&{message:'blocked by your database rules'})}
+  else{const row={sender_id:me,receiver_id:person.id,content};if(st?.kind==='reply')row.reply_to=st.msg.id;({error}=await supabase.from('messages').insert(row))}
+  btn.disabled=false;if(error){toast((st?.kind==='edit'?'Edit':'Message')+' failed: '+error.message);return}
+  input.value='';setComposeMode(null);await loadChatMessages();await loadConversations()};
  await loadChatMessages();
  if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null}
- messageChannel=supabase.channel('vybe-chat-'+window.vybeSession.user.id+'-'+person.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const m=payload.new;if((m.sender_id===person.id&&m.receiver_id===window.vybeSession.user.id)||(m.sender_id===window.vybeSession.user.id&&m.receiver_id===person.id)){loadChatMessages();loadConversations()}}).subscribe();
+ messageChannel=supabase.channel('vybe-chat-'+window.vybeSession.user.id+'-'+person.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const m=payload.new;if((m.sender_id===person.id&&m.receiver_id===window.vybeSession.user.id)||(m.sender_id===window.vybeSession.user.id&&m.receiver_id===person.id)){loadChatMessages();loadConversations()}}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},()=>{loadChatMessages();loadConversations()}).subscribe();
+}
+let composeState=null,dmRepliesSupported=null;
+function setComposeMode(state){
+ composeState=state;const bar=$('composeMode');if(!bar)return;bar.hidden=!state;
+ if(state)bar.querySelector('span').textContent=(state.kind==='edit'?'Editing: ':'Replying to: ')+state.msg.content;
+}
+function toggleMessageActions(m,bubble,mine){
+ const open=bubble.nextElementSibling?.classList.contains('msg-actions');
+ document.querySelectorAll('.msg-actions').forEach(x=>x.remove());if(open)return;
+ const bar=document.createElement('div');bar.className='msg-actions'+(mine?' mine':'');
+ const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{bar.remove();fn()};bar.append(b)};
+ const input=$('messageInput');
+ if(dmRepliesSupported)add('↩ Reply',()=>{if(composeState?.kind==='edit')input.value='';setComposeMode({kind:'reply',msg:m});input.focus()});
+ if(mine)add('✎ Edit',()=>{setComposeMode({kind:'edit',msg:m});input.value=m.content;input.focus()});
+ add('⧉ Copy',async()=>{try{await navigator.clipboard.writeText(m.content);toast('Copied.')}catch{toast('Copy is not available.')}});
+ bubble.after(bar);bar.scrollIntoView({block:'nearest'});
 }
 async function loadChatMessages(){
  if(!activeChatUser)return;const me=window.vybeSession.user.id,other=activeChatUser.id;
- const {data,error}=await supabase.from('messages').select('id,sender_id,receiver_id,content,created_at').or(`and(sender_id.eq.${me},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${me})`).order('created_at',{ascending:true}).limit(300);
+ const fetchRows=cols=>supabase.from('messages').select(cols).or(`and(sender_id.eq.${me},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${me})`).order('created_at',{ascending:false}).limit(300);
+ const base='id,sender_id,receiver_id,content,created_at';
+ let res=await fetchRows(dmRepliesSupported===false?base:base+',reply_to');
+ if(res.error&&/reply_to/.test(res.error.message||'')){dmRepliesSupported=false;res=await fetchRows(base)}
+ else if(!res.error&&dmRepliesSupported===null)dmRepliesSupported=true;
+ if(activeChatUser?.id!==other)return;
+ const {error}=res,data=res.data?[...res.data].sort((x,y)=>new Date(x.created_at)-new Date(y.created_at)):null;
  const box=$('chatMessages');if(!box)return;if(error){box.textContent='Could not load messages: '+error.message;return}
- box.innerHTML='';let lastDay='';(data||[]).forEach(m=>{const d=new Date(m.created_at),key=d.toDateString();if(key!==lastDay){lastDay=key;const day=document.createElement('div');day.className='day';day.textContent=key===new Date().toDateString()?'Today':d.toLocaleDateString([], {day:'numeric',month:'short'});box.append(day)}const bubble=document.createElement('div');bubble.className='bubble'+(m.sender_id===me?' mine':'');bubble.textContent=m.content;const t=document.createElement('time');t.textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});bubble.append(t);box.append(bubble)});if(!data?.length)box.innerHTML='<div class="empty">Say hello 👋</div>';box.scrollTop=box.scrollHeight;
+ const byId=new Map((data||[]).map(m=>[m.id,m]));
+ box.innerHTML='';let lastDay='';(data||[]).forEach(m=>{const d=new Date(m.created_at),key=d.toDateString();if(key!==lastDay){lastDay=key;const day=document.createElement('div');day.className='day';day.textContent=key===new Date().toDateString()?'Today':d.toLocaleDateString([], {day:'numeric',month:'short'});box.append(day)}
+  const mine=m.sender_id===me,bubble=document.createElement('div');bubble.className='bubble'+(mine?' mine':'');
+  if(m.reply_to){const q=document.createElement('span');q.className='quote';q.textContent=byId.get(m.reply_to)?.content||'Earlier message';bubble.append(q)}
+  bubble.append(document.createTextNode(m.content));
+  const t=document.createElement('time');t.textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});bubble.append(t);
+  bubble.onclick=()=>toggleMessageActions(m,bubble,mine);box.append(bubble)});
+ if(!data?.length)box.innerHTML='<div class="empty">Say hello 👋</div>';box.scrollTop=box.scrollHeight;
 }
 
 async function loadNotifications(){
