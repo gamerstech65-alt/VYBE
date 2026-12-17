@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#7545dc">
 <title>VYBE — Your Social World</title>
+<link rel="stylesheet" href="../rooms.css">
 <style>
 :root{--purple:#7545dc;--purple2:#9b72f2;--ink:#242132;--muted:#817d8e;--line:#eeeaf5;--bg:#f7f5fb;--card:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
@@ -140,6 +141,8 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 <button class="side-link" data-view="explore"><span class="side-icon">⌕</span>Explore</button>
 <button class="side-link" data-view="notifications"><span class="side-icon">♡</span>Notifications</button>
 <button class="side-link" data-view="messages"><span class="side-icon">✉</span>Messages</button>
+<button class="side-link" data-view="link"><span class="side-icon">↗</span>VIBE LINK</button>
+<button class="side-link" data-view="watch"><span class="side-icon">▶</span>VIBE WATCH</button>
 <button class="side-link" data-view="profile"><span class="side-icon">◉</span>Profile</button>
 <button class="btn primary side-create" onclick="goView('create')">＋ Create post</button>
 <p style="font-size:12px;color:#999;padding:10px">Your world. Your people. Your VYBE. 💜</p>
@@ -155,6 +158,57 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 
 <section class="view" id="view-explore"><div class="panel" style="padding:18px"><h2 class="section-title">Explore VYBE 🔍</h2><p class="muted">Find people and follow your friends.</p><input id="userSearch" class="field" placeholder="Search by username..." style="margin:0"><div id="userResults"><div class="empty">Search for a username to find people.</div></div></div></section>
 
+<section class="view" id="view-link">
+ <div class="panel">
+  <div class="room-toolbar"><div><h2 class="section-title" style="margin:0">VIBE LINK ✨</h2><p class="muted" style="margin:5px 0 0;font-size:13px">Join public experiences and meet people around shared interests.</p></div><button class="small-btn" id="linkRefresh">Refresh</button></div>
+  <form class="room-form" id="linkCreateForm">
+   <h3 style="margin:0">Create a public experience</h3>
+   <input class="field" name="title" minlength="3" maxlength="100" placeholder="Experience title" required>
+   <textarea class="field" name="description" maxlength="500" placeholder="What's it about? (optional)" rows="2"></textarea>
+   <button class="btn primary" type="submit">Create experience</button>
+  </form>
+  <div class="room-grid" id="linkList"><div class="empty">Log in to explore VIBE LINK.</div></div>
+ </div>
+ <div class="panel" id="linkRoomPanel" hidden>
+  <div class="room-toolbar"><div><h2 class="section-title" id="linkRoomTitle" style="margin:0">Experience</h2><p class="muted" id="linkRoomDescription" style="font-size:13px;margin:5px 0 0"></p></div><button class="small-btn" id="linkClose">Close</button></div>
+  <div class="room-chat"><div class="room-chat-log" id="linkChatLog"></div><form class="room-chat-send" id="linkMessageForm"><input id="linkMessageInput" maxlength="2000" placeholder="Say something…" required><button class="btn primary">Send</button></form></div>
+ </div>
+</section>
+
+<section class="view" id="view-watch">
+ <div class="panel">
+  <div class="room-toolbar"><div><h2 class="section-title" style="margin:0">VIBE WATCH ▶</h2><p class="muted" style="margin:5px 0 0;font-size:13px">Watch videos together and chat live.</p></div><button class="small-btn" id="watchRefresh">Refresh</button></div>
+  <form class="room-form" id="watchCreateForm">
+   <h3 style="margin:0">Create a Watch Room</h3>
+   <input class="field" name="title" minlength="3" maxlength="100" placeholder="Room name" required>
+   <input class="field" name="video_url" type="url" placeholder="Paste YouTube video or YouTube Live link" required>
+   <select class="field" name="visibility"><option value="public">Public room</option><option value="private">Private room</option></select>
+   <input class="field" name="invite_code" minlength="4" maxlength="40" placeholder="Private invite code (private rooms only)">
+   <button class="btn primary" type="submit">Create Watch Room</button>
+  </form>
+  <div class="room-form" style="border-top:1px solid var(--line);border-bottom:0">
+   <h3 style="margin:0">Join a private room</h3>
+   <div class="room-chat-send" style="padding:0;border:0"><input id="watchInviteCode" placeholder="Enter invite code"><button class="btn soft" id="watchJoinCodeButton" type="button">Join</button></div>
+  </div>
+  <div class="room-grid" id="watchList"><div class="empty">Log in to explore Watch Rooms.</div></div>
+ </div>
+ <div class="panel" id="watchRoomPanel" hidden>
+  <div class="room-toolbar"><div><h2 class="section-title" id="watchRoomTitle" style="margin:0">Watch Room</h2><p class="muted" id="watchInviteDisplay" style="font-size:12px;margin:5px 0 0"></p></div><button class="small-btn" id="watchClose">Leave view</button></div>
+  <div class="room-split">
+   <div class="room-video-panel"><iframe id="watchPlayer" class="watch-player" src="" title="VIBE WATCH player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+   <div class="room-chat"><div class="room-chat-log" id="watchChatLog"></div><form class="room-chat-send" id="watchMessageForm"><input id="watchMessageInput" maxlength="2000" placeholder="Chat with everyone…" required><button class="btn primary">Send</button></form></div>
+  </div>
+  <div class="room-note">Video playback depends on the source allowing embedding. Live chat is available inside the room.</div>
+  <div class="room-video-controls" id="watchControlPanel" hidden>
+   <form id="watchVideoForm" class="room-chat-send" style="padding:0;border:0"><input id="watchVideoUrl" type="url" placeholder="Change room video URL" required><button class="btn primary">Update video</button></form>
+  </div>
+  <div class="room-video-controls" id="watchModeratorPanel" hidden>
+   <form id="watchModeratorForm" class="room-chat-send" style="padding:0;border:0"><input id="watchModeratorUserId" placeholder="VYBE username to appoint moderator (without @)" required><button class="btn soft">Appoint moderator</button></form>
+   <p class="room-note" style="padding:8px 0 0">Only the room owner can appoint moderators. Owners and moderators can change the video for everyone.</p>
+  </div>
+ </div>
+</section>
+
 <section class="view" id="view-create"><div class="panel" style="padding:18px"><h2 class="section-title">Create a post</h2><textarea id="createText" class="field" placeholder="Share what's on your mind..." style="min-height:150px"></textarea><div><button type="button" class="photo-btn" data-for="createText" hidden>📷 Add photos</button></div><div class="photo-row" data-preview="createText"></div><button class="btn primary" style="margin-top:12px" onclick="createPost('createText')">Publish</button></div></section>
 
 <section class="view" id="view-notifications"><div class="panel"><div style="padding:18px"><h2 class="section-title">Notifications</h2><div id="notificationsList"><div class="empty">Log in to see your notifications.</div></div></div></div></section>
@@ -167,7 +221,7 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 <aside class="rightbox"><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Explore.</p></div></aside>
 </div>
 
-<nav class="bottomnav"><button class="active" data-view="home"><span>⌂</span>Home</button><button data-view="explore"><span>⌕</span>Explore</button><button data-view="create"><span>＋</span>Create</button><button data-view="notifications"><span>♡</span>Alerts</button><button data-view="messages"><span>✉</span>Chats</button><button data-view="profile"><span>◉</span>Profile</button></nav>
+<nav class="bottomnav"><button class="active" data-view="home"><span>⌂</span>Home</button><button data-view="explore"><span>⌕</span>Explore</button><button data-view="create"><span>＋</span>Create</button><button data-view="notifications"><span>♡</span>Alerts</button><button data-view="messages"><span>✉</span>Chats</button><button data-view="link"><span>↗</span>LINK</button><button data-view="watch"><span>▶</span>WATCH</button><button data-view="profile"><span>◉</span>Profile</button></nav>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -853,6 +907,7 @@ userSearch.addEventListener('keydown',e=>{if(e.key==='Enter')searchVYBEUsers()})
 await refreshAuth();
 supabase.auth.onAuthStateChange((_event,session)=>{window.vybeSession=session;setTimeout(refreshAuth,0)});
 </script>
+<script type="module" src="../rooms.js"></script>
 </body>
 </html>
 
