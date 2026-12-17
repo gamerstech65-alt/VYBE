@@ -531,7 +531,7 @@ async function refreshAuth(){
  const display=profile?.display_name||username;
  $('profileName').textContent=display;$('profileHandle').textContent='@'+username;$('profileBio').textContent=profile?.bio||'No bio yet.';
  $('profileAvatar').textContent=avatarText(username);$('composeAvatar').textContent=avatarText(username);
- authArea.innerHTML='<div class="header-tools"><button class="header-quick" type="button" aria-label="Chats" title="Chats" onclick="goView('messages')">▤</button><button class="header-quick" type="button" aria-label="Alerts" title="Alerts" onclick="goView('notifications')">♧</button><button class="header-profile" id="headerProfile" type="button" aria-label="Open profile" title="Profile">'+avatarText(username)+'</button></div>';
+ authArea.innerHTML='<div class="header-tools"><button class="header-quick" type="button" aria-label="Chats" title="Chats" onclick="goView(&quot;messages&quot;)">▤</button><button class="header-quick" type="button" aria-label="Alerts" title="Alerts" onclick="goView(&quot;notifications&quot;)">♧</button><button class="header-profile" id="headerProfile" type="button" aria-label="Open profile" title="Profile">'+avatarText(username)+'</button></div>';
  $('headerProfile').addEventListener('click',()=>goView('profile'));
  paintAvatar($('headerProfile'),session.user.id);
  paintAvatar($('profileAvatar'),session.user.id);paintAvatar($('composeAvatar'),session.user.id);
