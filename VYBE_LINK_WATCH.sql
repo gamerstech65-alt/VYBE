@@ -24,6 +24,7 @@ create table if not exists public.link_messages (
   experience_id uuid not null references public.link_experiences(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
   content text not null check (char_length(content) between 1 and 2000),
+  identity_label text not null default 'VYBE member',
   created_at timestamptz not null default now()
 );
 
@@ -93,7 +94,7 @@ begin
   if auth.uid() is null then raise exception 'Please log in first.'; end if;
   select * into r from public.watch_rooms where id = p_room_id;
   if not found then raise exception 'Watch Room not found.'; end if;
-  if r.is_private and (p_invite_code is null or p_invite_code <> r.invite_code) then
+  if r.is_private and r.created_by <> auth.uid() and (p_invite_code is null or p_invite_code <> r.invite_code) then
     raise exception 'A valid invite code is required for this private room.';
   end if;
   insert into public.watch_room_members(room_id,user_id,role)
@@ -238,3 +239,7 @@ begin
 end;
 $$;
 grant execute on function public.vybe_join_watch_room_by_code(text) to authenticated;
+
+
+-- Compatibility for databases where the first version was already applied.
+alter table public.link_messages add column if not exists identity_label text not null default 'VYBE member';
