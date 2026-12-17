@@ -319,6 +319,21 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-off
  #chatPanel *{scroll-behavior:auto!important;transition:none!important}
 }
 
+
+/* Prevent accidental text selection / Android WebView selection handles.
+   Keep form fields editable and selectable. */
+html,body,body *{
+  -webkit-user-select:none !important;
+  user-select:none !important;
+  -webkit-touch-callout:none !important;
+  -webkit-tap-highlight-color:transparent;
+}
+input,textarea,[contenteditable="true"],[contenteditable=""],.selectable-text{
+  -webkit-user-select:text !important;
+  user-select:text !important;
+  -webkit-touch-callout:default !important;
+}
+
 </style>
 </head>
 <body>
