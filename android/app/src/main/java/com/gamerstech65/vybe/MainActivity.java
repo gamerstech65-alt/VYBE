@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.*;
+import com.google.firebase.messaging.FirebaseMessaging;
 import android.widget.FrameLayout;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -17,7 +18,13 @@ public class MainActivity extends Activity {
     private boolean usingBundled = false;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingPermission;
-    private static final int PICK_FILES = 1, MEDIA_PERMISSIONS = 2;
+    private static final int PICK_FILES = 1, MEDIA_PERMISSIONS = 2, NOTIFICATION_PERMISSION = 3;
+
+    private class NativeBridge {
+        @JavascriptInterface public String getFcmToken() {
+            return getSharedPreferences("vybe_push", MODE_PRIVATE).getString("fcm_token", "");
+        }
+    }
 
     private static String androidPermission(String resource) {
         if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) return android.Manifest.permission.RECORD_AUDIO;
@@ -36,6 +43,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        if (code == NOTIFICATION_PERMISSION) return;
         if (code == MEDIA_PERMISSIONS && pendingPermission != null) {
             answerPermission(pendingPermission);
             pendingPermission = null;
@@ -83,6 +91,12 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
+        web.addJavascriptInterface(new NativeBridge(), "VybeNative");
+        FirebaseMessaging.getInstance().getToken().addOnSuccessListener(token ->
+                getSharedPreferences("vybe_push", MODE_PRIVATE).edit().putString("fcm_token", token).apply());
+        if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION);
+        }
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams params) {
