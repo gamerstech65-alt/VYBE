@@ -1,0 +1,21 @@
+plugins { id "com.android.application" }
+
+def webDir = layout.buildDirectory.dir("generated/webAssets")
+def copyWeb = tasks.register("copyWeb", Sync) {
+    from(rootProject.file("..")) { include "index.html", "Login.html", "Register.html", "supabase.js" }
+    into webDir.map { it.dir("www") }
+}
+
+android {
+    namespace "com.gamerstech65.vybe"
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.gamerstech65.vybe"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+    sourceSets.main.assets.srcDir webDir
+}
+tasks.named("preBuild") { dependsOn copyWeb }
