@@ -28,6 +28,22 @@ button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 .modal-backdrop{position:fixed;inset:0;z-index:5000;background:#17132399;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}.modal{background:white;color:var(--ink);width:100%;max-width:460px;padding:22px;border-radius:18px;position:relative;max-height:90vh;overflow:auto}.modal-close{position:absolute;right:13px;top:9px;border:0;background:transparent;font-size:25px;color:var(--muted)}
 @media(max-width:900px){.layout{grid-template-columns:190px minmax(0,1fr)}.rightbox{display:none}}
 @media(max-width:650px){.topbar{padding:0 13px;height:58px}.search{width:36vw}.layout{display:block;margin:12px auto;padding:0 9px}.sidebar{display:none}.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom))}.bottomnav button{border:0;background:transparent;color:#6d6878;font-size:11px;display:grid;gap:3px;justify-items:center}.bottomnav button span{font-size:20px}.bottomnav button.active{color:var(--purple);font-weight:800}.panel{border-radius:13px}.post-art{height:200px}.header-actions .search{display:none}.logo{font-size:25px}}
+
+:root{--purple:#6d3df5;--ink:#17121f;--bg:#f4f1fa}
+.logo{background:linear-gradient(100deg,#6d3df5,#e0489e 60%,#ff8a4c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.primary{background:linear-gradient(100deg,#6d3df5,#c23fc4)}
+.btn,.follow-button,.side-link,.bottomnav button,.small-btn{transition:transform .15s,background .2s,color .2s}
+.btn:active,.follow-button:active,.bottomnav button:active,.small-btn:active{transform:scale(.94)}
+.view.active{animation:rise .28s ease both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.panel{border-radius:22px;box-shadow:0 6px 24px #4d2a880a}
+.feed-tabs{display:flex}.feed-tab{flex:1;border:0;background:transparent;padding:15px 8px 12px;font-weight:750;color:var(--muted);border-bottom:3px solid transparent;transition:.2s}.feed-tab.on{color:var(--ink);border-bottom-color:var(--purple)}
+.strip-title{font-size:12px;font-weight:750;color:var(--muted);padding:14px 17px 0}
+button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{background:conic-gradient(#6d3df5,#e0489e,#ff8a4c,#6d3df5)}.story-inner{font-weight:850;color:var(--purple)}
+.post{position:relative;touch-action:manipulation}.pop{position:absolute;left:50%;top:45%;font-size:90px;color:#e0489e;pointer-events:none;animation:pop .75s ease forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+.bubble{animation:rise .2s ease both}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:650px){.topbar .search{display:none}}
 </style>
 </head>
 <body>
@@ -50,15 +66,9 @@ button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 
 <main>
 <section class="view active" id="view-home">
-<div class="panel"><div class="stories">
-<div class="story"><div class="story-ring"><div class="story-inner">＋</div></div><div class="story-name">Your story</div></div>
-<div class="story"><div class="story-ring"><div class="story-inner">😎</div></div><div class="story-name">Friends</div></div>
-<div class="story"><div class="story-ring"><div class="story-inner">🌸</div></div><div class="story-name">VYBE</div></div>
-<div class="story"><div class="story-ring"><div class="story-inner">🔥</div></div><div class="story-name">Moments</div></div>
-<div class="story"><div class="story-ring"><div class="story-inner">🎧</div></div><div class="story-name">Music</div></div>
-</div></div>
-<div class="panel"><div class="compose"><div class="compose-row"><div class="avatar" id="composeAvatar">V</div><textarea id="postText" placeholder="What's happening in your world?"></textarea></div><div class="compose-bottom"><div class="compose-tools"><span>▧ Text post</span><span>☺ Feeling</span></div><button class="btn primary" onclick="createPost('postText')">Post</button></div></div></div>
-<div class="panel"><div class="feed-head"><h2 class="section-title">Your VYBE feed ✨</h2><span class="muted" style="font-size:12px">Latest</span></div><div id="feed"><div class="empty">Loading your feed...</div></div></div>
+<div class="panel" id="peoplePanel" hidden><div class="strip-title">Tap to message</div><div class="stories" id="peopleStrip"></div></div>
+<div class="panel"><div class="compose"><div class="compose-row"><div class="avatar" id="composeAvatar">V</div><textarea id="postText" placeholder="What's happening in your world?"></textarea></div><div class="compose-bottom"><div class="compose-tools"><span>Text post</span></div><button class="btn primary" onclick="createPost('postText')">Post</button></div></div></div>
+<div class="panel"><div class="feed-tabs"><button class="feed-tab on" data-feed="all">For you</button><button class="feed-tab" data-feed="following">Following</button></div><div id="feed"><div class="empty">Loading your feed...</div></div></div>
 </section>
 
 <section class="view" id="view-explore"><div class="panel" style="padding:18px"><h2 class="section-title">Explore VYBE 🔍</h2><p class="muted">Find people and follow your friends.</p><input id="userSearch" class="field" placeholder="Search by username..." style="margin:0"><div id="userResults"><div class="empty">Search for a username to find people.</div></div></div></section>
@@ -72,7 +82,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 <section class="view" id="view-profile"><div class="panel"><div class="profile-cover"></div><div class="profile-info"><div class="avatar" id="profileAvatar">V</div><h2 id="profileName" style="margin:10px 0 2px">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div><p id="profileBio" class="muted">Your VYBE profile.</p><div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><span><b id="myFollowers">0</b> Followers</span><span><b id="myFollowing">0</b> Following</span></div><button class="btn soft" style="margin-top:15px" onclick="editMyProfile()">Edit profile</button></div><div id="myProfilePosts"></div></div></section>
 </main>
 
-<aside class="rightbox"><div class="panel"><h3 style="margin:0 0 8px">🔥 Trending on VYBE</h3><div class="trend"><small>Community</small><b>#VYBECommunity</b></div><div class="trend"><small>Photography</small><b>#Photography</b></div><div class="trend"><small>Music</small><b>#Music</b></div><div class="trend"><small>Today</small><b>#DailyThoughts</b></div></div><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Explore.</p></div></aside>
+<aside class="rightbox"><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Explore.</p></div></aside>
 </div>
 
 <nav class="bottomnav"><button class="active" data-view="home"><span>⌂</span>Home</button><button data-view="explore"><span>⌕</span>Explore</button><button data-view="create"><span>＋</span>Create</button><button data-view="notifications"><span>♡</span>Alerts</button><button data-view="messages"><span>✉</span>Chats</button><button data-view="profile"><span>◉</span>Profile</button></nav>
@@ -95,6 +105,20 @@ let activeChatUser=null;
 let messageChannel=null;
 let notificationChannel=null;
 let feedChannel=null;
+let feedMode='all';
+document.querySelectorAll('.feed-tab').forEach(t=>t.onclick=()=>{feedMode=t.dataset.feed;document.querySelectorAll('.feed-tab').forEach(x=>x.classList.toggle('on',x===t));loadFeed()});
+async function loadPeople(){
+ if(!window.vybeSession)return;const me=window.vybeSession.user.id;
+ const {data:f}=await supabase.from('follows').select('following_id').eq('follower_id',me).limit(30);
+ const ids=(f||[]).map(x=>x.following_id);let list=[];
+ if(ids.length){const r=await supabase.from('profiles').select('id,username,display_name').in('id',ids);list=r.data||[]}
+ const strip=document.getElementById('peopleStrip');strip.innerHTML='';
+ document.getElementById('peoplePanel').hidden=!list.length;
+ list.forEach(p=>{const b=document.createElement('button');b.className='story';
+  const ring=document.createElement('div');ring.className='story-ring';const inner=document.createElement('div');inner.className='story-inner';inner.textContent=avatarText(p.username);ring.append(inner);
+  const n=document.createElement('div');n.className='story-name';n.textContent=p.display_name||p.username;b.append(ring,n);
+  b.onclick=()=>{goView('messages');openChat(p)};strip.append(b)});
+}
 
 const $=id=>document.getElementById(id);
 const authArea=$('authArea'),userSearch=$('userSearch'),userResults=$('userResults');
@@ -134,7 +158,7 @@ async function refreshAuth(){
  authArea.innerHTML='<span style="font-weight:750;color:var(--purple)">@'+safe(username)+'</span><button class="btn soft" id="logoutBtn">Log Out</button>';
  $('logoutBtn').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){toast('Logout failed: '+error.message);return}location.reload()});
  await refreshProfileCounts(session.user.id);
- await Promise.all([loadFeed(),loadMyProfile(),loadConversations(),loadNotifications()]);
+ await Promise.all([loadFeed(),loadPeople(),loadMyProfile(),loadConversations(),loadNotifications()]);
  subscribeToUpdates();
 }
 
@@ -172,7 +196,7 @@ let searchTimer;userSearch.addEventListener('input',()=>{clearTimeout(searchTime
  const result=following?await supabase.from('follows').delete().eq('follower_id',myId).eq('following_id',targetId):await supabase.from('follows').insert({follower_id:myId,following_id:targetId});
  if(result.error){toast((following?'Unfollow':'Follow')+' failed: '+result.error.message);button.disabled=false;return}
  button.textContent=following?'Follow':'Following';button.classList.toggle('following',!following);button.disabled=false;
- await refreshProfileCounts(myId);toast(following?'You unfollowed this user.':'You are now following this user.');
+ await refreshProfileCounts(myId);loadPeople();if(feedMode==='following')loadFeed();toast(following?'You unfollowed this user.':'You are now following this user.');
 }
 window.toggleFollow=toggleFollow;
 
@@ -200,7 +224,15 @@ async function openUserProfile(userId){
 
 async function loadFeed(){
  if(!requireUser())return;
- const {data:posts,error}=await supabase.from('posts').select('id,user_id,content,created_at').order('created_at',{ascending:false}).limit(50);
+ const mode=feedMode;let query=supabase.from('posts').select('id,user_id,content,created_at');
+ if(mode==='following'){
+  const me=window.vybeSession.user.id;
+  const {data:f,error:fe}=await supabase.from('follows').select('following_id').eq('follower_id',me);
+  if(fe){$('feed').textContent='Could not load feed: '+fe.message;return}
+  query=query.in('user_id',[me,...(f||[]).map(x=>x.following_id)]);
+ }
+ const {data:posts,error}=await query.order('created_at',{ascending:false}).limit(50);
+ if(mode!==feedMode)return;
  if(error){$('feed').textContent='Could not load feed: '+error.message;return}
  if(!posts?.length){$('feed').innerHTML='<div class="empty">No posts yet. Be the first to share something! 💜</div>';return}
  const ids=[...new Set(posts.map(p=>p.user_id))];
@@ -222,6 +254,7 @@ async function loadFeed(){
  const share=document.createElement('button');share.textContent='↗ Share';share.onclick=async()=>{try{await navigator.clipboard.writeText(location.href+'#post-'+post.id);toast('Post link copied.')}catch{toast('Copy is not available in this browser.')}};
  actions.append(like,comment,share);article.append(head,content,actions);
  const area=document.createElement('div');area.className='comment-area';area.hidden=true;article.append(area);
+ let lastTap=0;article.addEventListener('pointerup',e=>{if(e.target.closest('button,input,form,.post-head,.comment-area'))return;const now=Date.now();if(now-lastTap<320){lastTap=0;const h=document.createElement('div');h.className='pop';h.textContent='♥';article.append(h);setTimeout(()=>h.remove(),800);if(!like.classList.contains('liked'))toggleLike(post.id,like)}else lastTap=now});
  loadLikeState(post.id,like);return article;
 }
 async function loadLikeState(postId,button){
