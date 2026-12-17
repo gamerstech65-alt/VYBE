@@ -534,7 +534,9 @@ async function refreshAuth(){
  $('profileAvatar').textContent=avatarText(username);$('composeAvatar').textContent=avatarText(username);
  authArea.innerHTML='<div class="header-tools"><button class="header-quick" type="button" aria-label="Chats" title="Chats" onclick="goView(&quot;messages&quot;)">▤</button><button class="header-quick" type="button" aria-label="Alerts" title="Alerts" onclick="goView(&quot;notifications&quot;)">🔔</button><button class="header-profile" id="headerProfile" type="button" aria-label="Open profile" title="Profile">'+avatarText(username)+'</button></div>';
  $('headerProfile').addEventListener('click',()=>goView('profile'));
- paintAvatar($('headerProfile'),session.user.id);\n paintAvatar($('sideProfileAvatar'),session.user.id);\n paintAvatar($('bottomProfileAvatar'),session.user.id);
+ paintAvatar($('headerProfile'),session.user.id);
+ paintAvatar($('sideProfileAvatar'),session.user.id);
+ paintAvatar($('bottomProfileAvatar'),session.user.id);
  paintAvatar($('profileAvatar'),session.user.id);paintAvatar($('composeAvatar'),session.user.id);
  await Promise.all([loadAvatars(),refreshProfileCounts(session.user.id),loadRoles(session.user.id),detectPhotos()]);
  await Promise.all([loadFeed(),loadStories(),loadPeople(),loadMyProfile(),loadConversations(),loadNotifications()]);
