@@ -627,6 +627,7 @@ async function refreshAuth(){
  const {data,error}=await supabase.auth.getSession();
  if(error){console.error('Session check:',error);toast('Could not check login session.');return}
  const session=data.session;window.vybeSession=session;
+ if(session)syncVybePushToken(session.user.id);
  if(!session){
   window.vybeUsername=null;
   const saved=readAccounts();if(saved.length&&!switching&&await switchTo(saved[0]))return;
