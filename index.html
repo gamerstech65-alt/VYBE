@@ -149,6 +149,36 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
  .bottomnav button.active span{background:color-mix(in srgb,var(--purple) 12%,transparent)}
  .bottomnav button:active{transform:scale(.94)}
 }
+
+/* Quiet, premium motion — short, soft and never distracting */
+@keyframes vybeIconSettle{0%{transform:scale(.82) translateY(2px);opacity:.65}65%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes vybeSoftGlow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--purple) 0%,transparent)}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--purple) 7%,transparent)}}
+@keyframes vybeHeaderIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.topbar{animation:vybeHeaderIn .42s cubic-bezier(.2,.7,.2,1) both}
+.side-link .side-icon svg,.bottomnav button span svg{transition:transform .24s cubic-bezier(.2,.8,.2,1),stroke-width .2s}
+.side-link:hover .side-icon svg{transform:scale(1.1)}
+.side-link.active .side-icon svg{animation:vybeIconSettle .32s cubic-bezier(.2,.8,.2,1) both}
+.bottomnav button{transition:color .2s ease,background .2s ease,transform .2s cubic-bezier(.2,.8,.2,1)}
+.bottomnav button span{transition:background .2s ease,transform .2s cubic-bezier(.2,.8,.2,1)}
+.bottomnav button:hover span{transform:translateY(-2px)}
+.bottomnav button.active span{animation:vybeIconSettle .3s cubic-bezier(.2,.8,.2,1) both}
+.bottomnav button.active span svg{stroke-width:2}
+.header-quick svg{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.header-quick:hover svg{transform:translateY(-1px) scale(1.08)}
+.header-quick:active,.header-profile:active{transform:scale(.94)}
+.header-profile{transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease}
+.header-profile:hover{border-color:var(--purple);box-shadow:0 0 0 4px color-mix(in srgb,var(--purple) 10%,transparent)}
+.side-create,.btn.primary{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.side-create:hover,.btn.primary:hover{transform:translateY(-1px);box-shadow:0 7px 18px color-mix(in srgb,var(--purple) 20%,transparent);filter:saturate(1.08)}
+.side-create:active,.btn.primary:active{transform:scale(.97)}
+.view.active{animation:rise .3s cubic-bezier(.2,.7,.2,1) both}
+@media(max-width:650px){
+ .bottomnav button.active span{animation:vybeIconSettle .3s cubic-bezier(.2,.8,.2,1) both}
+ .bottomnav button:active{transform:scale(.95)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
