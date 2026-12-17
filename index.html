@@ -75,6 +75,11 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
  #view-messages .chat-window{height:100%;border-radius:0}
  #view-messages{padding-bottom:75px}
 }
+.own-actions{display:flex;gap:8px;margin-left:auto}.own-actions button,.reply-btn{border:0;background:transparent;color:var(--muted);font-size:12px;padding:6px}
+.comment-row.reply{margin-left:22px;padding-left:10px;border-left:2px solid var(--line)}
+.stat-link{border:0;background:transparent;padding:6px 0;color:inherit;font:inherit}
+.replying{font-size:12px;color:var(--purple);margin-top:8px;display:flex;justify-content:space-between;align-items:center}.replying[hidden]{display:none}
+@media(max-width:650px){.layout{padding-bottom:90px}}
 </style>
 </head>
 <body>
@@ -110,7 +115,7 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 
 <section class="view" id="view-messages"><div class="panel"><div style="padding:18px"><h2 class="section-title">Messages</h2><input class="chat-filter" id="chatFilter" placeholder="Search chats..." aria-label="Search chats"><div id="chatList"><div class="empty">Your private conversations will appear here.</div></div><div id="chatPanel" hidden></div></div></div></section>
 
-<section class="view" id="view-profile"><div class="panel"><div class="profile-cover"></div><div class="profile-info"><div class="avatar" id="profileAvatar">V</div><h2 id="profileName" style="margin:10px 0 2px">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div><p id="profileBio" class="muted">Your VYBE profile.</p><div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><span><b id="myFollowers">0</b> Followers</span><span><b id="myFollowing">0</b> Following</span></div><button class="btn soft" style="margin-top:15px" onclick="editMyProfile()">Edit profile</button></div><div id="myProfilePosts"></div></div></section>
+<section class="view" id="view-profile"><div class="panel"><div class="profile-cover"></div><div class="profile-info"><div class="avatar" id="profileAvatar">V</div><h2 id="profileName" style="margin:10px 0 2px">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div><p id="profileBio" class="muted">Your VYBE profile.</p><div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><button class="stat-link" onclick="openFollowList(null,'followers')"><b id="myFollowers">0</b> Followers</button><button class="stat-link" onclick="openFollowList(null,'following')"><b id="myFollowing">0</b> Following</button></div><button class="btn soft" style="margin-top:15px" onclick="editMyProfile()">Edit profile</button></div><div id="myProfilePosts"></div></div></section>
 </main>
 
 <aside class="rightbox"><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Explore.</p></div></aside>
@@ -191,6 +196,7 @@ async function refreshAuth(){
  await refreshProfileCounts(session.user.id);
  await Promise.all([loadFeed(),loadPeople(),loadMyProfile(),loadConversations(),loadNotifications()]);
  subscribeToUpdates();
+ openSharedPost();
 }
 
 function makeUserCard(profile,isFollowing){
@@ -241,10 +247,11 @@ async function openUserProfile(userId){
  ]);
  const modal=document.createElement('div');modal.className='modal-backdrop';
  const isFollowing=!!followRow;
- modal.innerHTML=`<div class="modal"><button class="modal-close" aria-label="Close">×</button><div class="avatar" style="width:68px;height:68px;font-size:25px">${safe(avatarText(p.username))}</div><h2>${safe(p.display_name||p.username)}</h2><p class="muted">@${safe(p.username)}</p><p>${safe(p.bio||'No bio yet.')}</p><div class="profile-stats"><span><b>${followers??0}</b> Followers</span><span><b>${following??0}</b> Following</span></div><div style="display:flex;gap:8px;margin:16px 0"><button class="btn ${isFollowing?'soft':'primary'}" id="modalFollow">${isFollowing?'Following':'Follow'}</button><button class="btn primary" id="modalMessage">Message</button></div><h3>Posts</h3><div id="otherUserPosts" class="muted">Loading posts...</div></div>`;
+ modal.innerHTML=`<div class="modal"><button class="modal-close" aria-label="Close">×</button><div class="avatar" style="width:68px;height:68px;font-size:25px">${safe(avatarText(p.username))}</div><h2>${safe(p.display_name||p.username)}</h2><p class="muted">@${safe(p.username)}</p><p>${safe(p.bio||'No bio yet.')}</p><div class="profile-stats"><button class="stat-link" data-list="followers"><b>${followers??0}</b> Followers</button><button class="stat-link" data-list="following"><b>${following??0}</b> Following</button></div><div style="display:flex;gap:8px;margin:16px 0"><button class="btn ${isFollowing?'soft':'primary'}" id="modalFollow">${isFollowing?'Following':'Follow'}</button><button class="btn primary" id="modalMessage">Message</button></div><h3>Posts</h3><div id="otherUserPosts" class="muted">Loading posts...</div></div>`;
  document.body.appendChild(modal);modal.querySelector('.modal-close').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
  modal.querySelector('#modalFollow').onclick=async()=>{const b=modal.querySelector('#modalFollow');await toggleFollow(userId,b);};
  modal.querySelector('#modalMessage').onclick=()=>{modal.remove();goView('messages');openChat({id:p.id,username:p.username,display_name:p.display_name})};
+ modal.querySelectorAll('[data-list]').forEach(b=>b.onclick=()=>{if(p.is_private&&userId!==window.vybeSession.user.id&&!isFollowing){toast('This account is private.');return}modal.remove();openFollowList(userId,b.dataset.list)});
  const postsBox=modal.querySelector('#otherUserPosts');
  if(p.is_private&&userId!==window.vybeSession.user.id&&!isFollowing){postsBox.textContent='This account is private. Follow this user to see their posts.';return}
  const {data:posts, error:postError}=await supabase.from('posts').select('id,user_id,content,created_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(20);
@@ -281,10 +288,16 @@ async function loadFeed(){
  const content=document.createElement('p');content.className='post-text';content.textContent=post.content;
  const actions=document.createElement('div');actions.className='post-actions';
  const like=document.createElement('button');like.textContent='♡ Like';like.onclick=()=>toggleLike(post.id,like);
- const comment=document.createElement('button');comment.textContent='◯ Comment';comment.onclick=()=>{const area=article.querySelector('.comment-area');if(area)area.hidden=!area.hidden;else loadComments(post.id,article)};
- const share=document.createElement('button');share.textContent='↗ Share';share.onclick=async()=>{try{await navigator.clipboard.writeText(location.href+'#post-'+post.id);toast('Post link copied.')}catch{toast('Copy is not available in this browser.')}};
+ const comment=document.createElement('button');comment.textContent='◯ Comment';comment.onclick=()=>{const area=article.querySelector('.comment-area');if(area.hidden)loadComments(post.id,article);else area.hidden=true};
+ const share=document.createElement('button');share.textContent='↗ Share';share.onclick=async()=>{try{await navigator.clipboard.writeText(postLink(post.id));toast('Post link copied.')}catch{toast('Copy is not available in this browser.')}};
  actions.append(like,comment,share);article.append(head,content,actions);
  const area=document.createElement('div');area.className='comment-area';area.hidden=true;article.append(area);
+ if(window.vybeSession&&post.user_id===window.vybeSession.user.id){
+  const own=document.createElement('div');own.className='own-actions';
+  const ed=document.createElement('button');ed.textContent='Edit';ed.onclick=e=>{e.stopPropagation();editPost(post,content)};
+  const del=document.createElement('button');del.textContent='Delete';del.onclick=e=>{e.stopPropagation();deletePost(post)};
+  own.append(ed,del);head.append(own);
+ }
  let lastTap=0;article.addEventListener('pointerup',e=>{if(e.target.closest('button,input,form,.post-head,.comment-area'))return;const now=Date.now();if(now-lastTap<320){lastTap=0;const h=document.createElement('div');h.className='pop';h.textContent='♥';article.append(h);setTimeout(()=>h.remove(),800);if(!like.classList.contains('liked'))toggleLike(post.id,like)}else lastTap=now});
  loadLikeState(post.id,like);return article;
 }
@@ -299,17 +312,99 @@ async function toggleLike(postId,button){
  if(result.error){toast('Like failed: '+result.error.message);return}
  await loadLikeState(postId,button);
 }
-  async function loadComments(postId,article){
+let repliesSupported=null;
+async function loadComments(postId,article){
  const area=article.querySelector('.comment-area');area.hidden=false;area.innerHTML='<div class="muted">Loading comments...</div>';
- const {data,error}=await supabase.from('comments').select('id,user_id,content,created_at').eq('post_id',postId).order('created_at',{ascending:true}).limit(100);
+ const fetchRows=cols=>supabase.from('comments').select(cols).eq('post_id',postId).order('created_at',{ascending:true}).limit(100);
+ let res=await fetchRows(repliesSupported===false?'id,user_id,content,created_at':'id,user_id,content,created_at,parent_id');
+ if(res.error&&/parent_id/.test(res.error.message||'')){repliesSupported=false;res=await fetchRows('id,user_id,content,created_at')}
+ else if(!res.error&&repliesSupported===null)repliesSupported=true;
+ const {data,error}=res;
  if(error){area.textContent='Could not load comments: '+error.message;return}
- const ids=[...new Set((data||[]).map(c=>c.user_id))];let profiles=[];
+ const rows=data||[],ids=[...new Set(rows.map(c=>c.user_id))];let profiles=[];
  if(ids.length){const r=await supabase.from('profiles').select('id,username,display_name').in('id',ids);profiles=r.data||[]}
  const map=new Map(profiles.map(p=>[p.id,p]));area.innerHTML='';
- (data||[]).forEach(c=>{const row=document.createElement('div');row.className='comment-row';const p=map.get(c.user_id)||{username:'member'};const b=document.createElement('b');b.textContent=(p.display_name||p.username)+': ';row.append(b,document.createTextNode(c.content));area.append(row)});
- if(!data?.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='No comments yet.';area.append(empty)}
- const form=document.createElement('form');form.className='comment-form';const input=document.createElement('input');input.placeholder='Write a comment...';input.maxLength=1000;const btn=document.createElement('button');btn.className='small-btn';btn.textContent='Send';form.append(input,btn);form.onsubmit=async e=>{e.preventDefault();if(!requireUser())return;const content=input.value.trim();if(!content)return;btn.disabled=true;const r=await supabase.from('comments').insert({post_id:postId,user_id:window.vybeSession.user.id,content});if(r.error)toast('Comment failed: '+r.error.message);else loadComments(postId,article);btn.disabled=false};area.append(form);
+ let parent=null;
+ const form=document.createElement('form');form.className='comment-form';
+ const note=document.createElement('div');note.className='replying';note.hidden=true;
+ const noteText=document.createElement('span'),cancel=document.createElement('button');cancel.type='button';cancel.className='reply-btn';cancel.textContent='Cancel';cancel.onclick=()=>{parent=null;note.hidden=true};note.append(noteText,cancel);
+ const input=document.createElement('input');input.placeholder='Write a comment...';input.maxLength=1000;
+ const known=new Set(rows.map(c=>c.id)),kids=new Map();
+ rows.forEach(c=>{const k=c.parent_id&&known.has(c.parent_id)?c.parent_id:null;if(!kids.has(k))kids.set(k,[]);kids.get(k).push(c)});
+ const draw=(c,isReply)=>{const row=document.createElement('div');row.className='comment-row'+(isReply?' reply':'');const p=map.get(c.user_id)||{username:'member'};const name=p.display_name||p.username;const b=document.createElement('b');b.textContent=name+': ';row.append(b,document.createTextNode(c.content));
+  if(repliesSupported){const r=document.createElement('button');r.type='button';r.className='reply-btn';r.textContent='Reply';r.onclick=()=>{parent=c.id;noteText.textContent='Replying to '+name;note.hidden=false;input.focus()};row.append(r)}
+  area.append(row);(kids.get(c.id)||[]).forEach(k=>draw(k,true))};
+ (kids.get(null)||[]).forEach(c=>draw(c,false));
+ if(!rows.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='No comments yet.';area.append(empty)}
+ const btn=document.createElement('button');btn.className='small-btn';btn.textContent='Send';form.append(input,btn);
+ form.onsubmit=async e=>{e.preventDefault();if(!requireUser())return;const content=input.value.trim();if(!content)return;btn.disabled=true;const row={post_id:postId,user_id:window.vybeSession.user.id,content};if(parent)row.parent_id=parent;const r=await supabase.from('comments').insert(row);if(r.error)toast('Comment failed: '+r.error.message);else loadComments(postId,article);btn.disabled=false};
+ area.append(note,form);
 }
+
+function postLink(id){return 'https://gamerstech65-alt.github.io/VYBE/#post-'+id}
+async function editPost(post,contentEl){
+ const modal=document.createElement('div');modal.className='modal-backdrop';
+ modal.innerHTML='<form class="modal"><button type="button" class="modal-close" aria-label="Close">×</button><h2>Edit post</h2><textarea class="field" rows="6" maxlength="5000"></textarea><button class="btn primary" type="submit">Save</button></form>';
+ const ta=modal.querySelector('textarea');ta.value=post.content;
+ modal.querySelector('.modal-close').onclick=()=>modal.remove();
+ modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const text=ta.value.trim();if(!text){toast('A post cannot be empty.');return}
+  const {data,error}=await supabase.from('posts').update({content:text}).eq('id',post.id).eq('user_id',window.vybeSession.user.id).select('id');
+  if(error){toast('Edit failed: '+error.message);return}
+  if(!data?.length){toast('Edit was blocked by your database rules.');return}
+  post.content=text;contentEl.textContent=text;
+  document.querySelectorAll('.post').forEach(a=>{if(a.dataset.postId===String(post.id))a.querySelector('.post-text').textContent=text});
+  modal.remove();toast('Post updated.')};
+ document.body.append(modal);ta.focus();
+}
+async function deletePost(post){
+ const modal=document.createElement('div');modal.className='modal-backdrop';
+ modal.innerHTML='<div class="modal"><h2>Delete this post?</h2><p class="muted">This cannot be undone.</p><div style="display:flex;gap:8px"><button class="btn soft" data-no>Cancel</button><button class="btn primary" data-yes>Delete</button></div></div>';
+ modal.querySelector('[data-no]').onclick=()=>modal.remove();
+ modal.querySelector('[data-yes]').onclick=async e=>{e.target.disabled=true;
+  const {data,error}=await supabase.from('posts').delete().eq('id',post.id).eq('user_id',window.vybeSession.user.id).select('id');
+  modal.remove();
+  if(error){toast('Delete failed: '+error.message);return}
+  if(!data?.length){toast('Delete was blocked by your database rules.');return}
+  document.querySelectorAll('.post').forEach(a=>{if(a.dataset.postId===String(post.id))a.remove()});
+  loadMyProfile();toast('Post deleted.')};
+ document.body.append(modal);
+}
+async function openFollowList(userId,kind){
+ if(!requireUser())return;const id=userId||window.vybeSession.user.id,me=window.vybeSession.user.id;
+ const modal=document.createElement('div');modal.className='modal-backdrop';
+ modal.innerHTML='<div class="modal"><button class="modal-close" aria-label="Close">×</button><h2></h2><div class="list"><div class="empty">Loading...</div></div></div>';
+ modal.querySelector('h2').textContent=kind==='followers'?'Followers':'Following';
+ modal.querySelector('.modal-close').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
+ document.body.append(modal);const box=modal.querySelector('.list');
+ const [mine,other]=kind==='followers'?['following_id','follower_id']:['follower_id','following_id'];
+ const {data:rows,error}=await supabase.from('follows').select(other).eq(mine,id).limit(200);
+ if(error){box.textContent='Could not load this list: '+error.message;return}
+ const ids=(rows||[]).map(r=>r[other]);
+ if(!ids.length){box.innerHTML='<div class="empty">Nobody here yet.</div>';return}
+ const [pr,fr]=await Promise.all([supabase.from('profiles').select('id,username,display_name').in('id',ids),supabase.from('follows').select('following_id').eq('follower_id',me).in('following_id',ids)]);
+ if(pr.error||fr.error){box.textContent='Could not load this list: '+(pr.error||fr.error).message;return}
+ const set=new Set((fr.data||[]).map(x=>x.following_id));box.innerHTML='';
+ (pr.data||[]).forEach(p=>{const card=makeUserCard(p,set.has(p.id));if(p.id===me)card.querySelector('.follow-button').remove();card.addEventListener('click',()=>modal.remove());box.append(card)});
+}
+window.openFollowList=openFollowList;
+let pendingPost=null;
+function readPostLink(){const m=location.hash.match(/^#post-([\w-]+)$/);if(m){try{localStorage.setItem('vybePendingPost',m[1])}catch{}pendingPost=m[1]}else{try{pendingPost=localStorage.getItem('vybePendingPost')}catch{}}}
+async function openSharedPost(){
+ if(!pendingPost||!window.vybeSession)return;const id=pendingPost;pendingPost=null;
+ try{localStorage.removeItem('vybePendingPost')}catch{}
+ history.replaceState(null,'',location.pathname+location.search);
+ const {data:post,error}=await supabase.from('posts').select('id,user_id,content,created_at').eq('id',id).maybeSingle();
+ if(error||!post){toast('This post is no longer available.');return}
+ const me=window.vybeSession.user.id;
+ const {data:p}=await supabase.from('profiles').select('id,username,display_name,is_private').eq('id',post.user_id).maybeSingle();
+ if(p?.is_private&&post.user_id!==me){const {data:f}=await supabase.from('follows').select('follower_id').eq('follower_id',me).eq('following_id',post.user_id).maybeSingle();if(!f){toast('This post is from a private account.');return}}
+ const modal=document.createElement('div');modal.className='modal-backdrop';
+ modal.innerHTML='<div class="modal"><button class="modal-close" aria-label="Close">×</button><h2>Post</h2></div>';
+ modal.querySelector('.modal-close').onclick=()=>modal.remove();
+ modal.querySelector('.modal').append(renderPost(post,p||{username:'member'}));document.body.append(modal);
+}
+readPostLink();
+window.addEventListener('hashchange',()=>{readPostLink();openSharedPost()});
 async function createPost(inputId='postText'){
  if(!requireUser())return;const input=$(inputId),content=input.value.trim();if(!content){toast('Write something before posting.');return}
  if(content.length>5000){toast('Keep posts under 5,000 characters.');return}
