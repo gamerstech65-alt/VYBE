@@ -481,8 +481,9 @@ async function loadRoles(userId){
   supabase.from('admins').select('user_id').eq('user_id',userId).maybeSingle(),
   supabase.from('verified_users').select('user_id').limit(5000)
  ]);
- isAdmin=!a.error&&!!a.data;verified=new Set((v.error?[]:v.data||[]).map(x=>x.user_id));
+ isAdmin=!a.error&&!!a.data;window.vybeIsAdmin=isAdmin;verified=new Set((v.error?[]:v.data||[]).map(x=>x.user_id));
  $('adminBtn').hidden=!isAdmin;paintBadge($('profileName'),userId);
+ document.dispatchEvent(new CustomEvent('vybe:roles-ready'));
 }
 function paintBadge(el,userId){
  if(!el)return;el.dataset.uid=userId;el.querySelector('.vbadge')?.remove();
@@ -926,7 +927,7 @@ async function editPost(post,contentEl){
  const ta=modal.querySelector('textarea');ta.value=post.content;
  modal.querySelector('.modal-close').onclick=()=>modal.remove();
  modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const text=ta.value.trim();if(!text&&!post.images?.length){toast('A post cannot be empty.');return}
-  const {data,error}=await supabase.from('posts').update({content:text}).eq('id',post.id).eq('user_id',window.vybeSession.user.id).select('id');
+  let query=supabase.from('posts').update({content:text}).eq('id',post.id);if(!isAdmin)query=query.eq('user_id',window.vybeSession.user.id);const {data,error}=await query.select('id');
   if(error){toast('Edit failed: '+error.message);return}
   if(!data?.length){toast('Edit was blocked by your database rules.');return}
   post.content=text;contentEl.textContent=text;
@@ -939,7 +940,7 @@ async function deletePost(post){
  modal.innerHTML='<div class="modal"><h2>Delete this post?</h2><p class="muted">This cannot be undone.</p><div style="display:flex;gap:8px"><button class="btn soft" data-no>Cancel</button><button class="btn primary" data-yes>Delete</button></div></div>';
  modal.querySelector('[data-no]').onclick=()=>modal.remove();
  modal.querySelector('[data-yes]').onclick=async e=>{e.target.disabled=true;
-  const {data,error}=await supabase.from('posts').delete().eq('id',post.id).eq('user_id',post.user_id).select('id');
+  let query=supabase.from('posts').delete().eq('id',post.id);if(!isAdmin)query=query.eq('user_id',window.vybeSession.user.id);const {data,error}=await query.select('id');
   modal.remove();
   if(error){toast('Delete failed: '+error.message);return}
   if(!data?.length){toast('Delete was blocked by your database rules.');return}
