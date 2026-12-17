@@ -19,3 +19,7 @@
 .room-video-panel{background:#171323}
 .room-video-controls{padding:13px;background:#fff;border-top:1px solid var(--line)}
 @media(max-width:650px){.room-split{display:block}.room-chat-log{max-height:260px}.room-form{padding:13px}}
+
+
+/* Keep all eight destinations usable on narrow mobile screens. */
+@media(max-width:650px){.bottomnav{gap:0}.bottomnav button{flex:1;min-width:0;padding-left:0;padding-right:0;font-size:9px;white-space:nowrap}.bottomnav button span{font-size:18px}.room-split{grid-template-columns:1fr}.watch-player{min-height:220px}}
