@@ -334,6 +334,9 @@ input,textarea,[contenteditable="true"],[contenteditable=""],.selectable-text{
   -webkit-touch-callout:default !important;
 }
 
+
+.dm-call-actions{display:flex;gap:7px;margin-left:auto}.dm-call-actions button{width:38px;height:38px;border:0;border-radius:50%;background:#ffffff26;color:inherit;font-size:18px}.dm-call-actions button:active{transform:scale(.92)}
+.vybe-call-overlay{position:fixed;inset:0;z-index:12000;background:radial-gradient(circle at 50% 0,#39206f,#090611 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));font-family:inherit}.vybe-call-overlay[hidden]{display:none}.vybe-call-person{text-align:center;margin-top:8vh}.vybe-call-avatar{width:104px;height:104px;border-radius:36%;display:grid;place-items:center;margin:0 auto 18px;background:linear-gradient(135deg,#7545dc,#e0489e);font-size:38px;font-weight:900;box-shadow:0 12px 45px #a855f766}.vybe-call-name{font-size:25px;font-weight:850}.vybe-call-status{color:#d8c9ff;margin-top:9px}.vybe-call-videos{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;overflow:hidden}.vybe-call-videos video{width:100%;height:100%;object-fit:cover}.vybe-call-videos #vybeLocalVideo{position:absolute;right:16px;top:calc(18px + env(safe-area-inset-top));width:104px;height:148px;border-radius:18px;border:1px solid #fff8;object-fit:cover;background:#201533}.vybe-call-videos #vybeRemoteVideo{background:#120c20}.vybe-call-person,.vybe-call-controls{z-index:2}.vybe-call-overlay.video-active .vybe-call-person{background:#08051099;padding:15px 24px;border-radius:20px;margin-top:4vh}.vybe-call-controls{display:flex;gap:18px;align-items:center;justify-content:center}.vybe-call-controls button{width:58px;height:58px;border:0;border-radius:50%;background:#ffffff25;color:#fff;font-size:22px}.vybe-call-controls button.end{background:#f0445c;width:68px;height:68px}.vybe-call-controls button:disabled{opacity:.5}.vybe-call-overlay.video-active .vybe-call-controls{margin-top:auto}
 </style>
 </head>
 <body>
@@ -1039,12 +1042,12 @@ window.loadConversations=loadConversations;
 $('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLowerCase();document.querySelectorAll('#chatList .chat-row').forEach(r=>r.style.display=r.dataset.search.includes(t)?'':'none');document.querySelectorAll('#chatList .chat-row').forEach(r=>r.hidden=false)});
 
   async function openChat(person){
- if(!requireUser())return;activeChatUser=person;
+ if(!requireUser())return;activeChatUser=person;window.activeChatUserForCall=person;
  // Opening a conversation marks that sender's message alerts as read and refreshes the badge.
  const me=window.vybeSession.user.id;
  const {error:readError}=await supabase.from('notifications').update({is_read:true}).eq('recipient_id',me).eq('actor_id',person.id).eq('type','message').eq('is_read',false);
  if(!readError)await loadNotifications();document.body.classList.add('chat-open');const panel=$('chatPanel');if(!panel.__vybeHome)panel.__vybeHome=panel.parentNode;document.body.appendChild(panel);panel.hidden=false;
- panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b></div><div class="chat-messages" id="chatMessages">Loading messages...</div><div class="quick"><button type="button">👋</button><button type="button">😂</button><button type="button">❤️</button><button type="button">🔥</button></div><div class="compose-mode" id="composeMode" hidden><span></span><button type="button" aria-label="Cancel">×</button></div><div class="dm-pending" id="dmPending" hidden></div><form class="chat-send" id="chatSend"><button type="button" class="chat-cam" id="chatCam" aria-label="Send a photo">📷</button><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary" aria-label="Send">➤</button></form></div>`;
+ panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b><div class="dm-call-actions"><button type="button" id="voiceCallButton" aria-label="Voice call" title="Voice call">📞</button><button type="button" id="videoCallButton" aria-label="Video call" title="Video call">🎥</button></div></div><div class="chat-messages" id="chatMessages">Loading messages...</div><div class="quick"><button type="button">👋</button><button type="button">😂</button><button type="button">❤️</button><button type="button">🔥</button></div><div class="compose-mode" id="composeMode" hidden><span></span><button type="button" aria-label="Cancel">×</button></div><div class="dm-pending" id="dmPending" hidden></div><form class="chat-send" id="chatSend"><button type="button" class="chat-cam" id="chatCam" aria-label="Send a photo">📷</button><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary" aria-label="Send">➤</button></form></div>`;
  panel.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{const i=$('messageInput');i.value+=b.textContent;i.focus()});
  $('backChats').onclick=()=>{panel.hidden=true;if(panel.__vybeHome)panel.__vybeHome.appendChild(panel);document.body.classList.remove('chat-open');activeChatUser=null;loadConversations()};
  paintBadge(panel.querySelector('.chat-top b'),person.id);paintAvatar(panel.querySelector('.chat-top .avatar'),person.id);
@@ -1176,6 +1179,7 @@ userSearch.addEventListener('keydown',e=>{if(e.key==='Enter')searchVYBEUsers()})
 await refreshAuth();
 supabase.auth.onAuthStateChange((_event,session)=>{window.vybeSession=session;setTimeout(refreshAuth,0)});
 </script>
+<script type="module" src="calls.js"></script>
 <script type="module" src="rooms.js"></script>
 </body>
 </html>
