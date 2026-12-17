@@ -138,7 +138,7 @@ button.story{border:0;background:transparent;padding:0;width:68px}.story-ring{ba
 .header-tools{gap:9px}
 .header-quick{width:40px;height:40px;border:1px solid transparent;border-radius:13px;background:transparent;color:var(--muted);transition:background .18s,border-color .18s,color .18s}
 .header-quick:hover{background:var(--bg);border-color:var(--line);color:var(--purple)}
-.header-quick svg{width:20px;height:20px}
+.header-quick svg{width:20px;height:20px}.header-quick.has-unread{color:#e53945!important}.header-quick.has-unread svg{stroke:#e53945;filter:drop-shadow(0 0 3px #e5394540)}
 .header-profile{width:39px;height:39px;border:2px solid color-mix(in srgb,var(--purple) 24%,var(--line));box-shadow:0 2px 8px #20133312}
 @media(max-width:650px){
  .bottomnav{padding:8px 5px calc(8px + env(safe-area-inset-bottom));gap:3px;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(16px);border-top:1px solid var(--line);box-shadow:0 -5px 22px #2013330b}
@@ -632,7 +632,7 @@ async function refreshAuth(){
  const display=profile?.display_name||username;
  $('profileName').textContent=display;$('profileHandle').textContent='@'+username;$('profileBio').textContent=profile?.bio||'No bio yet.';
  $('profileAvatar').textContent=avatarText(username);$('composeAvatar').textContent=avatarText(username);
- authArea.innerHTML='<div class="header-tools"><button class="header-quick" type="button" aria-label="Chats" title="Chats" onclick="goView(&quot;messages&quot;)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M7 11h10M7 14h6"/></svg></button><button class="header-quick" type="button" aria-label="Alerts" title="Alerts" onclick="goView(&quot;notifications&quot;)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button><button class="header-profile" id="headerProfile" type="button" aria-label="Open profile" title="Profile">'+avatarText(username)+'</button></div>';
+ authArea.innerHTML='<div class="header-tools"><button class="header-quick" id="headerChats" type="button" aria-label="Chats" title="Chats" onclick="goView(&quot;messages&quot;)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M7 11h10M7 14h6"/></svg></button><button class="header-quick" id="headerAlerts" type="button" aria-label="Alerts" title="Alerts" onclick="goView(&quot;notifications&quot;)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button><button class="header-profile" id="headerProfile" type="button" aria-label="Open profile" title="Profile">'+avatarText(username)+'</button></div>';
  const profileButton=$('headerProfile');
  let profileHoldTimer=null,profileHoldTriggered=false;
  const cancelProfileHold=()=>{if(profileHoldTimer!==null){clearTimeout(profileHoldTimer);profileHoldTimer=null}};
@@ -1003,14 +1003,15 @@ async function loadChatMessages(){
  if(!data?.length)box.innerHTML='<div class="empty">Say hello 👋</div>';box.scrollTop=box.scrollHeight;
 }
 
+function updateHeaderUnread(rows){const unread=(rows||[]).filter(n=>!n.is_read);const chats=$('headerChats'),alerts=$('headerAlerts');if(chats){const has=unread.some(n=>String(n.type||'').toLowerCase()==='message');chats.classList.toggle('has-unread',has);chats.setAttribute('aria-label',has?'Chats, unread messages':'Chats')}if(alerts){const has=unread.length>0;alerts.classList.toggle('has-unread',has);alerts.setAttribute('aria-label',has?'Alerts, unread notifications':'Alerts')}}
 async function loadNotifications(){
  if(!requireUser())return;const box=$('notificationsList');box.innerHTML='<div class="empty">Loading notifications...</div>';
  const {data:rows,error}=await supabase.from('notifications').select('id,actor_id,type,entity_id,message,is_read,created_at').eq('recipient_id',window.vybeSession.user.id).order('created_at',{ascending:false}).limit(80);
- if(error){box.textContent='Could not load notifications: '+error.message;return}
+ if(error){box.textContent='Could not load notifications: '+error.message;return}updateHeaderUnread(rows||[]);
  if(!rows?.length){box.innerHTML='<div class="empty">You are all caught up. 💜</div>';return}
  const ids=[...new Set(rows.map(n=>n.actor_id).filter(Boolean))];let profiles=[];if(ids.length){const r=await supabase.from('profiles').select('id,username,display_name').in('id',ids);profiles=r.data||[]}
  const map=new Map(profiles.map(p=>[p.id,p]));box.innerHTML='';
- rows.forEach(n=>{const row=document.createElement('div');row.className='notice-row';const p=map.get(n.actor_id)||{username:'VYBE'};const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(p.username);paintAvatar(av,n.actor_id);const info=document.createElement('div');info.className='chat-meta';const msg=document.createElement('b');msg.textContent=n.message||((p.display_name||p.username)+' '+n.type);const date=document.createElement('small');date.textContent=timeLabel(n.created_at);info.append(msg,date);row.append(av,info);if(!n.is_read)row.style.background='#f7f2ff';row.onclick=async()=>{await supabase.from('notifications').update({is_read:true}).eq('id',n.id);row.style.background='';if(n.type==='message')goView('messages');else if(n.type==='follow')openUserProfile(n.actor_id);else if(n.entity_id){const {data:post}=await supabase.from('posts').select(postCols()).eq('id',n.entity_id).maybeSingle();if(post){goView('home');await loadFeed()}}};box.append(row)});
+ rows.forEach(n=>{const row=document.createElement('div');row.className='notice-row';const p=map.get(n.actor_id)||{username:'VYBE'};const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(p.username);paintAvatar(av,n.actor_id);const info=document.createElement('div');info.className='chat-meta';const msg=document.createElement('b');msg.textContent=n.message||((p.display_name||p.username)+' '+n.type);const date=document.createElement('small');date.textContent=timeLabel(n.created_at);info.append(msg,date);row.append(av,info);if(!n.is_read)row.style.background='#f7f2ff';row.onclick=async()=>{await supabase.from('notifications').update({is_read:true}).eq('id',n.id);await loadNotifications();if(n.type==='message')goView('messages');else if(n.type==='follow')openUserProfile(n.actor_id);else if(n.entity_id){const {data:post}=await supabase.from('posts').select(postCols()).eq('id',n.entity_id).maybeSingle();if(post){goView('home');await loadFeed()}}};box.append(row)});
 }
 window.loadNotifications=loadNotifications;
 
