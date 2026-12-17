@@ -371,11 +371,11 @@ async function loadFeed(){
  const share=document.createElement('button');share.textContent='↗ Share';share.onclick=async()=>{try{await navigator.clipboard.writeText(postLink(post.id));toast('Post link copied.')}catch{toast('Copy is not available in this browser.')}};
  actions.append(like,comment,share);article.append(head,content,actions);
  const area=document.createElement('div');area.className='comment-area';area.hidden=true;article.append(area);
- if(window.vybeSession&&post.user_id===window.vybeSession.user.id){
+ if(window.vybeSession&&(isAdmin||post.user_id===window.vybeSession.user.id)){
   const own=document.createElement('div');own.className='own-actions';
   const ed=document.createElement('button');ed.textContent='Edit';ed.onclick=e=>{e.stopPropagation();editPost(post,content)};
   const del=document.createElement('button');del.textContent='Delete';del.onclick=e=>{e.stopPropagation();deletePost(post)};
-  own.append(ed,del);head.append(own);
+  if(post.user_id===window.vybeSession.user.id)own.append(ed);own.append(del);head.append(own);
  }
  let lastTap=0;article.addEventListener('pointerup',e=>{if(e.target.closest('button,input,form,.post-head,.comment-area'))return;const now=Date.now();if(now-lastTap<320){lastTap=0;const h=document.createElement('div');h.className='pop';h.textContent='♥';article.append(h);setTimeout(()=>h.remove(),800);if(!like.classList.contains('liked'))toggleLike(post.id,like)}else lastTap=now});
  loadLikeState(post.id,like);return article;
@@ -440,7 +440,7 @@ async function deletePost(post){
  modal.innerHTML='<div class="modal"><h2>Delete this post?</h2><p class="muted">This cannot be undone.</p><div style="display:flex;gap:8px"><button class="btn soft" data-no>Cancel</button><button class="btn primary" data-yes>Delete</button></div></div>';
  modal.querySelector('[data-no]').onclick=()=>modal.remove();
  modal.querySelector('[data-yes]').onclick=async e=>{e.target.disabled=true;
-  const {data,error}=await supabase.from('posts').delete().eq('id',post.id).eq('user_id',window.vybeSession.user.id).select('id');
+  const {data,error}=await supabase.from('posts').delete().eq('id',post.id).eq('user_id',post.user_id).select('id');
   modal.remove();
   if(error){toast('Delete failed: '+error.message);return}
   if(!data?.length){toast('Delete was blocked by your database rules.');return}
@@ -542,7 +542,7 @@ $('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLow
   input.value='';setComposeMode(null);await loadChatMessages();await loadConversations()};
  await loadChatMessages();
  if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null}
- messageChannel=supabase.channel('vybe-chat-'+window.vybeSession.user.id+'-'+person.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const m=payload.new;if((m.sender_id===person.id&&m.receiver_id===window.vybeSession.user.id)||(m.sender_id===window.vybeSession.user.id&&m.receiver_id===person.id)){loadChatMessages();loadConversations()}}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},()=>{loadChatMessages();loadConversations()}).subscribe();
+ messageChannel=supabase.channel('vybe-chat-'+window.vybeSession.user.id+'-'+person.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const m=payload.new;if((m.sender_id===person.id&&m.receiver_id===window.vybeSession.user.id)||(m.sender_id===window.vybeSession.user.id&&m.receiver_id===person.id)){loadChatMessages();loadConversations()}}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},()=>{loadChatMessages();loadConversations()}).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},()=>{loadChatMessages();loadConversations()}).subscribe();
 }
 let composeState=null,dmRepliesSupported=null;
 function setComposeMode(state){
@@ -557,9 +557,23 @@ function toggleMessageActions(m,bubble,mine){
  const input=$('messageInput');
  if(dmRepliesSupported)add('↩ Reply',()=>{if(composeState?.kind==='edit')input.value='';setComposeMode({kind:'reply',msg:m});input.focus()});
  if(mine)add('✎ Edit',()=>{setComposeMode({kind:'edit',msg:m});input.value=m.content;input.focus()});
+ if(mine)add('🗑 Delete',()=>deleteMessage(m));
  add('⧉ Copy',async()=>{try{await navigator.clipboard.writeText(m.content);toast('Copied.')}catch{toast('Copy is not available.')}});
  if(!mine)add('⚑ Report',()=>reportMessage(m));
  bubble.after(bar);bar.scrollIntoView({block:'nearest'});
+}
+function deleteMessage(m){
+ const modal=document.createElement('div');modal.className='modal-backdrop';
+ modal.innerHTML='<div class="modal"><h2>Delete this message?</h2><p class="muted">It will be deleted for both of you. This cannot be undone.</p><div style="display:flex;gap:8px"><button class="btn soft" data-no>Cancel</button><button class="btn primary" data-yes>Delete</button></div></div>';
+ modal.querySelector('[data-no]').onclick=()=>modal.remove();
+ modal.querySelector('[data-yes]').onclick=async e=>{e.target.disabled=true;
+  const {data,error}=await supabase.from('messages').delete().eq('id',m.id).eq('sender_id',window.vybeSession.user.id).select('id');
+  modal.remove();
+  if(error){toast('Delete failed: '+error.message);return}
+  if(!data?.length){toast('Delete was blocked by your database rules.');return}
+  if(composeState?.msg.id===m.id){if(composeState.kind==='edit')$('messageInput').value='';setComposeMode(null)}
+  await loadChatMessages();await loadConversations();toast('Message deleted.')};
+ document.body.append(modal);
 }
 async function loadChatMessages(){
  if(!activeChatUser)return;const me=window.vybeSession.user.id,other=activeChatUser.id;
