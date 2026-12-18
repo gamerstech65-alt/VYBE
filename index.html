@@ -1587,7 +1587,7 @@ window.loadNotifications=loadNotifications;
  if(messageAlertChannel)supabase.removeChannel(messageAlertChannel);
  messageAlertChannel=supabase.channel('vybe-message-alerts-'+window.vybeSession.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'receiver_id=eq.'+window.vybeSession.user.id},payload=>{const msg=payload.new;if(!msg||msg.sender_id===window.vybeSession.user.id)return;loadConversations();if(activeChatUser?.id!==msg.sender_id){playMessageAlert();toast('New message received.')}}).subscribe();
  if(notificationChannel)supabase.removeChannel(notificationChannel);
- notificationChannel=supabase.channel('vybe-notifications-'+window.vybeSession.user.id).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'recipient_id=eq.'+window.vybeSession.user.id},()=>loadNotifications()).subscribe();
+ notificationChannel=supabase.channel('vybe-notifications-'+window.vybeSession.user.id).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'recipient_id=eq.'+window.vybeSession.user.id},payload=>{if(payload.eventType==='INSERT'&&document.visibilityState==='visible')window.vybePlayMessageTone?.();loadNotifications()}).subscribe();
 }
 
 userSearch.addEventListener('keydown',e=>{if(e.key==='Enter')searchVYBEUsers()});
