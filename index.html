@@ -528,36 +528,50 @@ button,input,textarea,select{font-size:inherit}
 [data-theme="dark"] .corner-soon-pill{background:#302440;color:#c0b2d2}
 @media(max-width:650px){.bottom-corner-wrap .product-menu{right:-5px;max-height:min(72vh,570px);overflow-y:auto}.corner-hero{padding:18px 16px 16px;min-height:130px}.corner-hero>b{font-size:23px}.corner-card{padding:11px}.corner-card-icon{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.corner-card{transition:none}}
-/* Critical visibility and stacking fixes for VYBE Corner */
+/* VYBE Corner — single, stable mobile overlay layout */
+body.corner-menu-open{overflow:hidden}
+body.corner-menu-open::before{content:"";position:fixed;inset:0;background:rgba(3,2,8,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:999;pointer-events:auto}
+.bottomnav{z-index:1000}
 .bottom-corner-wrap .product-menu[hidden]{display:none!important}
 .bottom-corner-wrap .product-menu:not([hidden]){display:block!important}
-.bottomnav{isolation:isolate}
-.bottom-corner-wrap .product-menu{z-index:100001}
-body.corner-menu-open .bottomnav{z-index:100000}
-/* Mobile-first VYBE Corner: full-width modal hub, never a cramped popover */
-body.corner-menu-open{overflow:hidden}
-body.corner-menu-open::before{content:"";position:fixed;inset:0;background:rgba(8,5,16,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);z-index:79}
-.bottom-corner-wrap .product-menu{position:fixed;left:12px;right:12px;top:auto;bottom:calc(82px + env(safe-area-inset-bottom));width:auto;max-width:560px;max-height:calc(100dvh - 112px - env(safe-area-inset-bottom));margin:0 auto;padding:14px;border-radius:25px;overflow-y:auto;overscroll-behavior:contain;z-index:81;display:block}
-.bottomnav{z-index:82}
-.corner-hero{min-height:0;padding:24px 22px 22px}
+.bottom-corner-wrap .product-menu{
+ position:fixed!important;left:16px!important;right:16px!important;top:auto!important;
+ bottom:calc(82px + env(safe-area-inset-bottom))!important;
+ width:auto!important;max-width:560px!important;max-height:calc(100dvh - 112px - env(safe-area-inset-bottom))!important;
+ margin:0 auto!important;padding:14px!important;box-sizing:border-box!important;
+ overflow-y:auto!important;overscroll-behavior:contain;border-radius:24px!important;
+ background:#100a1d!important;border:1px solid #503477!important;
+ box-shadow:0 24px 75px #000d!important;z-index:1001!important
+}
+.corner-hero{min-height:0;padding:22px 20px 20px}
 .corner-hero>b{font-size:clamp(25px,6vw,34px);line-height:1.12}
-.corner-hero p{max-width:340px;font-size:13px;line-height:1.5}
-.corner-section-label{padding:20px 5px 12px;font-size:10px}
-.corner-experiences{grid-template-columns:minmax(0,1fr);gap:10px}
-.corner-card{width:100%;min-height:92px;padding:15px 16px;gap:14px;border-radius:19px}
-.corner-card-icon{width:50px;height:50px;border-radius:16px;font-size:24px}
-.corner-card-copy{gap:5px}
-.corner-card-copy>b{font-size:14px}
-.corner-card-copy>small{font-size:12px;line-height:1.45}
-.corner-card-tag{font-size:9px}
-.corner-arrow{font-size:25px}
-.corner-soon-pill{font-size:9px;white-space:nowrap}
-.corner-footer{padding:16px 5px 5px;font-size:10px}
-[data-theme="dark"] body.corner-menu-open::before{background:rgba(3,2,8,.78)}
-@media(min-width:651px){.bottom-corner-wrap .product-menu{bottom:92px;max-height:calc(100vh - 125px)}}
-@media(max-width:650px){.bottom-corner-wrap .product-menu{right:12px;left:12px;bottom:calc(78px + env(safe-area-inset-bottom));max-height:calc(100dvh - 108px - env(safe-area-inset-bottom));padding:12px}.corner-hero{padding:21px 18px}.corner-card{min-height:88px;padding:13px}.corner-card-icon{width:46px;height:46px}}
-
-
+.corner-hero p{max-width:100%;font-size:13px;line-height:1.5}
+.corner-section-label{padding:18px 5px 11px;font-size:10px}
+.corner-experiences{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%}
+.bottom-corner-wrap .product-menu .corner-card{
+ position:relative!important;display:flex!important;align-items:center!important;
+ width:100%!important;min-width:0!important;min-height:84px;padding:13px 14px!important;
+ box-sizing:border-box!important;gap:12px!important;border-radius:17px!important;
+ background:#1a122a!important;border:1px solid #39294f!important;color:#f5efff!important;
+ text-align:left!important;white-space:normal!important;transform:none
+}
+.corner-card-icon{width:46px;height:46px;flex:0 0 46px;border-radius:14px;font-size:23px}
+.corner-card-copy{display:flex!important;flex:1 1 auto!important;flex-direction:column;gap:4px;min-width:0}
+.corner-card-copy>b{font-size:14px;line-height:1.25}
+.corner-card-copy>small{display:block;font-size:12px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;color:#b9adc9}
+.corner-card-tag{display:block;font-size:9px;line-height:1.3;white-space:normal}
+.corner-arrow{flex:0 0 auto;font-size:22px}
+.corner-soon-pill{flex:0 0 auto;font-size:8px;white-space:nowrap}
+.corner-footer{padding:14px 5px 4px;font-size:10px;color:#a99cbe}
+[data-theme="light"] .bottom-corner-wrap .product-menu{background:#fff!important;border-color:#ded2f4!important}
+[data-theme="light"] .bottom-corner-wrap .product-menu .corner-card{background:#f8f5fc!important;border-color:#e7def2!important;color:#21172e!important}
+[data-theme="light"] .corner-card-copy>small,[data-theme="light"] .corner-section-label,[data-theme="light"] .corner-footer{color:#71677f}
+@media(max-width:650px){
+ .bottom-corner-wrap .product-menu{left:12px!important;right:12px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 108px - env(safe-area-inset-bottom))!important;padding:12px!important}
+ .corner-hero{padding:20px 17px}
+ .corner-card{min-height:80px}
+}
+@media(prefers-reduced-motion:reduce){.corner-card{transition:none}}
 </style>
 </head>
 <body>
