@@ -789,6 +789,42 @@ html:not([data-theme="dark"]) .composer-panel #postText{
   box-shadow:none!important;
   border-radius:0!important;
 }
+
+/* Minimal, borderless home composer in BOTH themes */
+html[data-theme="light"] .composer-panel,
+html[data-theme="dark"] .composer-panel,
+body[data-theme="light"] .composer-panel,
+body[data-theme="dark"] .composer-panel,
+.composer-panel{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  overflow:visible!important;
+}
+html[data-theme="light"] .composer-panel #postText,
+html[data-theme="dark"] .composer-panel #postText,
+body[data-theme="light"] .composer-panel #postText,
+body[data-theme="dark"] .composer-panel #postText,
+.composer-panel #postText{
+  display:block;
+  width:100%;
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  color:var(--ink)!important;
+  padding:12px 4px!important;
+}
+.composer-panel #postText:focus,
+.composer-panel #postText:focus-visible{
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.composer-panel #postText::placeholder{color:var(--muted)!important;opacity:1}
 </style>
 </head>
 <body>
