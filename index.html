@@ -583,6 +583,37 @@ body.corner-menu-open .bottomnav{visibility:hidden;pointer-events:none}
 .clips-note{font-size:12px;max-width:480px}
 @media(max-width:600px){.clips-intro{min-height:52vh;padding:28px 18px}}
 </style>
+
+<style id="vybe-chat-detail-upgrade">
+#view-messages .chat-row{display:flex;align-items:center;gap:13px;min-height:76px;padding:13px 15px;border:1px solid color-mix(in srgb,var(--line) 78%,transparent);background:var(--card);box-shadow:0 5px 20px #21143b08;border-radius:19px}
+#view-messages .chat-row.unread{background:color-mix(in srgb,var(--purple) 5%,var(--card));border-color:color-mix(in srgb,var(--purple) 24%,var(--line))}
+#view-messages .chat-row.unread .chat-meta b,#view-messages .chat-row.unread .chat-meta small{font-weight:800;color:var(--ink)}
+.chat-row-meta{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:8px;min-width:48px;margin-left:auto}
+.chat-unread-count{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:var(--purple);color:#fff;font-size:10px;font-weight:850;line-height:1}
+#view-messages .chat-time{font-variant-numeric:tabular-nums;font-size:10px;white-space:nowrap}
+#chatPanel .chat-window{background:var(--card);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);box-shadow:0 18px 55px #21143b12}
+#chatPanel .chat-top{min-height:76px;padding:13px 16px;background:color-mix(in srgb,var(--card) 96%,var(--purple));color:var(--ink);border-bottom:1px solid var(--line);border-radius:0;box-shadow:0 4px 18px #21143b08;gap:12px}
+#chatPanel .chat-top:after{opacity:.08;background:radial-gradient(circle at 80% 0,var(--purple) 0,transparent 48%)}
+#chatPanel .chat-top .avatar{width:43px;height:43px;border:2px solid color-mix(in srgb,var(--purple) 30%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--purple) 8%,transparent)}
+#chatPanel .chat-person{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+#chatPanel .chat-person strong{font-size:14px;font-weight:850;letter-spacing:-.15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chatPanel .chat-person small{font-size:10px;color:var(--muted);font-weight:650;letter-spacing:.15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chatPanel .chat-top .small-btn{width:36px;height:36px;flex:none;background:color-mix(in srgb,var(--purple) 9%,var(--card));border:1px solid color-mix(in srgb,var(--purple) 15%,var(--line));color:var(--purple);border-radius:13px;font-size:19px}
+#chatPanel .dm-call-actions{gap:7px;flex:none}
+#chatPanel .dm-call-actions button{width:36px;height:36px;border-radius:12px;background:color-mix(in srgb,var(--purple) 9%,var(--card));border:1px solid color-mix(in srgb,var(--purple) 16%,var(--line));color:var(--purple);font-size:17px;display:grid;place-items:center}
+#chatPanel .chat-messages{background:color-mix(in srgb,var(--bg) 76%,var(--card))}
+#chatPanel .chat-unread-divider{align-self:center;display:flex;align-items:center;gap:10px;margin:13px 0 8px;color:var(--purple);font-size:10px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+#chatPanel .chat-unread-divider:before,#chatPanel .chat-unread-divider:after{content:"";height:1px;width:32px;background:color-mix(in srgb,var(--purple) 28%,var(--line))}
+#chatPanel .bubble time{font-variant-numeric:tabular-nums;letter-spacing:.1px}
+[data-theme="dark"] #view-messages .chat-row{background:#151020;border-color:#2c2140;box-shadow:0 5px 22px #0002}
+[data-theme="dark"] #view-messages .chat-row.unread{background:#211632;border-color:#60418d}
+[data-theme="dark"] #chatPanel .chat-window{background:#100c19;border-color:#302342}
+[data-theme="dark"] #chatPanel .chat-top{background:#171021;color:#f5f0ff;border-color:#302342}
+[data-theme="dark"] #chatPanel .chat-person small{color:#a99abf}
+[data-theme="dark"] #chatPanel .chat-top .small-btn,[data-theme="dark"] #chatPanel .dm-call-actions button{background:#261a39;border-color:#493365;color:#d9c5ff}
+[data-theme="dark"] #chatPanel .chat-messages{background:#100c19}
+@media(max-width:650px){#chatPanel .chat-top{min-height:calc(72px + env(safe-area-inset-top));padding-top:max(12px,env(safe-area-inset-top))}#chatPanel .chat-person strong{font-size:13px}#chatPanel .dm-call-actions button{width:34px;height:34px}}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -733,7 +764,10 @@ window.vybeSession=null;
 window.vybeUsername=null;
 let activeChatUser=null;
 let messageChannel=null;
+let messageAlertChannel=null;
 let notificationChannel=null;
+let messageAlertContext=null;
+function playMessageAlert(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;messageAlertContext=messageAlertContext||new AC();if(messageAlertContext.state==='suspended')messageAlertContext.resume();const ctx=messageAlertContext,now=ctx.currentTime;[880,1174].forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.0001,now+i*.13);g.gain.exponentialRampToValueAtTime(.075,now+i*.13+.025);g.gain.exponentialRampToValueAtTime(.0001,now+i*.13+.17);o.connect(g);g.connect(ctx.destination);o.start(now+i*.13);o.stop(now+i*.13+.19)});if(navigator.vibrate)navigator.vibrate(35)}catch(e){console.debug('Message alert sound unavailable',e)}}
 let feedChannel=null;
 let feedMode='all';
 document.querySelectorAll('.feed-tab').forEach(t=>t.onclick=()=>{feedMode=t.dataset.feed;document.querySelectorAll('.feed-tab').forEach(x=>x.classList.toggle('on',x===t));loadFeed()});
@@ -1364,12 +1398,13 @@ window.editMyProfile=editMyProfile;
   async function loadConversations(){
  if(!requireUser())return;const box=$('chatList');box.innerHTML='<div class="empty">Loading conversations...</div>';
  const me=window.vybeSession.user.id;
- const {data:rows,error}=await supabase.from('messages').select('id,sender_id,receiver_id,content,created_at').or(`sender_id.eq.${me},receiver_id.eq.${me}`).order('created_at',{ascending:false}).limit(200);
- if(error){box.textContent='Could not load messages: '+error.message;return}
- const latest=new Map();(rows||[]).forEach(m=>{const other=m.sender_id===me?m.receiver_id:m.sender_id;if(!latest.has(other))latest.set(other,m)});
+ let res=await supabase.from('messages').select('id,sender_id,receiver_id,content,created_at,read_at').or(`sender_id.eq.${me},receiver_id.eq.${me}`).order('created_at',{ascending:false}).limit(300);
+ if(res.error&&/read_at/.test(res.error.message||''))res=await supabase.from('messages').select('id,sender_id,receiver_id,content,created_at').or(`sender_id.eq.${me},receiver_id.eq.${me}`).order('created_at',{ascending:false}).limit(300);
+ const {data:rows,error}=res;if(error){box.textContent='Could not load messages: '+error.message;return}
+ const latest=new Map(),unread=new Map();(rows||[]).forEach(m=>{const other=m.sender_id===me?m.receiver_id:m.sender_id;if(!latest.has(other))latest.set(other,m);if(m.sender_id===other&&m.receiver_id===me&&!m.read_at)unread.set(other,(unread.get(other)||0)+1)});
  if(!latest.size){box.innerHTML='<div class="empty">No conversations yet. Find someone in Explore and tap Message.</div>';return}
  const ids=[...latest.keys()];const {data:profiles}=await supabase.from('profiles').select('id,username,display_name').in('id',ids);const map=new Map((profiles||[]).map(p=>[p.id,p]));
- box.innerHTML='';for(const [id,m] of latest){const p=map.get(id)||{username:'member'};const row=document.createElement('div');row.className='chat-row';const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(p.username);paintAvatar(av,id);const info=document.createElement('div');info.className='chat-meta';const title=document.createElement('b');title.textContent=p.display_name||p.username;const preview=document.createElement('small');paintBadge(title,id);preview.textContent=(m.sender_id===me?'You: ':'')+m.content;info.append(title,preview);const when=document.createElement('span');when.className='chat-time';const d=new Date(m.created_at);when.textContent=d.toDateString()===new Date().toDateString()?d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([], {day:'numeric',month:'short'});row.dataset.search=((p.display_name||'')+' '+p.username).toLowerCase();row.hidden=!row.dataset.search.includes($('chatFilter').value.trim().toLowerCase());row.append(av,info,when);row.onclick=()=>openChat({id,username:p.username,display_name:p.display_name});box.append(row)}
+ box.innerHTML='';for(const [id,m] of latest){const p=map.get(id)||{username:'member'};const count=unread.get(id)||0;const row=document.createElement('div');row.className='chat-row'+(count?' unread':'');const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(p.username);paintAvatar(av,id);const info=document.createElement('div');info.className='chat-meta';const title=document.createElement('b');title.textContent=p.display_name||p.username;paintBadge(title,id);const preview=document.createElement('small');const raw=String(m.content||'');preview.textContent=raw.startsWith('__VYBE_CALL__:')?'📞 Call':raw==='📷 Photo'?'📷 Photo':(m.sender_id===me?'You: ':'')+raw;info.append(title,preview);const meta=document.createElement('div');meta.className='chat-row-meta';const when=document.createElement('span');when.className='chat-time';const date=new Date(m.created_at),now=new Date(),yesterday=new Date(now);yesterday.setDate(now.getDate()-1);when.textContent=date.toDateString()===now.toDateString()?date.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):date.toDateString()===yesterday.toDateString()?'Yesterday':date.toLocaleDateString([],{day:'numeric',month:'short'});meta.append(when);if(count){const badge=document.createElement('span');badge.className='chat-unread-count';badge.textContent=count>99?'99+':String(count);badge.setAttribute('aria-label',count+' unread messages');meta.append(badge)}row.dataset.search=((p.display_name||'')+' '+p.username).toLowerCase();row.hidden=!row.dataset.search.includes($('chatFilter').value.trim().toLowerCase());row.append(av,info,meta);row.onclick=()=>openChat({id,username:p.username,display_name:p.display_name});box.append(row)}
 }
 window.loadConversations=loadConversations;
 $('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLowerCase();document.querySelectorAll('#chatList .chat-row').forEach(r=>r.style.display=r.dataset.search.includes(t)?'':'none');document.querySelectorAll('#chatList .chat-row').forEach(r=>r.hidden=false)});
@@ -1380,13 +1415,13 @@ $('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLow
  const me=window.vybeSession.user.id;
  const {error:readError}=await supabase.from('notifications').update({is_read:true}).eq('recipient_id',me).eq('actor_id',person.id).eq('type','message').eq('is_read',false);
  if(!readError)await loadNotifications();document.body.classList.add('chat-open');const panel=$('chatPanel');if(!panel.__vybeHome)panel.__vybeHome=panel.parentNode;document.body.appendChild(panel);panel.hidden=false;
- panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b><div class="dm-call-actions"><button type="button" id="voiceCallButton" aria-label="Voice call" title="Voice call">📞</button><button type="button" id="videoCallButton" aria-label="Video call" title="Video call">🎥</button></div></div><div class="chat-messages" id="chatMessages">Loading messages...</div><div class="quick"><button type="button">👋</button><button type="button">😂</button><button type="button">❤️</button><button type="button">🔥</button></div><div class="compose-mode" id="composeMode" hidden><span></span><button type="button" aria-label="Cancel">×</button></div><div class="dm-pending" id="dmPending" hidden></div><form class="chat-send" id="chatSend"><button type="button" class="chat-cam" id="chatCam" aria-label="Send a photo">📷</button><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary" aria-label="Send">➤</button></form></div>`;
+ panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats" aria-label="Back to chats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><div class="chat-person"><strong>${safe(person.display_name||person.username)}</strong><small>@${safe(person.username||'member')} · Private chat</small></div><div class="dm-call-actions"><button type="button" id="voiceCallButton" aria-label="Voice call" title="Voice call">☎</button><button type="button" id="videoCallButton" aria-label="Video call" title="Video call">▣</button></div></div><div class="chat-messages" id="chatMessages">Loading messages...</div><div class="quick"><button type="button">👋</button><button type="button">😂</button><button type="button">❤️</button><button type="button">🔥</button></div><div class="compose-mode" id="composeMode" hidden><span></span><button type="button" aria-label="Cancel">×</button></div><div class="dm-pending" id="dmPending" hidden></div><form class="chat-send" id="chatSend"><button type="button" class="chat-cam" id="chatCam" aria-label="Send a photo">📷</button><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary" aria-label="Send">➤</button></form></div>`;
  const callVoice=$("voiceCallButton"),callVideo=$("videoCallButton");
  callVoice.onclick=e=>{e.preventDefault();e.stopPropagation();if(window.vybeStartCall)window.vybeStartCall(false);else alert("VYBE calling is still loading. Please try again.")};
  callVideo.onclick=e=>{e.preventDefault();e.stopPropagation();if(window.vybeStartCall)window.vybeStartCall(true);else alert("VYBE calling is still loading. Please try again.")};
  panel.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{const i=$('messageInput');i.value+=b.textContent;i.focus()});
  $('backChats').onclick=()=>{panel.hidden=true;if(panel.__vybeHome)panel.__vybeHome.appendChild(panel);document.body.classList.remove('chat-open');activeChatUser=null;loadConversations()};
- paintBadge(panel.querySelector('.chat-top b'),person.id);paintAvatar(panel.querySelector('.chat-top .avatar'),person.id);
+ paintBadge(panel.querySelector('.chat-person strong'),person.id);paintAvatar(panel.querySelector('.chat-top .avatar'),person.id);
  setDmPhoto(null);$('chatCam').hidden=!dmPhotosSupported;$('chatCam').onclick=pickDmPhoto;
  setComposeMode(null);
  $('composeMode').querySelector('button').onclick=()=>{if(composeState?.kind==='edit')$('messageInput').value='';setComposeMode(null)};
@@ -1454,23 +1489,23 @@ async function loadChatMessages(){
  if(activeChatUser?.id!==other)return;
  const {error}=res,data=res.data?[...res.data].sort((x,y)=>new Date(x.created_at)-new Date(y.created_at)):null;
  const box=$('chatMessages');if(!box)return;if(error){box.textContent='Could not load messages: '+error.message;return}
- const byId=new Map((data||[]).map(m=>[m.id,m]));
+ const byId=new Map((data||[]).map(m=>[m.id,m]));const firstUnread=(data||[]).findIndex(m=>m.sender_id===other&&!m.read_at);let unreadDividerAdded=false;
  const paths=(data||[]).map(m=>m.image).filter(Boolean),urls=new Map();
  if(paths.length){const signed=await supabase.storage.from('chat-photos').createSignedUrls(paths,3600);(signed.data||[]).forEach(x=>{if(x.signedUrl)urls.set(x.path,x.signedUrl)});if(activeChatUser?.id!==other)return}
- box.innerHTML='';let lastDay='';(data||[]).forEach(m=>{const d=new Date(m.created_at),key=d.toDateString();if(key!==lastDay){lastDay=key;const day=document.createElement('div');day.className='day';day.textContent=key===new Date().toDateString()?'Today':d.toLocaleDateString([], {day:'numeric',month:'short'});box.append(day)}
-  const mine=m.sender_id===me,bubble=document.createElement('div');bubble.className='bubble'+(mine?' mine':'');
+ box.innerHTML='';let lastDay='';(data||[]).forEach(m=>{const d=new Date(m.created_at),key=d.toDateString();if(key!==lastDay){lastDay=key;const day=document.createElement('div');day.className='day';day.textContent=key===new Date().toDateString()?'Today':key===new Date(Date.now()-86400000).toDateString()?'Yesterday':d.toLocaleDateString([], {weekday:'short',day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'});box.append(day)}
+  const mine=m.sender_id===me;if(!mine&&firstUnread>=0&&!unreadDividerAdded&&m.id===(data||[])[firstUnread].id){const divider=document.createElement('div');divider.className='chat-unread-divider';divider.textContent='Unread messages';box.append(divider);unreadDividerAdded=true}const bubble=document.createElement('div');bubble.className='bubble'+(mine?' mine':'');
   if(typeof m.content==='string'&&m.content.startsWith('__VYBE_CALL__:')){
    let call={};try{call=JSON.parse(m.content.slice(14))}catch{}
    bubble.className='call-log'+(mine?' mine':'');const icon=document.createElement('span');icon.className='call-log-icon';icon.textContent=call.media==='video'?'🎥':'📞';
    const details=document.createElement('div');details.className='call-log-details';const heading=document.createElement('b');heading.textContent=(call.media==='video'?'Video':'Voice')+' call';const state=document.createElement('small');state.textContent=(call.status||'Call')+(call.duration?' · '+Math.floor(call.duration/60)+':'+String(call.duration%60).padStart(2,'0'):'');details.append(heading,state);bubble.append(icon,details);
-   const t=document.createElement('time');t.textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});bubble.append(t);box.append(bubble);return;
+   const t=document.createElement('time');t.textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});t.title=d.toLocaleString();bubble.append(t);box.append(bubble);return;
   }
   if(m.reply_to){const q=document.createElement('span');q.className='quote';q.textContent=byId.get(m.reply_to)?.content||'Earlier message';bubble.append(q)}
   if(m.image&&urls.has(m.image)){const img=document.createElement('img');img.className='chat-photo';img.alt='Photo message';img.src=urls.get(m.image);
    img.onload=()=>{box.scrollTop=box.scrollHeight};
    img.onclick=e=>{e.stopPropagation();const full=document.createElement('div');full.className='photo-full';const big=document.createElement('img');big.src=img.src;big.alt='';full.append(big);full.onclick=()=>full.remove();document.body.append(full)};bubble.append(img)}
   if(!(m.image&&m.content==='📷 Photo'))bubble.append(document.createTextNode(m.content));
-  const t=document.createElement('time');t.textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});bubble.append(t);
+  const t=document.createElement('time');t.textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});t.title=d.toLocaleString();bubble.append(t);
   if(mine&&m.read_at){const seen=document.createElement('span');seen.className='message-seen';seen.textContent='Seen ✓✓';bubble.append(seen)}
   bubble.onclick=()=>toggleMessageActions(m,bubble,mine);box.append(bubble)});
  if(!data?.length)box.innerHTML='<div class="empty">Say hello 👋</div>';box.scrollTop=box.scrollHeight;
@@ -1518,6 +1553,8 @@ window.loadNotifications=loadNotifications;
   function subscribeToUpdates(){
  if(feedChannel)supabase.removeChannel(feedChannel);
  feedChannel=supabase.channel('vybe-feed-'+window.vybeSession.user.id).on('postgres_changes',{event:'*',schema:'public',table:'posts'},()=>loadFeed()).subscribe();
+ if(messageAlertChannel)supabase.removeChannel(messageAlertChannel);
+ messageAlertChannel=supabase.channel('vybe-message-alerts-'+window.vybeSession.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'receiver_id=eq.'+window.vybeSession.user.id},payload=>{const msg=payload.new;if(!msg||msg.sender_id===window.vybeSession.user.id)return;loadConversations();if(activeChatUser?.id!==msg.sender_id){playMessageAlert();toast('New message received.')}}).subscribe();
  if(notificationChannel)supabase.removeChannel(notificationChannel);
  notificationChannel=supabase.channel('vybe-notifications-'+window.vybeSession.user.id).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'recipient_id=eq.'+window.vybeSession.user.id},()=>loadNotifications()).subscribe();
 }
@@ -1526,7 +1563,7 @@ userSearch.addEventListener('keydown',e=>{if(e.key==='Enter')searchVYBEUsers()})
 await refreshAuth();
 supabase.auth.onAuthStateChange((_event,session)=>{window.vybeSession=session;setTimeout(refreshAuth,0)});
 </script>
-<script type="module" src="calls.js?v=story-reshare-fix-20261218"></script>
+<script type="module" src="calls.js?v=chat-ringtone-20261218"></script>
 <script type="module" src="rooms.js"></script>
 </body>
 </html>
