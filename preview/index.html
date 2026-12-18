@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#7545dc">
+<meta name="theme-color" content="#090b16">
 <title>VYBE — Your Social World</title>
 <link rel="stylesheet" href="../rooms.css">
 <style>
@@ -712,6 +712,62 @@ body{transition:background-color .35s ease}
 [data-theme="dark"] .modal-close{color:#c4b5fd}
 [data-theme="light"] .modal,[data-theme="light"] .settings-panel,[data-theme="light"] .settings-card,[data-theme="light"] .settings-section{background:#fff;color:#242132;border-color:#eeeaf5}
 [data-theme="light"] input:not([type=checkbox]):not([type=radio]),[data-theme="light"] textarea,[data-theme="light"] select,[data-theme="light"] .field{background:#fff;color:#242132;border-color:#e8e2f1}
+
+/* VYBE visual identity: Midnight Aurora / Lavender Cloud */
+:root{
+ color-scheme:light;
+ --brand:#7c3aed;--purple:var(--brand);--purple2:#9b7af7;
+ --aurora-cyan:#35d6d0;
+ --ink:#241b38;--muted:#766d89;--line:#e8e1f3;
+ --bg:#f7f5ff;--card:#ffffff;--surface:#f0ecfb;
+ --shadow:0 8px 28px #39216b0d;
+}
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="light"] body{background:var(--bg);color:var(--ink)}
+html[data-theme="light"] :is(.topbar,.bottomnav){background:#ffffffed;border-color:var(--line)}
+html[data-theme="light"] :is(.panel,.modal,.chat-row,.quick button,.chat-filter,.chat-send input,.msg-actions button){background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:var(--shadow)}
+html[data-theme="light"] :is(.search,.field,textarea,.comment-form input,.room-form input,.room-form textarea,.room-form select,.room-chat-send input){background:var(--surface);color:var(--ink);border-color:var(--line)}
+html[data-theme="light"] :is(.side-link.active,.side-link:hover,.soft,.small-btn,.theme-btn,.day,.follow-button.following){background:#eee8ff;color:var(--brand)}
+html[data-theme="light"] .primary,html[data-theme="light"] .follow-button:not(.following){background:var(--brand);color:#fff}
+html[data-theme="light"] .chat-top{background:var(--brand);color:#fff}
+html[data-theme="light"] .chat-window{background:#f5f1ff}
+html[data-theme="light"] .bubble:not(.mine),html[data-theme="light"] .call-log{background:#fff;color:var(--ink)}
+html[data-theme="light"] .bubble.mine{background:var(--brand);color:#fff}
+html[data-theme="light"] .room-card,html[data-theme="light"] .room-form,html[data-theme="light"] .room-toolbar,html[data-theme="light"] .room-video-controls,html[data-theme="light"] .room-chat-send{background:#fff;color:var(--ink);border-color:var(--line)}
+html[data-theme="light"] .room-chat-log{background:#f7f5ff}
+html[data-theme="light"] .room-chat-line{background:#eee8ff;color:var(--ink)}
+.logo{background:linear-gradient(100deg,#7c3aed,#9b72f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.primary,.follow-button:not(.following){background:var(--brand)}
+[data-theme="dark"]{
+ color-scheme:dark;
+ --brand:#8b5cf6;--purple:var(--brand);--purple2:#a78bfa;
+ --aurora-cyan:#35d6d0;
+ --ink:#f4f2ff;--muted:#a49bbd;--line:#29263d;
+ --bg:#090b16;--card:#14182a;--surface:#191d32;
+ --shadow:0 8px 30px #0005;
+}
+html[data-theme="dark"] body{background:radial-gradient(ellipse at 12% 0%,#211642 0,transparent 38%),radial-gradient(ellipse at 95% 85%,#102b38 0,transparent 30%),var(--bg);background-attachment:fixed;color:var(--ink)}
+html[data-theme="dark"] :is(.topbar,.bottomnav){background:#0c1020ed;border-color:var(--line);backdrop-filter:blur(18px)}
+html[data-theme="dark"] :is(.panel,.modal,.chat-row,.quick button,.chat-filter,.chat-send input,.msg-actions button){background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:var(--shadow)}
+html[data-theme="dark"] :is(.search,.field,textarea,.comment-form input,.room-form input,.room-form textarea,.room-form select,.room-chat-send input){background:var(--surface);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] :is(.side-link.active,.side-link:hover,.soft,.small-btn,.theme-btn,.day,.follow-button.following){background:#25203b;color:#c4b5fd}
+html[data-theme="dark"] .primary,html[data-theme="dark"] .follow-button:not(.following),html[data-theme="dark"] .bubble.mine{background:var(--brand);color:#fff;box-shadow:0 0 18px #8b5cf626}
+html[data-theme="dark"] .chat-top{background:#171b30;color:#fff;border-bottom:1px solid #34304b;box-shadow:none}
+html[data-theme="dark"] .chat-window{background:#0d1120}
+html[data-theme="dark"] .bubble:not(.mine),html[data-theme="dark"] .call-log{background:#1b2035;color:var(--ink);box-shadow:none}
+html[data-theme="dark"] .room-card,html[data-theme="dark"] .room-form,html[data-theme="dark"] .room-toolbar,html[data-theme="dark"] .room-video-controls,html[data-theme="dark"] .room-chat-send{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .room-chat-log{background:#0e1221}
+html[data-theme="dark"] .room-chat-line{background:#20243b;color:var(--ink);border-color:#34304b}
+html[data-theme="dark"] :is(input,textarea,select){color:var(--ink)}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#9188a9}
+html[data-theme="dark"] .profile-info .avatar{border-color:var(--card)}
+html[data-theme="dark"] .chat-top .small-btn{background:#ffffff18;color:#fff}
+html[data-theme="dark"] :is(.side-link,.bottomnav button,.iconbtn){color:#c1bad2}
+html[data-theme="dark"] :is(.side-link.active,.bottomnav button.active){color:var(--aurora-cyan)}
+html[data-theme="dark"] :is(button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible){outline:2px solid var(--aurora-cyan);outline-offset:2px}
+html[data-theme="light"] :is(button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible){outline:2px solid var(--aurora-cyan);outline-offset:2px}
+.vbadge{background:var(--aurora-cyan);color:#07131a;box-shadow:none}
+
 </style>
 </head>
 <body>
