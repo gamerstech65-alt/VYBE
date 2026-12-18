@@ -1050,7 +1050,7 @@ window.editMyProfile=editMyProfile;
  const latest=new Map();(rows||[]).forEach(m=>{const other=m.sender_id===me?m.receiver_id:m.sender_id;if(!latest.has(other))latest.set(other,m)});
  if(!latest.size){box.innerHTML='<div class="empty">No conversations yet. Find someone in Explore and tap Message.</div>';return}
  const ids=[...latest.keys()];const {data:profiles}=await supabase.from('profiles').select('id,username,display_name').in('id',ids);const map=new Map((profiles||[]).map(p=>[p.id,p]));
- box.innerHTML='';for(const [id,m] of latest){const p=map.get(id)||{username:'member'};const row=document.createElement('div');row.className='chat-row';const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(p.username);paintAvatar(av,id);const info=document.createElement('div');info.className='chat-meta';const title=document.createElement('b');title.textContent=p.display_name||p.username;const preview=document.createElement('small');paintBadge(title,id);preview.textContent=(m.sender_id===me?'You: ':'')+m.content;info.append(title,preview);const when=document.createElement('span');when.className='chat-time';const d=new Date(m.created_at);when.textContent=d.toDateString()===new Date().toDateString()?d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([], {day:'numeric',month:'short'});row.dataset.search=((p.display_name||'')+' '+p.username).toLowerCase();row.hidden=!row.dataset.search.includes($('chatFilter').value.trim().toLowerCase());row.append(av,info,when);row.onclick=()=>openChat({id,username:p.username,display_name:p.display_name});box.append(row)}
+ box.innerHTML='';for(const [id,m] of latest){const p=map.get(id)||{username:'member'};const row=document.createElement('div');row.className='chat-row';const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(p.username);paintAvatar(av,id);const info=document.createElement('div');info.className='chat-meta';const title=document.createElement('b');title.textContent=p.display_name||p.username;const preview=document.createElement('small');paintBadge(title,id);preview.textContent=(m.sender_id===me?'You: ':'')+callSummary(m.content);info.append(title,preview);const when=document.createElement('span');when.className='chat-time';const d=new Date(m.created_at);when.textContent=d.toDateString()===new Date().toDateString()?d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([], {day:'numeric',month:'short'});row.dataset.search=((p.display_name||'')+' '+p.username).toLowerCase();row.hidden=!row.dataset.search.includes($('chatFilter').value.trim().toLowerCase());row.append(av,info,when);row.onclick=()=>openChat({id,username:p.username,display_name:p.display_name});box.append(row)}
 }
 window.loadConversations=loadConversations;
 $('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLowerCase();document.querySelectorAll('#chatList .chat-row').forEach(r=>r.style.display=r.dataset.search.includes(t)?'':'none');document.querySelectorAll('#chatList .chat-row').forEach(r=>r.hidden=false)});
@@ -1122,6 +1122,11 @@ function deleteMessage(m){
   await loadChatMessages();await loadConversations();toast('Message unsent.')};
  document.body.append(modal);
 }
+function callSummary(content){
+ if(typeof content!=='string'||!content.startsWith('__VYBE_CALL__:'))return content;
+ let c={};try{c=JSON.parse(content.slice(14))}catch{}
+ return (c.media==='video'?'🎥 Video call':'📞 Voice call')+(c.status?' · '+c.status:'');
+}
 async function loadChatMessages(){
  if(!activeChatUser)return;const me=window.vybeSession.user.id,other=activeChatUser.id;
  const fetchRows=cols=>supabase.from('messages').select(cols).or(`and(sender_id.eq.${me},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${me})`).order('created_at',{ascending:false}).limit(300);
@@ -1143,7 +1148,7 @@ async function loadChatMessages(){
   if(typeof m.content==='string'&&m.content.startsWith('__VYBE_CALL__:')){
    let call={};try{call=JSON.parse(m.content.slice(14))}catch{}
    bubble.className='call-log'+(mine?' mine':'');const icon=document.createElement('span');icon.className='call-log-icon';icon.textContent=call.media==='video'?'🎥':'📞';
-   const details=document.createElement('div');details.className='call-log-details';const heading=document.createElement('b');heading.textContent=(call.media==='video'?'Video':'Voice')+' call';const state=document.createElement('small');state.textContent=(call.status||'Call')+(call.duration?' · '+Math.floor(call.duration/60)+':'+String(call.duration%60).padStart(2,'0'):'');details.append(heading,state);bubble.append(icon,details);
+   const details=document.createElement('div');details.className='call-log-details';const heading=document.createElement('b');heading.textContent=(mine?'Outgoing ':'Incoming ')+(call.media==='video'?'video':'voice')+' call';const state=document.createElement('small');state.textContent=(call.status||'Call')+(call.duration?' · '+Math.floor(call.duration/60)+':'+String(call.duration%60).padStart(2,'0'):'');details.append(heading,state);bubble.append(icon,details);bubble.style.cursor='pointer';bubble.title='Tap to call back';bubble.onclick=()=>{if(window.vybeStartCall)window.vybeStartCall(call.media==='video')};
    const t=document.createElement('time');t.textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});bubble.append(t);box.append(bubble);return;
   }
   if(m.reply_to){const q=document.createElement('span');q.className='quote';q.textContent=byId.get(m.reply_to)?.content||'Earlier message';bubble.append(q)}
