@@ -582,11 +582,42 @@ body.corner-menu-open .bottomnav{visibility:hidden;pointer-events:none}
 .clips-status{margin:22px 0 8px;padding:9px 14px;border:1px solid #b65cbb66;border-radius:999px;font-size:10px;letter-spacing:.12em;font-weight:800;color:#d58be7;background:#a43b9b16}
 .clips-note{font-size:12px;max-width:480px}
 @media(max-width:600px){.clips-intro{min-height:52vh;padding:28px 18px}}
-.chat-mic{border:0;background:transparent;font-size:23px;padding:6px;flex:none}.chat-mic[hidden]{display:none}
-.voice-bar{display:flex;align-items:center;gap:10px;margin:8px 14px 0;padding:10px 14px;border-radius:22px;background:#e0489e1f}.voice-bar[hidden]{display:none}
-.voice-bar .rec-dot{width:11px;height:11px;border-radius:50%;background:#e11d48;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.25}}
-.voice-bar b{flex:1;font-variant-numeric:tabular-nums}.voice-bar button{border:0;border-radius:20px;padding:9px 15px;font-weight:750}
-.voice-bar [data-vcancel]{background:transparent;color:var(--muted)}.voice-bar [data-vsend]{background:linear-gradient(110deg,#7c3aed,#db2777);color:#fff}
+.chat-cam,.chat-mic{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center;flex:none;position:relative;font-size:0;cursor:pointer;transition:transform .18s,box-shadow .25s,filter .2s}
+.chat-cam{border:1px solid var(--line);background:var(--card,#fff);color:var(--purple)}
+.chat-mic{border:0;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;box-shadow:0 6px 18px #9a3bd74d}
+.chat-mic[hidden]{display:none}
+.chat-mic:after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #c084fc;opacity:0;pointer-events:none}
+.chat-mic:not(:disabled):after{animation:micIdle 3.4s ease-out infinite}
+@keyframes micIdle{0%{opacity:.65;transform:scale(.92)}65%,100%{opacity:0;transform:scale(1.4)}}
+.chat-cam:active,.chat-mic:active{transform:scale(.88)}
+.chat-mic:disabled{filter:saturate(.4) brightness(.8);box-shadow:none}
+[data-theme=dark] .chat-cam{background:#181030;border-color:#35264f;color:#c4b5fd}
+.voice-bar{display:flex;align-items:center;gap:10px;margin:8px 13px 0;padding:7px 7px 7px 16px;border-radius:30px;color:#fff;background:linear-gradient(110deg,#2b1263 0%,#5a1b7a 60%,#8a1f6f 100%);box-shadow:0 10px 28px #5a1b7a55,inset 0 0 0 1px #ffffff1f;animation:barIn .3s cubic-bezier(.2,.8,.25,1) both}
+.voice-bar[hidden]{display:none}
+@keyframes barIn{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.voice-bar .rec-dot{width:10px;height:10px;border-radius:50%;background:#ff4d79;box-shadow:0 0 0 0 #ff4d7999;animation:recPulse 1.1s infinite;flex:none}
+@keyframes recPulse{70%{box-shadow:0 0 0 9px #ff4d7900}100%{box-shadow:0 0 0 0 #ff4d7900}}
+.voice-bar b{font-variant-numeric:tabular-nums;font-size:14px;min-width:38px;letter-spacing:.3px}
+.wave{flex:1;min-width:0;height:34px;display:flex;align-items:center;gap:3px;overflow:hidden}
+.wave i{flex:1;max-width:5px;min-width:2px;height:4px;border-radius:3px;background:linear-gradient(180deg,#f0abfc,#fb7185);transition:height .09s linear}
+.wave.fake i{animation:waveFake 1s ease-in-out infinite;animation-delay:calc(var(--n)*-.07s)}
+@keyframes waveFake{50%{height:22px}}
+.voice-bar button{width:42px;height:42px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform .15s,background .2s}
+.voice-bar button:active{transform:scale(.88)}
+.voice-bar [data-vcancel]{background:#ffffff1f;color:#fff}.voice-bar [data-vcancel]:hover{background:#ffffff38}
+.voice-bar [data-vsend]{background:#fff;color:#8a1f6f;box-shadow:0 4px 14px #0004}
+@media(prefers-reduced-motion:reduce){.chat-mic:after,.voice-bar,.rec-dot,.wave.fake i{animation:none!important}}
+.call-log{border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);box-shadow:0 5px 16px #30204c0f;border-radius:20px;padding:11px 15px 11px 11px;animation:vybeBubbleIn .26s ease both;transition:transform .15s}
+.call-log.mine{background:linear-gradient(135deg,#f3edff,#fbeefa);border-color:#dccbff}
+.call-log:active{transform:scale(.97)}
+.call-log-icon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:19px;background:#ede9fe}
+.st-completed .call-log-icon{background:#dcfce7}.st-missed .call-log-icon{background:#ffe4e6}.st-declined .call-log-icon,.st-cancelled .call-log-icon{background:#eef0f4}
+.call-log-details b{font-size:14px;color:var(--ink)}.call-log-details small{font-size:12px;opacity:1;color:var(--muted);font-weight:650}
+.st-missed .call-log-details small{color:#e11d48}.st-completed .call-log-details small{color:#15803d}
+[data-theme=dark] .call-log{background:#19122a;border-color:#35264f;color:#f1edff;box-shadow:0 5px 18px #0003}
+[data-theme=dark] .call-log.mine{background:linear-gradient(135deg,#2a1457,#3d1556);border-color:#5b3a9c}
+[data-theme=dark] .st-completed .call-log-icon{background:#14532d88}[data-theme=dark] .st-missed .call-log-icon{background:#881337aa}[data-theme=dark] .st-declined .call-log-icon,[data-theme=dark] .st-cancelled .call-log-icon{background:#ffffff1a}[data-theme=dark] .call-log-icon{background:#4c1d9588}
+[data-theme=dark] .st-missed .call-log-details small{color:#fb7185}[data-theme=dark] .st-completed .call-log-details small{color:#4ade80}
 .modal-backdrop{z-index:200000!important}.photo-full{z-index:200001!important}.toast{z-index:200002!important}
 .chat-voice{display:block;width:230px;max-width:100%;height:40px;margin-bottom:4px}
 </style>
@@ -1388,7 +1419,7 @@ $('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLow
  const me=window.vybeSession.user.id;
  const {error:readError}=await supabase.from('notifications').update({is_read:true}).eq('recipient_id',me).eq('actor_id',person.id).eq('type','message').eq('is_read',false);
  if(!readError)await loadNotifications();document.body.classList.add('chat-open');const panel=$('chatPanel');if(!panel.__vybeHome)panel.__vybeHome=panel.parentNode;document.body.appendChild(panel);panel.hidden=false;
- panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b><div class="dm-call-actions"><button type="button" id="voiceCallButton" aria-label="Voice call" title="Voice call">📞</button><button type="button" id="videoCallButton" aria-label="Video call" title="Video call">🎥</button></div></div><div class="chat-messages" id="chatMessages">Loading messages...</div><div class="quick"><button type="button">👋</button><button type="button">😂</button><button type="button">❤️</button><button type="button">🔥</button></div><div class="compose-mode" id="composeMode" hidden><span></span><button type="button" aria-label="Cancel">×</button></div><div class="dm-pending" id="dmPending" hidden></div><div class="voice-bar" id="voiceBar" hidden><span class="rec-dot"></span><b id="voiceTime">0:00</b><button type="button" data-vcancel>Cancel</button><button type="button" data-vsend>Send ➤</button></div><form class="chat-send" id="chatSend"><button type="button" class="chat-cam" id="chatCam" aria-label="Send a photo">📷</button><button type="button" class="chat-mic" id="chatMic" aria-label="Record a voice message" hidden>🎤</button><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary" aria-label="Send">➤</button></form></div>`;
+ panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b><div class="dm-call-actions"><button type="button" id="voiceCallButton" aria-label="Voice call" title="Voice call">📞</button><button type="button" id="videoCallButton" aria-label="Video call" title="Video call">🎥</button></div></div><div class="chat-messages" id="chatMessages">Loading messages...</div><div class="quick"><button type="button">👋</button><button type="button">😂</button><button type="button">❤️</button><button type="button">🔥</button></div><div class="compose-mode" id="composeMode" hidden><span></span><button type="button" aria-label="Cancel">×</button></div><div class="dm-pending" id="dmPending" hidden></div><div class="voice-bar" id="voiceBar" hidden><span class="rec-dot"></span><b id="voiceTime">0:00</b><div class="wave" id="voiceWave" aria-hidden="true"></div><button type="button" data-vcancel aria-label="Cancel recording"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button><button type="button" data-vsend aria-label="Send voice message"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/></svg></button></div><form class="chat-send" id="chatSend"><button type="button" class="chat-cam" id="chatCam" aria-label="Send a photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button type="button" class="chat-mic" id="chatMic" aria-label="Record a voice message" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary" aria-label="Send"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/></svg></button></form></div>`;
  const callVoice=$("voiceCallButton"),callVideo=$("videoCallButton");
  callVoice.onclick=e=>{e.preventDefault();e.stopPropagation();if(window.vybeStartCall)window.vybeStartCall(false);else alert("VYBE calling is still loading. Please try again.")};
  callVideo.onclick=e=>{e.preventDefault();e.stopPropagation();if(window.vybeStartCall)window.vybeStartCall(true);else alert("VYBE calling is still loading. Please try again.")};
@@ -1440,7 +1471,7 @@ function toggleMessageActions(m,bubble,mine){
 }
 const MAX_VOICE=120;
 function stopVoice(discard){
- const r=rec;if(!r)return;rec=null;clearInterval(r.timer);r.discard=discard;
+ const r=rec;if(!r)return;rec=null;clearInterval(r.timer);clearInterval(r.wave);try{r.ctx?.close()}catch{}r.discard=discard;
  try{if(r.mr.state!=='inactive')r.mr.stop()}catch{}
  r.stream.getTracks().forEach(t=>t.stop());
  const bar=$('voiceBar');if(bar)bar.hidden=true;
@@ -1460,6 +1491,11 @@ async function startVoice(person){
   if(secs<1||!chunks.length){toast('Hold on a little longer to record.');return}
   sendVoice(person,new Blob(chunks,{type:mr.mimeType||type||'audio/webm'}))};
  const bar=$('voiceBar'),label=$('voiceTime');bar.hidden=false;$('chatMic').disabled=true;
+ const wave=$('voiceWave');wave.innerHTML='';wave.classList.remove('fake');const bars=Array.from({length:30},(_,i)=>{const e=document.createElement('i');e.style.setProperty('--n',i);wave.append(e);return e});
+ try{const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC(),an=ctx.createAnalyser();an.fftSize=64;an.smoothingTimeConstant=.5;ctx.createMediaStreamSource(stream).connect(an);
+  const data=new Uint8Array(an.frequencyBinCount),hist=new Array(bars.length).fill(0);r.ctx=ctx;
+  r.wave=setInterval(()=>{an.getByteFrequencyData(data);let sum=0;for(const v of data)sum+=v;const lvl=Math.min(1,(sum/data.length/255)*3.2);hist.push(lvl);hist.shift();bars.forEach((e,i)=>e.style.height=(4+hist[i]*28)+'px')},80)}
+ catch{wave.classList.add('fake')}
  const tick=()=>{const s=Math.floor((Date.now()-start)/1000);label.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=MAX_VOICE)stopVoice(false)};tick();
  r.timer=setInterval(tick,250);mr.start();
 }
@@ -1520,7 +1556,7 @@ async function loadChatMessages(){
   const mine=m.sender_id===me,bubble=document.createElement('div');bubble.className='bubble'+(mine?' mine':'');
   if(typeof m.content==='string'&&m.content.startsWith('__VYBE_CALL__:')){
    let call={};try{call=JSON.parse(m.content.slice(14))}catch{}
-   bubble.className='call-log'+(mine?' mine':'');const icon=document.createElement('span');icon.className='call-log-icon';icon.textContent=call.media==='video'?'🎥':'📞';
+   bubble.className='call-log'+(mine?' mine':'')+' st-'+String(call.status||'call').toLowerCase();const icon=document.createElement('span');icon.className='call-log-icon';icon.textContent=call.media==='video'?'🎥':'📞';
    const details=document.createElement('div');details.className='call-log-details';const heading=document.createElement('b');heading.textContent=(mine?'Outgoing ':'Incoming ')+(call.media==='video'?'video':'voice')+' call';const state=document.createElement('small');state.textContent=(call.status||'Call')+(call.duration?' · '+Math.floor(call.duration/60)+':'+String(call.duration%60).padStart(2,'0'):'');details.append(heading,state);bubble.append(icon,details);bubble.style.cursor='pointer';bubble.title='Tap to call back';bubble.onclick=()=>{if(window.vybeStartCall)window.vybeStartCall(call.media==='video')};
    const t=document.createElement('time');t.textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});bubble.append(t);box.append(bubble);return;
   }
