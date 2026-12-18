@@ -45,3 +45,11 @@
 [data-theme="dark"] .room-video-controls{background:#110c22;color:var(--ink);border-color:var(--line)}
 [data-theme="dark"] .room-note{color:var(--muted)}
 [data-theme="dark"] .room-admin-delete{background:#3a1425;border-color:#713047;color:#fda4af}
+
+
+/* Ensure VYBE LINK and WATCH settings/forms follow the global theme. */
+[data-theme="dark"] .room-card,[data-theme="dark"] .room-form,[data-theme="dark"] .room-toolbar,[data-theme="dark"] .room-video-controls,[data-theme="dark"] .room-chat-send{background:#110c22;color:#f1edff;border-color:#302443}
+[data-theme="dark"] .room-form input,[data-theme="dark"] .room-form textarea,[data-theme="dark"] .room-form select,[data-theme="dark"] .room-chat-send input{background:#1b142d;color:#f1edff;border-color:#3a2d53}
+[data-theme="dark"] .room-form input::placeholder,[data-theme="dark"] .room-form textarea::placeholder{color:#958cb3}
+[data-theme="light"] .room-card,[data-theme="light"] .room-form,[data-theme="light"] .room-toolbar,[data-theme="light"] .room-video-controls,[data-theme="light"] .room-chat-send{background:#fff;color:#242132;border-color:#eeeaf5}
+[data-theme="light"] .room-form input,[data-theme="light"] .room-form textarea,[data-theme="light"] .room-form select,[data-theme="light"] .room-chat-send input{background:#fff;color:#242132;border-color:#e8e2f1}
