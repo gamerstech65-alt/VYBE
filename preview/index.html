@@ -1060,7 +1060,7 @@ window.editMyProfile=editMyProfile;
  if(error){box.textContent='Could not load messages: '+error.message;return}
  const unreadByPeer=new Map();if(hasReadAt)(rows||[]).forEach(m=>{if(m.receiver_id===me&&!m.read_at)unreadByPeer.set(m.sender_id,(unreadByPeer.get(m.sender_id)||0)+1)});
  const totalUnread=[...unreadByPeer.values()].reduce((a,b)=>a+b,0);
- const chatButton=$('headerChats');if(chatButton){let badge=chatButton.querySelector('.unread-count');if(totalUnread){if(!badge){badge=document.createElement('span');badge.className='unread-count';chatButton.append(badge)}badge.textContent=totalUnread>99?'99+':String(totalUnread);badge.hidden=false;chatButton.classList.add('has-unread')}else{badge?.remove();chatButton.classList.remove('has-unread')}}
+ const chatButton=$('headerChats');if(chatButton){let badge=chatButton.querySelector('.unread-count');if(totalUnread){if(!badge){badge=document.createElement('span');badge.className='unread-count';chatButton.append(badge)}badge.textContent=totalUnread>99?'99+':String(totalUnread);badge.hidden=false;chatButton.classList.add('has-unread')}else{if(badge)badge.remove();chatButton.classList.remove('has-unread')}}
  const latest=new Map();(rows||[]).forEach(m=>{const other=m.sender_id===me?m.receiver_id:m.sender_id;if(!latest.has(other))latest.set(other,m)});
  if(!latest.size){box.innerHTML='<div class="empty">No conversations yet. Find someone in Explore and tap Message.</div>';return}
  const ids=[...latest.keys()];const {data:profiles}=await supabase.from('profiles').select('id,username,display_name').in('id',ids);const map=new Map((profiles||[]).map(p=>[p.id,p]));
