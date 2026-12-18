@@ -582,6 +582,32 @@ body.corner-menu-open .bottomnav{visibility:hidden;pointer-events:none}
 .clips-status{margin:22px 0 8px;padding:9px 14px;border:1px solid #b65cbb66;border-radius:999px;font-size:10px;letter-spacing:.12em;font-weight:800;color:#d58be7;background:#a43b9b16}
 .clips-note{font-size:12px;max-width:480px}
 @media(max-width:600px){.clips-intro{min-height:52vh;padding:28px 18px}}
+
+/* VYBE direct-message refinement */
+.chat-window{min-height:68vh;background:var(--card);border-radius:18px;overflow:hidden}
+.chat-top{position:sticky;top:0;z-index:3;padding:13px 16px;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);gap:12px;min-height:76px}
+.chat-top .avatar{width:44px;height:44px;flex:0 0 44px;border:2px solid color-mix(in srgb,var(--purple) 28%,var(--line));box-shadow:0 3px 12px #25143a14}
+.chat-person{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.chat-person b{font-size:14px;font-weight:800;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-presence{font-size:10px;letter-spacing:.11em;font-weight:750;color:var(--muted);text-transform:uppercase}
+.dm-call-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
+.dm-call-actions button{width:38px;height:38px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--purple);font-size:17px;display:grid;place-items:center;transition:transform .16s,background .16s}
+.dm-call-actions button:active{transform:scale(.94);background:color-mix(in srgb,var(--purple) 12%,var(--card))}
+.chat-messages{min-height:44vh;max-height:62vh;padding:18px 16px;gap:11px;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 48%,var(--card)),var(--card) 28%)}
+.bubble{position:relative;max-width:min(82%,520px);padding:11px 14px 8px;border-radius:17px 17px 17px 6px;box-shadow:0 2px 8px #21152b0a;line-height:1.48;font-size:14px}
+.bubble.mine{border-radius:17px 17px 6px 17px;background:linear-gradient(135deg,var(--purple),color-mix(in srgb,var(--purple) 72%,#a77cff));box-shadow:0 5px 14px color-mix(in srgb,var(--purple) 18%,transparent)}
+.bubble time{display:block;text-align:right;font-size:9px;opacity:.62;margin-top:5px}
+.message-seen{display:block;text-align:right;font-size:10px;font-weight:750;color:var(--purple);margin-top:3px}
+.chat-unread-divider{display:flex;align-items:center;gap:10px;color:var(--purple);font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase;margin:13px 0}
+.chat-unread-divider:before,.chat-unread-divider:after{content:"";height:1px;background:color-mix(in srgb,var(--purple) 24%,var(--line));flex:1}
+.chat-row.unread{background:color-mix(in srgb,var(--purple) 5%,var(--card))}
+.chat-row.unread .chat-meta b{font-weight:850}
+.chat-row.unread .chat-meta small{color:var(--ink);font-weight:650}
+.chat-row-meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.chat-unread-count{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--purple);color:white;font-size:10px;font-weight:850;display:grid;place-items:center}
+.chat-send{background:var(--card);padding:12px 14px calc(12px + env(safe-area-inset-bottom));gap:9px}
+.chat-send input{background:var(--bg);border-color:var(--line);min-height:44px}
+@media(max-width:650px){.chat-window{min-height:72vh;border-radius:15px}.chat-top{min-height:70px;padding:11px 12px}.chat-messages{max-height:58vh;min-height:42vh;padding:15px 12px}.dm-call-actions{gap:5px}.dm-call-actions button{width:35px;height:35px;border-radius:12px}}
 </style>
 
 <style id="vybe-chat-detail-upgrade">
@@ -789,6 +815,7 @@ const authArea=$('authArea'),userSearch=$('userSearch'),userResults=$('userResul
 
 function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function timeLabel(value){const d=new Date(value);return isNaN(d)?'':d.toLocaleString()}
+window.vybePlayMessageTone=()=>{try{if(localStorage.getItem('vybe-message-sound')==='off')return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=new AC(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(740,c.currentTime);o.frequency.setValueAtTime(980,c.currentTime+.10);g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.055,c.currentTime+.025);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.23);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.24);o.onended=()=>c.close()}catch(e){}};
 function requireUser(){if(!window.vybeSession){toast('Please log in first.');return false}return true}
 function avatarText(username){return (username||'?').charAt(0).toUpperCase()}
 
@@ -1442,7 +1469,7 @@ $('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLow
   await loadConversations()};
  await loadChatMessages();
  if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null}
- messageChannel=supabase.channel('vybe-chat-'+window.vybeSession.user.id+'-'+person.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const m=payload.new;if((m.sender_id===person.id&&m.receiver_id===window.vybeSession.user.id)||(m.sender_id===window.vybeSession.user.id&&m.receiver_id===person.id)){loadChatMessages();loadConversations()}}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},()=>{loadChatMessages();loadConversations()}).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},()=>{loadChatMessages();loadConversations()}).subscribe();
+ messageChannel=supabase.channel('vybe-chat-'+window.vybeSession.user.id+'-'+person.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const m=payload.new;if((m.sender_id===person.id&&m.receiver_id===window.vybeSession.user.id)||(m.sender_id===window.vybeSession.user.id&&m.receiver_id===person.id)){if(m.sender_id===person.id&&document.visibilityState==='visible')window.vybePlayMessageTone?.();loadChatMessages();loadConversations()}}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},()=>{loadChatMessages();loadConversations()}).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},()=>{loadChatMessages();loadConversations()}).subscribe();
 }
 let composeState=null,dmRepliesSupported=null;
 function setComposeMode(state){
