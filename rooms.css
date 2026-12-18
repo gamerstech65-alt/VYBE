@@ -53,3 +53,14 @@
 [data-theme="dark"] .room-form input::placeholder,[data-theme="dark"] .room-form textarea::placeholder{color:#958cb3}
 [data-theme="light"] .room-card,[data-theme="light"] .room-form,[data-theme="light"] .room-toolbar,[data-theme="light"] .room-video-controls,[data-theme="light"] .room-chat-send{background:#fff;color:#242132;border-color:#eeeaf5}
 [data-theme="light"] .room-form input,[data-theme="light"] .room-form textarea,[data-theme="light"] .room-form select,[data-theme="light"] .room-chat-send input{background:#fff;color:#242132;border-color:#e8e2f1}
+
+
+/* Shared VYBE LINK / WATCH palette alignment */
+:root{--room-surface:#fff}
+[data-theme="light"] .room-card,[data-theme="light"] .room-form,[data-theme="light"] .room-toolbar,[data-theme="light"] .room-video-controls,[data-theme="light"] .room-chat-send{background:#fff;color:#241b38;border-color:#e8e1f3}
+[data-theme="light"] .room-chat-log{background:#f7f5ff}
+[data-theme="light"] .room-chat-line{background:#eee8ff;color:#241b38}
+[data-theme="dark"] .room-card,[data-theme="dark"] .room-form,[data-theme="dark"] .room-toolbar,[data-theme="dark"] .room-video-controls,[data-theme="dark"] .room-chat-send{background:#14182a;color:#f4f2ff;border-color:#29263d}
+[data-theme="dark"] .room-form input,[data-theme="dark"] .room-form textarea,[data-theme="dark"] .room-form select,[data-theme="dark"] .room-chat-send input{background:#191d32;color:#f4f2ff;border-color:#29263d}
+[data-theme="dark"] .room-chat-log{background:#0e1221}
+[data-theme="dark"] .room-chat-line{background:#20243b;color:#f4f2ff;border-color:#34304b}
