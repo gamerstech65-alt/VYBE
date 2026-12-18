@@ -528,6 +528,12 @@ button,input,textarea,select{font-size:inherit}
 [data-theme="dark"] .corner-soon-pill{background:#302440;color:#c0b2d2}
 @media(max-width:650px){.bottom-corner-wrap .product-menu{right:-5px;max-height:min(72vh,570px);overflow-y:auto}.corner-hero{padding:18px 16px 16px;min-height:130px}.corner-hero>b{font-size:23px}.corner-card{padding:11px}.corner-card-icon{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.corner-card{transition:none}}
+/* Critical visibility and stacking fixes for VYBE Corner */
+.bottom-corner-wrap .product-menu[hidden]{display:none!important}
+.bottom-corner-wrap .product-menu:not([hidden]){display:block!important}
+.bottomnav{isolation:isolate}
+.bottom-corner-wrap .product-menu{z-index:100001}
+body.corner-menu-open .bottomnav{z-index:100000}
 /* Mobile-first VYBE Corner: full-width modal hub, never a cramped popover */
 body.corner-menu-open{overflow:hidden}
 body.corner-menu-open::before{content:"";position:fixed;inset:0;background:rgba(8,5,16,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);z-index:79}
