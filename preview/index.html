@@ -779,6 +779,16 @@ body:not([data-theme="dark"]) .composer-panel,
   border-radius:0!important;
   overflow:visible!important;
 }
+
+/* The composer textarea itself must stay transparent in light mode */
+html[data-theme="light"] .composer-panel #postText,
+body[data-theme="light"] .composer-panel #postText,
+html:not([data-theme="dark"]) .composer-panel #postText{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
 </style>
 </head>
 <body>
