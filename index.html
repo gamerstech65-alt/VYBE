@@ -1399,7 +1399,7 @@ window.editMyProfile=editMyProfile;
  if(!requireUser())return;const box=$('chatList');box.innerHTML='<div class="empty">Loading conversations...</div>';
  const me=window.vybeSession.user.id;
  let res=await supabase.from('messages').select('id,sender_id,receiver_id,content,created_at,read_at').or(`sender_id.eq.${me},receiver_id.eq.${me}`).order('created_at',{ascending:false}).limit(300);
- if(res.error&&/read_at/.test(res.error.message||''))res=await supabase.from('messages').select('id,sender_id,receiver_id,content,created_at').or(`sender_id.eq.${me},receiver_id.eq.${me}`).order('created_at',{ascending:false}).limit(300);
+ if(res.error&&/read_at/.test(res.error.message||'')){dmReadReceiptsSupported=false;res=await supabase.from('messages').select('id,sender_id,receiver_id,content,created_at').or(`sender_id.eq.${me},receiver_id.eq.${me}`).order('created_at',{ascending:false}).limit(300)}else if(!res.error)dmReadReceiptsSupported=true;
  const {data:rows,error}=res;if(error){box.textContent='Could not load messages: '+error.message;return}
  const latest=new Map(),unread=new Map();(rows||[]).forEach(m=>{const other=m.sender_id===me?m.receiver_id:m.sender_id;if(!latest.has(other))latest.set(other,m);if(m.sender_id===other&&m.receiver_id===me&&!m.read_at)unread.set(other,(unread.get(other)||0)+1)});
  if(!latest.size){box.innerHTML='<div class="empty">No conversations yet. Find someone in Explore and tap Message.</div>';return}
