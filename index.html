@@ -871,7 +871,21 @@ async function loadFeed(){
  const map=new Map((profiles||[]).map(p=>[p.id,p]));
  $('feed').innerHTML='';for(const post of posts)$('feed').appendChild(renderPost(post,map.get(post.user_id)||{username:'member'}));
   }
-  async function resharePostToStory(post,profile){
+  function openPostShareMenu(post,profile){
+  if(!requireUser())return;
+  const url=postLink(post.id),who=profile.display_name||profile.username||'VYBE member';
+  const modal=document.createElement('div');modal.className='modal-backdrop';
+  modal.innerHTML='<div class="modal"><button type="button" class="modal-close" aria-label="Close">×</button><h2>Share post</h2><p class="muted">Choose where you want to share this post.</p><button type="button" class="btn primary" data-story style="width:100%;margin:8px 0">◉ Add to VYBE story</button><button type="button" class="btn" data-apps style="width:100%;margin:8px 0">↗ Share to other apps</button><button type="button" class="btn" data-copy style="width:100%;margin:8px 0">▢ Copy link</button></div>';
+  const q=s=>modal.querySelector(s);q('.modal-close').onclick=()=>modal.remove();
+  q('[data-story]').onclick=()=>{modal.remove();resharePostToStory(post,profile)};
+  q('[data-apps]').onclick=async()=>{
+   try{if(navigator.share){await navigator.share({title:'VYBE post',text:'Post by '+who,url});modal.remove()}else{await navigator.clipboard.writeText(url);toast('Link copied. You can now share it in another app.');modal.remove()}}
+   catch(e){if(e.name!=='AbortError')toast('Sharing is unavailable here. Try Copy link.')}
+  };
+  q('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Post link copied.');modal.remove()}catch{toast('Copy is not available in this browser.')}};
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.append(modal);
+ }
+ async function resharePostToStory(post,profile){
  if(!requireUser())return;
  const modal=document.createElement('div');modal.className='modal-backdrop';
  modal.innerHTML='<form class="modal"><button type="button" class="modal-close" aria-label="Close">×</button><h2>Reshare to your story</h2><p class="muted">Your story will show a preview and a link to the original post. It disappears after 24 hours.</p><textarea class="field" rows="3" maxlength="500" placeholder="Add a thought (optional)..."></textarea><div class="story-share-preview" style="padding:14px;border-radius:14px;background:#f0eafb;margin:10px 0"><b></b><p style="margin:6px 0 0"></p></div><div class="swatches"></div><button class="btn primary" type="submit">Share to story</button></form>';
@@ -895,9 +909,8 @@ function renderPost(post,profile){
  const actions=document.createElement('div');actions.className='post-actions';
  const like=document.createElement('button');like.textContent='♡ Like';like.onclick=()=>toggleLike(post.id,like);
  const comment=document.createElement('button');comment.textContent='◯ Comment';comment.onclick=()=>{const area=article.querySelector('.comment-area');if(area.hidden)loadComments(post.id,article);else area.hidden=true};
- const share=document.createElement('button');share.textContent='↗ Share';share.onclick=async()=>{try{await navigator.clipboard.writeText(postLink(post.id));toast('Post link copied.')}catch{toast('Copy is not available in this browser.')}};
- const storyShare=document.createElement('button');storyShare.textContent='◉ Add to story';storyShare.setAttribute('aria-label','Reshare post to your story');storyShare.onclick=()=>resharePostToStory(post,profile);
- actions.append(like,comment,share,storyShare);article.append(head,content);if(post.images?.length)article.append(photoGrid(post.images));article.append(actions);
+ const share=document.createElement('button');share.textContent='↗ Share';share.setAttribute('aria-label','Share post');share.onclick=()=>openPostShareMenu(post,profile);
+ actions.append(like,comment,share);article.append(head,content);if(post.images?.length)article.append(photoGrid(post.images));article.append(actions);
  const area=document.createElement('div');area.className='comment-area';area.hidden=true;article.append(area);
  if(window.vybeSession&&(isAdmin||post.user_id===window.vybeSession.user.id)){
   const own=document.createElement('div');own.className='own-actions';
