@@ -474,6 +474,12 @@ button,input,textarea,select{font-size:inherit}
 @keyframes productMenuIn{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:650px){.product-switcher-trigger{width:35px;height:35px;border-radius:11px}.product-menu{right:-5px;top:calc(100% + 10px)}.header-actions{gap:7px}}
 @media(prefers-reduced-motion:reduce){.product-menu{animation:none}.product-switcher-trigger{transition:none}}
+
+/* Unified navigation unread indicators */
+.sidebar .side-link,.bottomnav button{position:relative}
+.sidebar .side-link .unread-count{margin-left:auto;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;border-radius:999px;background:#e53945;color:#fff;font-size:10px;font-weight:850;line-height:1}
+.bottomnav button .unread-count{position:absolute;top:0;right:calc(50% - 24px);min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border:2px solid var(--card);border-radius:999px;background:#e53945;color:#fff;font-size:9px;font-weight:850;line-height:1}
+.sidebar .side-link .unread-count[hidden],.bottomnav button .unread-count[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1375,6 +1381,11 @@ function updateHeaderUnread(rows){
  };
  setBadge($('headerChats'),messageCount,'Chats');
  setBadge($('headerAlerts'),notificationCount,'Alerts');
+ // Keep unread state consistent across the desktop and mobile navigation.
+ setBadge(document.querySelector('.sidebar [data-view="messages"]'),messageCount,'Messages');
+ setBadge(document.querySelector('.bottomnav [data-view="messages"]'),messageCount,'Messages');
+ setBadge(document.querySelector('.sidebar [data-view="notifications"]'),notificationCount,'Notifications');
+ setBadge(document.querySelector('.bottomnav [data-view="notifications"]'),notificationCount,'Notifications');
 }
 async function loadNotifications(){
  if(!requireUser())return;const box=$('notificationsList');box.innerHTML='<div class="empty">Loading notifications...</div>';
