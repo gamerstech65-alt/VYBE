@@ -646,6 +646,10 @@ body.corner-menu-open .bottomnav{visibility:hidden;pointer-events:none}
 .chat-send{background:var(--card);padding:12px 14px calc(12px + env(safe-area-inset-bottom));gap:9px}
 .chat-send input{background:var(--bg);border-color:var(--line);min-height:44px}
 @media(max-width:650px){.chat-window{min-height:72vh;border-radius:15px}.chat-top{min-height:70px;padding:11px 12px}.chat-messages{max-height:58vh;min-height:42vh;padding:15px 12px}.dm-call-actions{gap:5px}.dm-call-actions button{width:35px;height:35px;border-radius:12px}}
+
+.chat-top .chat-person{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.chat-top .chat-person strong,.chat-top .chat-person b{font-size:14px;font-weight:850;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-top .chat-person small,.chat-top .chat-presence{font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:700;text-transform:uppercase}
 </style>
 <style id="polish">
 :root{--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.8,.25,1)}
@@ -1494,7 +1498,7 @@ $('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLow
  callVideo.onclick=e=>{e.preventDefault();e.stopPropagation();if(window.vybeStartCall)window.vybeStartCall(true);else alert("VYBE calling is still loading. Please try again.")};
  panel.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{const i=$('messageInput');i.value+=b.textContent;i.focus()});
  $('backChats').onclick=()=>{stopVoice(true);panel.hidden=true;if(panel.__vybeHome)panel.__vybeHome.appendChild(panel);document.body.classList.remove('chat-open');activeChatUser=null;loadConversations()};
- paintBadge(panel.querySelector('.chat-top b'),person.id);paintAvatar(panel.querySelector('.chat-top .avatar'),person.id);const soundToggle=$('messageSoundToggle');if(soundToggle){const muted=localStorage.getItem('vybe-message-sound')==='off';soundToggle.textContent=muted?'🔕':'🔔';soundToggle.onclick=()=>{const off=localStorage.getItem('vybe-message-sound')!=='off';localStorage.setItem('vybe-message-sound',off?'off':'on');soundToggle.textContent=off?'🔕':'🔔';toast(off?'Message sounds muted':'Message sounds enabled')}}
+ paintBadge(panel.querySelector('.chat-top b, .chat-top strong'),person.id);paintAvatar(panel.querySelector('.chat-top .avatar'),person.id);const soundToggle=$('messageSoundToggle');if(soundToggle){const muted=localStorage.getItem('vybe-message-sound')==='off';soundToggle.textContent=muted?'🔕':'🔔';soundToggle.onclick=()=>{const off=localStorage.getItem('vybe-message-sound')!=='off';localStorage.setItem('vybe-message-sound',off?'off':'on');soundToggle.textContent=off?'🔕':'🔔';toast(off?'Message sounds muted':'Message sounds enabled')}}const soundToggle=$('messageSoundToggle');if(soundToggle){const muted=localStorage.getItem('vybe-message-sound')==='off';soundToggle.textContent=muted?'🔕':'🔔';soundToggle.onclick=()=>{const off=localStorage.getItem('vybe-message-sound')!=='off';localStorage.setItem('vybe-message-sound',off?'off':'on');soundToggle.textContent=off?'🔕':'🔔';toast(off?'Message sounds muted':'Message sounds enabled')}}
  stopVoice(true);$('chatMic').hidden=!dmVoiceSupported;$('chatMic').onclick=()=>startVoice(person);
  $('voiceBar').querySelector('[data-vcancel]').onclick=()=>stopVoice(true);
  $('voiceBar').querySelector('[data-vsend]').onclick=()=>stopVoice(false);
