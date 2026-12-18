@@ -492,126 +492,82 @@ button,input,textarea,select{font-size:inherit}
  
 /* VYBE Corner — immersive experience hub */
 
-/* VYBE CORNER — one clean responsive experience hub */
+/* VYBE CORNER — immersive product destination */
 body.corner-menu-open{overflow:hidden}
-body.corner-menu-open::before{content:"";position:fixed;inset:0;background:rgba(8,5,15,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:999;pointer-events:auto}
-.bottomnav{z-index:1000}
+body.corner-menu-open::before{content:"";position:fixed;inset:0;z-index:998;background:rgba(5,3,12,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+body.corner-menu-open .bottomnav{visibility:hidden;pointer-events:none}
 .product-menu[hidden]{display:none!important}
-.corner-panel{
- position:fixed!important;z-index:1001!important;box-sizing:border-box!important;
- left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
- transform:translate(-50%,-50%)!important;width:min(760px,calc(100vw - 32px))!important;
- max-width:760px!important;max-height:calc(100dvh - 40px)!important;
- overflow-y:auto!important;overscroll-behavior:contain;
- padding:22px!important;border-radius:28px!important;
- background:#fff!important;color:#21172e!important;border:1px solid #e8def5!important;
- box-shadow:0 28px 90px #10071f55!important;
-}
-.corner-topline{display:flex;align-items:center;gap:12px;padding:0 0 18px}
-.corner-brand-mark{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:14px;background:linear-gradient(140deg,#6336d5,#d34ca5);color:#fff;font-size:21px;font-weight:950}
-.corner-topcopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
-.corner-topcopy>b{font-size:13px;letter-spacing:1.2px}
-.corner-topcopy>small{font-size:11px;color:#82768f}
-.corner-space-count{font-size:9px;font-weight:850;letter-spacing:.8px;color:#7854ba;background:#f1eaff;padding:8px 10px;border-radius:30px;white-space:nowrap}
-.corner-close{width:36px;height:36px;display:grid;place-items:center;flex:none;border:1px solid #e8def5;border-radius:12px;background:#f8f5fc;color:#5e4b75;font-size:21px;line-height:1;cursor:pointer}
-.corner-panel .corner-hero{position:relative;isolation:isolate;overflow:hidden;min-height:0;padding:28px 26px 25px;border-radius:22px;background:linear-gradient(118deg,#32106f 0%,#7135d7 54%,#d344a6 100%);color:#fff}
-.corner-kicker{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:900;letter-spacing:1.5px;color:#f0ddff}
-.corner-live-dot{width:7px;height:7px;border-radius:50%;background:#8df5c5;box-shadow:0 0 0 4px #8df5c522,0 0 12px #8df5c5}
-.corner-panel .corner-hero>b{display:block;position:relative;z-index:1;margin-top:14px;font-size:clamp(27px,5vw,38px);line-height:1.08;letter-spacing:-1.1px}
-.corner-panel .corner-hero>b em{font-style:normal;color:#ffd4f1}
-.corner-panel .corner-hero p{position:relative;z-index:1;max-width:440px;margin:10px 0 0;font-size:13px;line-height:1.55;color:#f3eaffdf}
-.corner-orbit{position:absolute;z-index:-1;border:1px solid #ffffff28;border-radius:50%;pointer-events:none}
-.corner-orbit-one{width:190px;height:190px;right:-35px;top:-72px;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff06}
-.corner-orbit-two{width:90px;height:90px;right:55px;bottom:-52px;background:#ffffff12}
-.corner-section-label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:22px 3px 12px;font-size:10px;font-weight:900;letter-spacing:1.1px;color:#756b81}
-.corner-section-label span:last-child{font-size:9px;letter-spacing:.5px;opacity:.8}
-.corner-experiences{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.corner-panel .corner-card{position:relative;display:flex;align-items:flex-start;gap:14px;min-width:0;min-height:164px;padding:18px!important;border-radius:20px!important;background:#faf8fd!important;border:1px solid #ece5f4!important;color:#241a32!important;text-align:left;white-space:normal;box-sizing:border-box;transition:transform .18s,border-color .18s,box-shadow .18s}
+.corner-panel{position:fixed!important;z-index:1001!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;width:min(920px,calc(100vw - 36px))!important;max-width:920px!important;max-height:min(850px,calc(100dvh - 48px))!important;overflow:auto!important;overscroll-behavior:contain;box-sizing:border-box!important;padding:26px!important;border:1px solid #493466!important;border-radius:30px!important;background:radial-gradient(ellipse at 85% 0%,#45206a 0%,transparent 38%),linear-gradient(145deg,#100b1b,#171022 65%,#100b1b)!important;color:#fbf7ff!important;box-shadow:0 35px 120px #000b!important;scrollbar-width:thin;scrollbar-color:#61447e transparent}
+.corner-topline{display:flex;align-items:center;gap:13px;padding:0 0 22px}
+.corner-brand-mark{width:46px;height:46px;display:grid;place-items:center;flex:none;border-radius:16px;background:linear-gradient(145deg,#8654ff,#e34cba);color:#fff;font-size:23px;font-weight:950;box-shadow:0 8px 28px #a44cff55}
+.corner-topcopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.corner-topcopy>b{font-size:13px;letter-spacing:2px;font-weight:900}
+.corner-topcopy>small{font-size:11px;color:#b7a8ca}
+.corner-space-count{font-size:9px;font-weight:900;letter-spacing:1px;color:#e2caff;background:#302044;border:1px solid #59406f;padding:9px 12px;border-radius:30px;white-space:nowrap}
+.corner-close{width:40px;height:40px;display:grid;place-items:center;flex:none;border:1px solid #514064;border-radius:14px;background:#241a32;color:#f5eaff;font-size:23px;line-height:1;cursor:pointer}
+.corner-panel .corner-hero{position:relative;isolation:isolate;overflow:hidden;min-height:205px;padding:30px 32px;border:1px solid #ffffff22;border-radius:25px;background:linear-gradient(112deg,#3c1680 0%,#7135d7 48%,#d044a7 100%);color:white;box-shadow:inset 0 1px #ffffff30,0 18px 45px #8e3fd52b}
+.corner-kicker{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:900;letter-spacing:2px;color:#f2e3ff}
+.corner-live-dot{width:8px;height:8px;border-radius:50%;background:#8dffd0;box-shadow:0 0 0 5px #8dffd02a,0 0 18px #8dffd0}
+.corner-panel .corner-hero>b{display:block;position:relative;z-index:1;margin-top:20px;font-size:clamp(32px,5vw,48px);line-height:1.02;letter-spacing:-1.8px;max-width:600px}
+.corner-panel .corner-hero>b em{font-style:normal;color:#ffd5f0}
+.corner-panel .corner-hero p{position:relative;z-index:1;max-width:460px;margin:13px 0 0;font-size:14px;line-height:1.6;color:#f5eaff}
+.corner-orbit{position:absolute;z-index:-1;border:1px solid #ffffff35;border-radius:50%;pointer-events:none}
+.corner-orbit-one{width:260px;height:260px;right:3%;top:-110px;box-shadow:0 0 0 22px #ffffff0b,0 0 0 48px #ffffff08,0 0 0 76px #ffffff05}
+.corner-orbit-two{width:125px;height:125px;right:23%;bottom:-82px;background:#ffffff12}
+.corner-section-label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:25px 3px 14px;font-size:10px;font-weight:900;letter-spacing:1.7px;color:#d6c5e8}
+.corner-section-label span:last-child{font-size:9px;letter-spacing:1px;color:#8f7ba8}
+.corner-experiences{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.corner-panel .corner-card{position:relative;isolation:isolate;display:flex;align-items:flex-start;gap:16px;min-width:0;min-height:190px;padding:21px!important;border-radius:23px!important;background:linear-gradient(145deg,#21172f,#191323)!important;border:1px solid #49365e!important;color:#fff!important;text-align:left;white-space:normal;box-sizing:border-box;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
 .corner-panel button.corner-card{width:100%;cursor:pointer}
-.corner-panel button.corner-card:hover{transform:translateY(-3px);border-color:#b99be9!important;box-shadow:0 12px 28px #6940a51a}
-.corner-panel .corner-card-icon{width:48px;height:48px;display:grid;place-items:center;flex:0 0 48px;border-radius:15px;font-size:23px;font-weight:900;color:#fff}
-.corner-link .corner-card-icon{background:linear-gradient(140deg,#6541d9,#9c65f5);box-shadow:0 6px 15px #7041d544}
-.corner-watch .corner-card-icon{background:linear-gradient(140deg,#d33b9b,#f17b9e);box-shadow:0 6px 15px #d33b9b38}
-.corner-studio .corner-card-icon{background:linear-gradient(140deg,#a58dba,#c5b4d2)}
-.corner-panel .corner-card-copy{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:6px}
-.corner-panel .corner-card-eyebrow{font-size:9px;font-weight:900;letter-spacing:1px;color:#8067a2}
-.corner-panel .corner-card-copy>b{font-size:15px;line-height:1.2;letter-spacing:.2px}
-.corner-panel .corner-card-copy>small{font-size:12px;line-height:1.5;color:#756b81;white-space:normal;overflow-wrap:anywhere}
-.corner-panel .corner-card-action{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:9px;font-size:11px;font-weight:850;color:#7045c5}
-.corner-panel .corner-card-action span{font-size:15px}
-.corner-panel .corner-studio{align-items:center;background:#f7f5f9!important;border-style:dashed!important;opacity:.82;cursor:default}
+.corner-panel button.corner-card:hover{transform:translateY(-4px);border-color:#a47ad7!important;box-shadow:0 18px 42px #0006}
+.corner-panel button.corner-card:focus-visible,.corner-close:focus-visible{outline:2px solid #d7b6ff;outline-offset:3px}
+.corner-panel .corner-card-art{position:absolute;z-index:-1;right:-18px;top:-28px;width:150px;height:150px;border-radius:50%;border:1px solid #ffffff25;box-shadow:0 0 0 17px #ffffff08,0 0 0 36px #ffffff05;pointer-events:none}
+.corner-panel .corner-card-icon{width:58px;height:58px;display:grid;place-items:center;flex:0 0 58px;border-radius:18px;font-size:27px;font-weight:900;color:#fff;box-shadow:0 10px 28px #0004}
+.corner-link .corner-card-icon{background:linear-gradient(145deg,#7545f5,#b05cff)}
+.corner-watch .corner-card-icon{background:linear-gradient(145deg,#e23c9d,#ff789e)}
+.corner-studio .corner-card-icon{background:linear-gradient(145deg,#a18abf,#66527f)}
+.corner-panel .corner-card-copy{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:8px}
+.corner-panel .corner-card-eyebrow{font-size:9px;font-weight:900;letter-spacing:1.6px;color:#c4a5f5}
+.corner-panel .corner-card-copy>b{font-size:20px;line-height:1.1;letter-spacing:.3px}
+.corner-panel .corner-card-copy>small{font-size:12px;line-height:1.55;color:#c2b5d1;white-space:normal;overflow-wrap:break-word}
+.corner-panel .corner-card-action{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px;font-size:11px;font-weight:900;letter-spacing:.4px;color:#d9bdff}
+.corner-panel .corner-card-action span{font-size:17px}
+.corner-panel .corner-studio{align-items:flex-start;background:linear-gradient(145deg,#1d1728,#17121f)!important;border-style:dashed!important;opacity:.9;cursor:default}
 .corner-panel .corner-studio .corner-card-copy{align-self:stretch}
-.corner-panel .corner-soon-pill{flex:none;font-size:8px;font-weight:900;letter-spacing:.5px;white-space:nowrap;background:#eee8f3;color:#7c6b89;padding:7px 9px;border-radius:20px}
-.corner-panel .corner-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 3px 0;font-size:9px;letter-spacing:.65px;color:#8b8195}
-.corner-panel .corner-footer span:last-child{font-size:11px;color:#7650bd;font-weight:900}
-[data-theme="dark"] .corner-panel{background:#130e1e!important;border-color:#38294d!important;color:#f5efff!important;box-shadow:0 28px 90px #000c!important}
-[data-theme="dark"] .corner-topcopy>small{color:#a99bb9}
-[data-theme="dark"] .corner-space-count{background:#302044;color:#d2baff}
-[data-theme="dark"] .corner-close{background:#21182e;border-color:#423353;color:#d9c9ed}
-[data-theme="dark"] .corner-panel .corner-card{background:#1c1528!important;border-color:#3a2c4d!important;color:#f5efff!important}
-[data-theme="dark"] .corner-panel .corner-card-copy>small{color:#b6a9c5}
-[data-theme="dark"] .corner-panel .corner-card-eyebrow{color:#b9a1df}
-[data-theme="dark"] .corner-panel .corner-card-action{color:#c5a8ff}
-[data-theme="dark"] .corner-panel .corner-studio{background:#191321!important;border-color:#40334e!important}
-[data-theme="dark"] .corner-panel .corner-soon-pill{background:#302440;color:#c0b2d2}
-[data-theme="dark"] .corner-panel .corner-section-label,[data-theme="dark"] .corner-panel .corner-footer{color:#a99cbe}
-@media(max-width:650px){
- .corner-panel{left:10px!important;right:10px!important;top:10px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;transform:none!important;width:auto!important;max-width:none!important;max-height:none!important;padding:15px!important;border-radius:24px!important}
- .corner-topline{gap:9px;padding-bottom:14px}
- .corner-brand-mark{width:38px;height:38px}
- .corner-space-count{font-size:8px;padding:7px 8px}
- .corner-panel .corner-hero{padding:23px 19px 21px;border-radius:19px}
- .corner-panel .corner-hero>b{font-size:clamp(26px,7vw,33px)}
- .corner-panel .corner-hero p{font-size:12px}
- .corner-section-label{padding:18px 2px 10px}
+.corner-panel .corner-soon-pill{flex:none;font-size:8px;font-weight:900;letter-spacing:.8px;white-space:nowrap;background:#332641;color:#cdb9df;border:1px solid #514063;padding:8px 10px;border-radius:20px}
+.corner-panel .corner-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:22px 3px 0;font-size:9px;letter-spacing:1px;color:#9c8bad}
+.corner-panel .corner-footer span:last-child{font-size:12px;color:#d5b2ff;font-weight:900}
+@media(max-width:700px){
+ .corner-panel{inset:0!important;transform:none!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px)!important;border:0!important;border-radius:0!important}
+ .corner-topline{gap:10px;padding-bottom:18px}
+ .corner-brand-mark{width:42px;height:42px;border-radius:14px}
+ .corner-topcopy>b{font-size:12px}
+ .corner-space-count{font-size:8px;padding:7px 9px}
+ .corner-close{width:38px;height:38px}
+ .corner-panel .corner-hero{min-height:185px;padding:24px 21px;border-radius:22px}
+ .corner-panel .corner-hero>b{font-size:clamp(30px,8vw,39px);margin-top:17px}
+ .corner-panel .corner-hero p{font-size:12px;max-width:300px}
+ .corner-orbit-one{right:-85px;top:-100px}
+ .corner-experiences{grid-template-columns:minmax(0,1fr);gap:11px}
+ .corner-panel .corner-card{min-height:142px;padding:17px!important;gap:14px;border-radius:20px!important}
+ .corner-panel .corner-card-icon{width:50px;height:50px;flex-basis:50px;border-radius:16px}
+ .corner-panel .corner-card-copy{gap:6px}
+ .corner-panel .corner-card-copy>b{font-size:18px}
+ .corner-panel .corner-card-copy>small{font-size:11px;line-height:1.45}
+ .corner-panel .corner-card-action{padding-top:3px}
+ .corner-panel .corner-studio{min-height:118px}
+ .corner-panel .corner-soon-pill{font-size:7px;padding:7px 8px}
+ .corner-section-label{padding:20px 2px 12px}
  .corner-section-label span:last-child{display:none}
- .corner-experiences{grid-template-columns:minmax(0,1fr);gap:10px}
- .corner-panel .corner-card{min-height:0;padding:14px!important;gap:12px;border-radius:17px!important}
- .corner-panel .corner-card-icon{width:44px;height:44px;flex-basis:44px;border-radius:13px}
- .corner-panel .corner-card-copy{gap:4px}
- .corner-panel .corner-card-copy>b{font-size:14px}
- .corner-panel .corner-card-copy>small{font-size:11px;line-height:1.4}
- .corner-panel .corner-card-action{padding-top:4px}
- .corner-panel .corner-studio{align-items:flex-start}
- .corner-panel .corner-soon-pill{font-size:7px;padding:6px 7px}
- .corner-panel .corner-footer{padding-top:14px;font-size:8px}
+ .corner-panel .corner-footer{padding-top:17px;font-size:8px}
+}
+@media(max-width:380px){
+ .corner-panel{padding-left:12px!important;padding-right:12px!important}
+ .corner-panel .corner-card{padding:14px!important;gap:11px}
+ .corner-panel .corner-card-icon{width:44px;height:44px;flex-basis:44px}
+ .corner-panel .corner-card-copy>small{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.corner-panel .corner-card{transition:none}}
-
-/* Corner is nested inside bottom navigation: isolate card styles from nav rules. */
-.corner-panel button.corner-card{
- display:flex!important;align-items:flex-start!important;justify-content:flex-start!important;
- width:100%!important;min-width:0!important;min-height:0!important;
- height:auto!important;max-width:none!important;grid-template-columns:none!important;
- grid-template-rows:none!important;gap:14px!important;padding:18px!important;
- text-align:left!important;white-space:normal!important;overflow:visible!important;
-}
-.corner-panel button.corner-card>span{
- display:flex;position:static;flex:none;width:auto;height:auto;min-width:0;
- max-width:100%;white-space:normal;overflow:visible;
-}
-.corner-panel button.corner-card>.corner-card-icon{
- display:grid;width:48px;height:48px;min-width:48px;max-width:48px;
- flex:0 0 48px;place-items:center;
-}
-.corner-panel button.corner-card>.corner-card-copy{
- display:flex;flex:1 1 auto;min-width:0;width:auto;height:auto;
- flex-direction:column;align-items:flex-start;gap:6px;
-}
-.corner-panel button.corner-card .corner-card-copy>*{
- width:auto;height:auto;max-width:100%;white-space:normal;overflow-wrap:break-word;
-}
-.corner-panel .corner-studio{
- display:flex!important;align-items:center!important;justify-content:flex-start!important;
-}
-.corner-panel .corner-studio>.corner-card-icon{flex:0 0 48px}
-@media(max-width:650px){
- .corner-panel button.corner-card{gap:12px!important;padding:14px!important}
- .corner-panel button.corner-card>.corner-card-icon{width:44px;height:44px;min-width:44px;max-width:44px;flex-basis:44px}
- .corner-panel button.corner-card>.corner-card-copy{gap:4px}
- .corner-panel .corner-studio{align-items:flex-start!important}
-}
-
 
 </style>
 </head>
@@ -708,15 +664,15 @@ body.corner-menu-open::before{content:"";position:fixed;inset:0;background:rgba(
 </div>
 
 <nav class="bottomnav"><button class="active" data-view="home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button><button data-view="messages" aria-label="Messages"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M7 11h10M7 14h6"/></svg></span>Messages</button><button data-view="create"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Create</button><div class="product-switcher-wrap bottom-corner-wrap"><button class="product-switcher-trigger bottom-corner-trigger" id="productSwitcherTrigger" type="button" aria-label="Open VYBE Corner" aria-expanded="false" onclick="toggleProductMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>VYBE Corner</span></button><div class="product-menu corner-panel" id="productMenu" hidden aria-label="VYBE Corner">
- <div class="corner-topline"><span class="corner-brand-mark">V</span><span class="corner-topcopy"><b>VYBE CORNER</b><small>Explore what you can do</small></span><span class="corner-space-count">3 SPACES</span><button type="button" class="corner-close" aria-label="Close VYBE Corner" onclick="toggleProductMenu(false)">×</button></div>
- <div class="corner-hero"><div class="corner-kicker"><span class="corner-live-dot"></span> YOUR WORLD, YOUR WAY</div><b>Find your <em>people.</em><br>Share your <em>moments.</em></b><p>Choose a space and jump into a different side of VYBE.</p><div class="corner-orbit corner-orbit-one"></div><div class="corner-orbit corner-orbit-two"></div></div>
- <div class="corner-section-label"><span>EXPLORE SPACES</span><span>CHOOSE YOUR EXPERIENCE</span></div>
+ <div class="corner-topline"><span class="corner-brand-mark">V</span><span class="corner-topcopy"><b>THE VYBE UNIVERSE</b><small>One world. Different ways to connect.</small></span><span class="corner-space-count">03 SPACES</span><button type="button" class="corner-close" aria-label="Close VYBE Corner" onclick="toggleProductMenu(false)">×</button></div>
+ <div class="corner-hero"><div class="corner-kicker"><span class="corner-live-dot"></span> ENTER YOUR NEXT EXPERIENCE</div><b>Find your next <em>vibe.</em></b><p>Meet your people, discover shared interests and experience more together.</p><div class="corner-orbit corner-orbit-one"></div><div class="corner-orbit corner-orbit-two"></div></div>
+ <div class="corner-section-label"><span>CHOOSE YOUR SPACE</span><span>YOUR WORLD STARTS HERE</span></div>
  <div class="corner-experiences">
-  <button type="button" class="corner-card corner-link" onclick="switchProduct('link')"><span class="corner-card-icon">⌘</span><span class="corner-card-copy"><span class="corner-card-eyebrow">CONNECT & DISCOVER</span><b>VYBE LINK</b><small>Find communities, join public experiences and meet people who share your interests.</small><span class="corner-card-action">Explore LINK <span>↗</span></span></span></button>
-  <button type="button" class="corner-card corner-watch" onclick="switchProduct('watch')"><span class="corner-card-icon">▶</span><span class="corner-card-copy"><span class="corner-card-eyebrow">WATCH TOGETHER</span><b>VYBE WATCH</b><small>Enter watch rooms, enjoy shared videos and react together in real time.</small><span class="corner-card-action">Explore WATCH <span>↗</span></span></span></button>
-  <div class="corner-card corner-studio corner-disabled" aria-disabled="true"><span class="corner-card-icon">✦</span><span class="corner-card-copy"><span class="corner-card-eyebrow">CREATE & GROW</span><b>VYBE STUDIO</b><small>A future home for creator tools, content management and audience insights.</small><span class="corner-card-action">Creator space</span></span><span class="corner-soon-pill">COMING SOON</span></div>
+  <button type="button" class="corner-card corner-link" onclick="switchProduct('link')"><span class="corner-card-art"></span><span class="corner-card-icon">⌘</span><span class="corner-card-copy"><span class="corner-card-eyebrow">CONNECT · DISCOVER · BELONG</span><b>VYBE LINK</b><small>Find your communities, join live experiences and meet people who share your interests.</small><span class="corner-card-action">ENTER LINK <span>↗</span></span></span></button>
+  <button type="button" class="corner-card corner-watch" onclick="switchProduct('watch')"><span class="corner-card-art"></span><span class="corner-card-icon">▶</span><span class="corner-card-copy"><span class="corner-card-eyebrow">WATCH · REACT · SHARE</span><b>VYBE WATCH</b><small>Join watch rooms, enjoy videos together and react with people in real time.</small><span class="corner-card-action">ENTER WATCH <span>↗</span></span></span></button>
+  <div class="corner-card corner-studio corner-disabled" aria-disabled="true"><span class="corner-card-art"></span><span class="corner-card-icon">✦</span><span class="corner-card-copy"><span class="corner-card-eyebrow">CREATE · MANAGE · GROW</span><b>VYBE STUDIO</b><small>Your future creator space for content tools and audience insights.</small><span class="corner-card-action">CREATOR EXPERIENCE</span></span><span class="corner-soon-pill">COMING SOON</span></div>
  </div>
- <div class="corner-footer"><span>ONE PLATFORM. DIFFERENT EXPERIENCES.</span><span>VYBE ✦</span></div>
+ <div class="corner-footer"><span>ONE PLATFORM. MANY EXPERIENCES.</span><span>VYBE ✦</span></div>
 </div></div></div></nav>
 <div class="toast" id="toast"></div>
 
