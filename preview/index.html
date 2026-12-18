@@ -694,6 +694,24 @@ body{transition:background-color .35s ease}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 .contact-sound-modal{max-width:390px}.contact-sound-modal h2{margin:0 32px 8px 0}.contact-sound-option{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 0;border-top:1px solid var(--line);cursor:pointer}.contact-sound-option span{display:flex;flex-direction:column;gap:4px}.contact-sound-option small{color:var(--muted);font-size:12px}.contact-sound-option input{width:20px;height:20px;accent-color:var(--purple);flex:none}.contact-sound-modal [data-done]{width:100%;margin-top:12px}
+
+
+/* Unified theme coverage for every settings screen, dialog and control. */
+:root,[data-theme="light"]{color-scheme:light;--settings-surface:#fff;--settings-soft:#f7f4fc;--settings-text:var(--ink);--settings-border:var(--line)}
+[data-theme="dark"]{color-scheme:dark;--settings-surface:#110c22;--settings-soft:#1b142d;--settings-text:#f1edff;--settings-border:#302443}
+[data-theme="dark"] body,[data-theme="dark"] .view,[data-theme="dark"] .layout{background:var(--bg);color:var(--ink)}
+[data-theme="dark"] .modal,[data-theme="dark"] .modal-backdrop .modal,[data-theme="dark"] .settings-panel,[data-theme="dark"] .settings-card,[data-theme="dark"] .settings-section,[data-theme="dark"] .settings-menu,[data-theme="dark"] .dropdown-menu,[data-theme="dark"] .popover,[data-theme="dark"] .sheet,[data-theme="dark"] .contact-sound-modal{background:var(--settings-surface)!important;color:var(--settings-text)!important;border-color:var(--settings-border)!important}
+[data-theme="dark"] .modal p,[data-theme="dark"] .modal label,[data-theme="dark"] .modal small,[data-theme="dark"] .settings-panel p,[data-theme="dark"] .settings-panel label,[data-theme="dark"] .settings-card p,[data-theme="dark"] .settings-card label,[data-theme="dark"] .settings-section p,[data-theme="dark"] .settings-section label{color:var(--settings-text)}
+[data-theme="dark"] input:not([type=checkbox]):not([type=radio]),[data-theme="dark"] textarea,[data-theme="dark"] select,[data-theme="dark"] .field,[data-theme="dark"] .setting-input,[data-theme="dark"] .settings-panel input,[data-theme="dark"] .settings-panel select,[data-theme="dark"] .settings-panel textarea,[data-theme="dark"] .modal input:not([type=checkbox]):not([type=radio]),[data-theme="dark"] .modal textarea,[data-theme="dark"] .modal select{background:#1b142d!important;color:#f1edff!important;border-color:#3a2d53!important}
+[data-theme="dark"] input::placeholder,[data-theme="dark"] textarea::placeholder{color:#958cb3!important;opacity:1}
+[data-theme="dark"] input[type=checkbox],[data-theme="dark"] input[type=radio]{accent-color:#a78bfa}
+[data-theme="dark"] option{background:#1b142d;color:#f1edff}
+[data-theme="dark"] .modal button:not(.primary):not(.modal-close),[data-theme="dark"] .settings-panel button:not(.primary),[data-theme="dark"] .settings-card button:not(.primary),[data-theme="dark"] .settings-section button:not(.primary){color:#eee8ff}
+[data-theme="dark"] .modal .muted,[data-theme="dark"] .settings-panel .muted,[data-theme="dark"] .settings-card .muted,[data-theme="dark"] .settings-section .muted{color:#a99abf!important}
+[data-theme="dark"] .contact-sound-option,[data-theme="dark"] .setting-row,[data-theme="dark"] .settings-row,[data-theme="dark"] .preference-row{background:var(--settings-soft);border-color:var(--settings-border);color:var(--settings-text)}
+[data-theme="dark"] .modal-close{color:#c4b5fd}
+[data-theme="light"] .modal,[data-theme="light"] .settings-panel,[data-theme="light"] .settings-card,[data-theme="light"] .settings-section{background:#fff;color:#242132;border-color:#eeeaf5}
+[data-theme="light"] input:not([type=checkbox]):not([type=radio]),[data-theme="light"] textarea,[data-theme="light"] select,[data-theme="light"] .field{background:#fff;color:#242132;border-color:#e8e2f1}
 </style>
 </head>
 <body>
