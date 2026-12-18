@@ -719,6 +719,17 @@ html[data-theme="dark"] :is(button:focus-visible,input:focus-visible,textarea:fo
 html[data-theme="light"] :is(button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible){outline:2px solid var(--aurora-cyan);outline-offset:2px}
 .vbadge{background:var(--aurora-cyan);color:#07131a;box-shadow:none}
 
+
+/* Keep the home post composer open and minimal in light mode */
+html:not([data-theme="dark"]) .composer-panel,
+body:not([data-theme="dark"]) .composer-panel,
+[data-theme="light"] .composer-panel{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  overflow:visible!important;
+}
 </style>
 </head>
 <body>
@@ -744,7 +755,7 @@ html[data-theme="light"] :is(button:focus-visible,input:focus-visible,textarea:f
 <section class="view active" id="view-home">
 <div class="panel" id="storiesPanel" hidden><div class="strip-title">Stories</div><div class="stories" id="storyStrip"></div></div>
 <div class="panel" id="peoplePanel" hidden><div class="strip-title">Tap to message</div><div class="stories" id="peopleStrip"></div></div>
-<div class="panel"><div class="compose"><div class="compose-row"><div class="avatar" id="composeAvatar">V</div><textarea id="postText" placeholder="What's happening in your world?"></textarea></div><div class="photo-row" data-preview="postText"></div><div class="compose-bottom"><div class="compose-tools"><button type="button" class="photo-btn" data-for="postText" hidden>📷 Photo</button></div><button class="btn primary" onclick="createPost('postText')">Post</button></div></div></div>
+<div class="panel composer-panel"><div class="compose"><div class="compose-row"><div class="avatar" id="composeAvatar">V</div><textarea id="postText" placeholder="What's happening in your world?"></textarea></div><div class="photo-row" data-preview="postText"></div><div class="compose-bottom"><div class="compose-tools"><button type="button" class="photo-btn" data-for="postText" hidden>📷 Photo</button></div><button class="btn primary" onclick="createPost('postText')">Post</button></div></div></div>
 <div class="panel"><div class="feed-tabs"><button class="feed-tab on" data-feed="all">For you</button><button class="feed-tab" data-feed="following">Following</button></div><div id="feed"><div class="empty">Loading your feed...</div></div></div>
 </section>
 
