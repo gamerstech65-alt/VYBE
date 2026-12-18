@@ -569,6 +569,19 @@ body.corner-menu-open .bottomnav{visibility:hidden;pointer-events:none}
 }
 @media(prefers-reduced-motion:reduce){.corner-panel .corner-card{transition:none}}
 
+
+/* VYBE CLIPS entry and first-stage screen */
+.corner-clips{--corner-accent:#ff4d9d;background:linear-gradient(135deg,#27102f 0%,#17132e 55%,#35133b 100%);border-color:#b64d9b55}
+.corner-clips .corner-card-art{background:radial-gradient(circle at 75% 25%,#ff6cae88,transparent 42%),linear-gradient(135deg,#7a2b80aa,#24112f00)}
+.corner-clips .corner-card-icon{background:linear-gradient(135deg,#ff4c9b,#8b5cf6);color:#fff;box-shadow:0 8px 26px #ff4c9b44}
+.clips-intro{min-height:58vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 22px;background:radial-gradient(ellipse at 50% 0%,#a43b9b25,transparent 55%),var(--card)}
+.clips-mark{width:76px;height:76px;border-radius:25px;display:grid;place-items:center;font-size:30px;color:#fff;background:linear-gradient(145deg,#ff4d9d,#8655f7);box-shadow:0 14px 40px #a33b9b44;margin-bottom:18px}
+.clips-kicker{font-size:11px;letter-spacing:.2em;font-weight:800;color:#c16ae0;margin:0 0 8px}
+.clips-intro .section-title{font-size:clamp(28px,6vw,42px);margin:0 0 8px}
+.clips-intro>.muted{max-width:430px;line-height:1.6}
+.clips-status{margin:22px 0 8px;padding:9px 14px;border:1px solid #b65cbb66;border-radius:999px;font-size:10px;letter-spacing:.12em;font-weight:800;color:#d58be7;background:#a43b9b16}
+.clips-note{font-size:12px;max-width:480px}
+@media(max-width:600px){.clips-intro{min-height:52vh;padding:28px 18px}}
 </style>
 </head>
 <body>
@@ -651,6 +664,8 @@ body.corner-menu-open .bottomnav{visibility:hidden;pointer-events:none}
  </div>
 </section>
 
+<section class="view" id="view-clips"><div class="panel clips-intro"><div class="clips-mark">▶</div><p class="clips-kicker">A NEW WAY TO VYBE</p><h2 class="section-title">VYBE CLIPS</h2><p class="muted">Short videos. Fresh perspectives. Your next favourite creator.</p><div class="clips-status">THE CLIPS EXPERIENCE IS IN DEVELOPMENT</div><p class="muted clips-note">The next step is connecting video uploads, playback, likes, comments and creator profiles to VYBE's backend. Your existing posts, messages, LINK and WATCH stay separate and unchanged.</p></div></section>
+
 <section class="view" id="view-create"><div class="panel" style="padding:18px"><h2 class="section-title">Create a post</h2><textarea id="createText" class="field" placeholder="Share what's on your mind..." style="min-height:150px"></textarea><div><button type="button" class="photo-btn" data-for="createText" hidden>📷 Add photos</button></div><div class="photo-row" data-preview="createText"></div><button class="btn primary" style="margin-top:12px" onclick="createPost('createText')">Publish</button></div></section>
 
 <section class="view" id="view-notifications"><div class="panel"><div style="padding:18px"><h2 class="section-title">Notifications</h2><div id="notificationsList"><div class="empty">Log in to see your notifications.</div></div></div></div></section>
@@ -664,12 +679,13 @@ body.corner-menu-open .bottomnav{visibility:hidden;pointer-events:none}
 </div>
 
 <nav class="bottomnav"><button class="active" data-view="home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button><button data-view="messages" aria-label="Messages"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M7 11h10M7 14h6"/></svg></span>Messages</button><button data-view="create"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Create</button><div class="product-switcher-wrap bottom-corner-wrap"><button class="product-switcher-trigger bottom-corner-trigger" id="productSwitcherTrigger" type="button" aria-label="Open VYBE Corner" aria-expanded="false" onclick="toggleProductMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>VYBE Corner</span></button><div class="product-menu corner-panel" id="productMenu" hidden aria-label="VYBE Corner">
- <div class="corner-topline"><span class="corner-brand-mark">V</span><span class="corner-topcopy"><b>THE VYBE UNIVERSE</b><small>One world. Different ways to connect.</small></span><span class="corner-space-count">03 SPACES</span><button type="button" class="corner-close" aria-label="Close VYBE Corner" onclick="toggleProductMenu(false)">×</button></div>
+ <div class="corner-topline"><span class="corner-brand-mark">V</span><span class="corner-topcopy"><b>THE VYBE UNIVERSE</b><small>One world. Different ways to connect.</small></span><span class="corner-space-count">04 SPACES</span><button type="button" class="corner-close" aria-label="Close VYBE Corner" onclick="toggleProductMenu(false)">×</button></div>
  <div class="corner-hero"><div class="corner-kicker"><span class="corner-live-dot"></span> ENTER YOUR NEXT EXPERIENCE</div><b>Find your next <em>vibe.</em></b><p>Meet your people, discover shared interests and experience more together.</p><div class="corner-orbit corner-orbit-one"></div><div class="corner-orbit corner-orbit-two"></div></div>
  <div class="corner-section-label"><span>CHOOSE YOUR SPACE</span><span>YOUR WORLD STARTS HERE</span></div>
  <div class="corner-experiences">
   <button type="button" class="corner-card corner-link" onclick="switchProduct('link')"><span class="corner-card-art"></span><span class="corner-card-icon">⌘</span><span class="corner-card-copy"><span class="corner-card-eyebrow">CONNECT · DISCOVER · BELONG</span><b>VYBE LINK</b><small>Find your communities, join live experiences and meet people who share your interests.</small><span class="corner-card-action">ENTER LINK <span>↗</span></span></span></button>
   <button type="button" class="corner-card corner-watch" onclick="switchProduct('watch')"><span class="corner-card-art"></span><span class="corner-card-icon">▶</span><span class="corner-card-copy"><span class="corner-card-eyebrow">WATCH · REACT · SHARE</span><b>VYBE WATCH</b><small>Join watch rooms, enjoy videos together and react with people in real time.</small><span class="corner-card-action">ENTER WATCH <span>↗</span></span></span></button>
+  <button type="button" class="corner-card corner-clips" onclick="switchProduct('clips')"><span class="corner-card-art"></span><span class="corner-card-icon">▶</span><span class="corner-card-copy"><span class="corner-card-eyebrow">SCROLL · CREATE · SHARE</span><b>VYBE CLIPS</b><small>Discover short videos, share your moments and find creators worth following.</small><span class="corner-card-action">EXPLORE CLIPS <span>↗</span></span></span></button>
   <div class="corner-card corner-studio corner-disabled" aria-disabled="true"><span class="corner-card-art"></span><span class="corner-card-icon">✦</span><span class="corner-card-copy"><span class="corner-card-eyebrow">CREATE · MANAGE · GROW</span><b>VYBE STUDIO</b><small>Your future creator space for content tools and audience insights.</small><span class="corner-card-action">CREATOR EXPERIENCE</span></span><span class="corner-soon-pill">COMING SOON</span></div>
  </div>
  <div class="corner-footer"><span>ONE PLATFORM. MANY EXPERIENCES.</span><span>VYBE ✦</span></div>
@@ -699,7 +715,7 @@ function switchProduct(product){
   return;
  }
  if(product==='studio'){toast('VYBE STUDIO is coming soon.');return}
- const allowed=['home','messages','explore','link','watch'];
+ const allowed=['home','messages','explore','link','watch','clips'];
  if(!allowed.includes(product))return;
  goView(product);
  if(product==='explore')setTimeout(()=>document.getElementById('userSearch')?.focus(),100);
