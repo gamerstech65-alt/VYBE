@@ -491,96 +491,93 @@ button,input,textarea,select{font-size:inherit}
 @media(min-width:651px){.bottomnav{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(460px,calc(100vw - 32px));z-index:30;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:7px 10px;box-shadow:0 12px 38px #1b10301c}.bottomnav>button{flex:1}.bottom-corner-wrap{flex:1}}
  
 /* VYBE Corner — immersive experience hub */
-.bottom-corner-wrap .product-menu{width:min(390px,calc(100vw - 20px));padding:10px;border-radius:25px;overflow:hidden;background:var(--card);border:1px solid #9c79ef35;box-shadow:0 24px 75px #190b3838}
-.corner-hero{position:relative;isolation:isolate;overflow:hidden;padding:20px 19px 18px;border-radius:18px;color:#fff;background:linear-gradient(118deg,#32106f 0%,#7135d7 52%,#d344a6 100%);min-height:137px}
-.corner-kicker{display:flex;align-items:center;gap:7px;font-size:9px;font-weight:900;letter-spacing:1.65px;color:#f0ddff}
-.corner-live-dot{width:7px;height:7px;border-radius:50%;background:#8df5c5;box-shadow:0 0 0 4px #8df5c522,0 0 12px #8df5c5}
-.corner-hero>b{display:block;position:relative;z-index:1;margin-top:12px;font-size:25px;letter-spacing:-1px;line-height:1.08}
-.corner-hero>b em{font-style:normal;color:#ffd4f1}
-.corner-hero p{position:relative;z-index:1;max-width:260px;margin:7px 0 0;font-size:11px;line-height:1.45;color:#f3eaffd9}
-.corner-orbit{position:absolute;z-index:-1;border:1px solid #ffffff28;border-radius:50%;pointer-events:none}
-.corner-orbit-one{width:155px;height:155px;right:-29px;top:-54px;box-shadow:0 0 0 17px #ffffff08,0 0 0 35px #ffffff06}
-.corner-orbit-two{width:75px;height:75px;right:25px;bottom:-43px;background:#ffffff12}
-.corner-section-label{display:flex;justify-content:space-between;align-items:center;padding:17px 7px 9px;font-size:9px;font-weight:900;letter-spacing:1.15px;color:var(--muted)}
-.corner-section-label span:last-child{font-size:8px;opacity:.75}
-.corner-experiences{display:grid;gap:8px}
-.corner-card{width:100%;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border:1px solid var(--line);border-radius:17px;background:var(--bg);color:var(--ink);transition:transform .18s,border-color .18s,box-shadow .18s}
-.corner-card:not(:disabled):hover{transform:translateY(-2px);border-color:#a98ae9;box-shadow:0 8px 22px #7041d51a}
-.corner-card:active:not(:disabled){transform:scale(.985)}
-.corner-card-icon{width:43px;height:43px;display:grid;place-items:center;flex:none;border-radius:14px;font-size:22px;font-weight:900;color:#fff}
-.corner-link .corner-card-icon{background:linear-gradient(140deg,#6541d9,#9c65f5);box-shadow:0 6px 15px #7041d544}
-.corner-watch .corner-card-icon{background:linear-gradient(140deg,#d33b9b,#f17b9e);box-shadow:0 6px 15px #d33b9b38}
-.corner-studio .corner-card-icon{background:linear-gradient(140deg,#e18c38,#f2c45b);box-shadow:0 6px 15px #e18c3838}
-.corner-card-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
-.corner-card-copy>b{font-size:12px;letter-spacing:.65px;font-weight:950}
-.corner-card-copy>small{font-size:10px;line-height:1.35;color:var(--muted);white-space:normal}
-.corner-card-tag{font-size:8px;font-weight:900;letter-spacing:1px;color:var(--purple);margin-top:3px}
-.corner-arrow{font-size:22px;color:var(--muted);padding:0 3px}
-.corner-soon-pill{font-size:8px;font-weight:900;letter-spacing:.8px;padding:6px 8px;border-radius:20px;background:#e9e2f4;color:#786b8e}
-.corner-studio{opacity:.75;cursor:default}
-.corner-footer{display:flex;justify-content:space-between;align-items:center;padding:13px 7px 3px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.25px}
-.corner-footer span:last-child{color:var(--purple);font-size:14px}
-[data-theme="dark"] .bottom-corner-wrap .product-menu{background:#100a1d;border-color:#503477;box-shadow:0 24px 75px #000b}
-[data-theme="dark"] .corner-card{background:#1a122a;border-color:#39294f;color:#f5efff}
-[data-theme="dark"] .corner-card:not(:disabled):hover{background:#24183a;border-color:#8b63d7}
-[data-theme="dark"] .corner-card-copy>small,[data-theme="dark"] .corner-section-label,[data-theme="dark"] .corner-footer{color:#a99cbe}
-[data-theme="dark"] .corner-card-tag{color:#c4a6ff}
-[data-theme="dark"] .corner-soon-pill{background:#302440;color:#c0b2d2}
-@media(max-width:650px){.bottom-corner-wrap .product-menu{right:-5px;max-height:min(72vh,570px);overflow-y:auto}.corner-hero{padding:18px 16px 16px;min-height:130px}.corner-hero>b{font-size:23px}.corner-card{padding:11px}.corner-card-icon{width:40px;height:40px}}
-@media(prefers-reduced-motion:reduce){.corner-card{transition:none}}
-/* VYBE Corner — single, stable mobile overlay layout */
+
+/* VYBE CORNER — one clean responsive experience hub */
 body.corner-menu-open{overflow:hidden}
-body.corner-menu-open::before{content:"";position:fixed;inset:0;background:rgba(3,2,8,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:999;pointer-events:auto}
+body.corner-menu-open::before{content:"";position:fixed;inset:0;background:rgba(8,5,15,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:999;pointer-events:auto}
 .bottomnav{z-index:1000}
 .bottom-corner-wrap .product-menu[hidden]{display:none!important}
-.bottom-corner-wrap .product-menu:not([hidden]){display:block!important}
-.bottom-corner-wrap .product-menu{
- position:fixed!important;left:16px!important;right:16px!important;top:auto!important;
- bottom:calc(82px + env(safe-area-inset-bottom))!important;
- width:auto!important;max-width:560px!important;max-height:calc(100dvh - 112px - env(safe-area-inset-bottom))!important;
- margin:0 auto!important;padding:14px!important;box-sizing:border-box!important;
- overflow-y:auto!important;overscroll-behavior:contain;border-radius:24px!important;
- background:#100a1d!important;border:1px solid #503477!important;
- box-shadow:0 24px 75px #000d!important;z-index:1001!important
+.bottom-corner-wrap .corner-panel{
+ position:fixed!important;z-index:1001!important;box-sizing:border-box!important;
+ left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+ transform:translate(-50%,-50%)!important;width:min(760px,calc(100vw - 32px))!important;
+ max-width:760px!important;max-height:calc(100dvh - 40px)!important;
+ overflow-y:auto!important;overscroll-behavior:contain;
+ padding:22px!important;border-radius:28px!important;
+ background:#fff!important;color:#21172e!important;border:1px solid #e8def5!important;
+ box-shadow:0 28px 90px #10071f55!important;
 }
-.corner-hero{min-height:0;padding:22px 20px 20px}
-.corner-hero>b{font-size:clamp(25px,6vw,34px);line-height:1.12}
-.corner-hero p{max-width:100%;font-size:13px;line-height:1.5}
-.corner-section-label{padding:18px 5px 11px;font-size:10px}
-.corner-experiences{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%}
-.bottom-corner-wrap .product-menu .corner-card{
- position:relative!important;display:flex!important;align-items:center!important;
- width:100%!important;min-width:0!important;min-height:84px;padding:13px 14px!important;
- box-sizing:border-box!important;gap:12px!important;border-radius:17px!important;
- background:#1a122a!important;border:1px solid #39294f!important;color:#f5efff!important;
- text-align:left!important;white-space:normal!important;transform:none
-}
-.corner-card-icon{width:46px;height:46px;flex:0 0 46px;border-radius:14px;font-size:23px}
-.corner-card-copy{display:flex!important;flex:1 1 auto!important;flex-direction:column;gap:4px;min-width:0}
-.corner-card-copy>b{font-size:14px;line-height:1.25}
-.corner-card-copy>small{display:block;font-size:12px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;color:#b9adc9}
-.corner-card-tag{display:block;font-size:9px;line-height:1.3;white-space:normal}
-.corner-arrow{flex:0 0 auto;font-size:22px}
-.corner-soon-pill{flex:0 0 auto;font-size:8px;white-space:nowrap}
-.corner-footer{padding:14px 5px 4px;font-size:10px;color:#a99cbe}
-[data-theme="light"] .bottom-corner-wrap .product-menu{background:#fff!important;border-color:#ded2f4!important}
-[data-theme="light"] .bottom-corner-wrap .product-menu .corner-card{background:#f8f5fc!important;border-color:#e7def2!important;color:#21172e!important}
-[data-theme="light"] .corner-card-copy>small,[data-theme="light"] .corner-section-label,[data-theme="light"] .corner-footer{color:#71677f}
+.corner-topline{display:flex;align-items:center;gap:12px;padding:0 0 18px}
+.corner-brand-mark{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:14px;background:linear-gradient(140deg,#6336d5,#d34ca5);color:#fff;font-size:21px;font-weight:950}
+.corner-topcopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.corner-topcopy>b{font-size:13px;letter-spacing:1.2px}
+.corner-topcopy>small{font-size:11px;color:#82768f}
+.corner-space-count{font-size:9px;font-weight:850;letter-spacing:.8px;color:#7854ba;background:#f1eaff;padding:8px 10px;border-radius:30px;white-space:nowrap}
+.corner-close{width:36px;height:36px;display:grid;place-items:center;flex:none;border:1px solid #e8def5;border-radius:12px;background:#f8f5fc;color:#5e4b75;font-size:21px;line-height:1;cursor:pointer}
+.corner-panel .corner-hero{position:relative;isolation:isolate;overflow:hidden;min-height:0;padding:28px 26px 25px;border-radius:22px;background:linear-gradient(118deg,#32106f 0%,#7135d7 54%,#d344a6 100%);color:#fff}
+.corner-kicker{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:900;letter-spacing:1.5px;color:#f0ddff}
+.corner-live-dot{width:7px;height:7px;border-radius:50%;background:#8df5c5;box-shadow:0 0 0 4px #8df5c522,0 0 12px #8df5c5}
+.corner-panel .corner-hero>b{display:block;position:relative;z-index:1;margin-top:14px;font-size:clamp(27px,5vw,38px);line-height:1.08;letter-spacing:-1.1px}
+.corner-panel .corner-hero>b em{font-style:normal;color:#ffd4f1}
+.corner-panel .corner-hero p{position:relative;z-index:1;max-width:440px;margin:10px 0 0;font-size:13px;line-height:1.55;color:#f3eaffdf}
+.corner-orbit{position:absolute;z-index:-1;border:1px solid #ffffff28;border-radius:50%;pointer-events:none}
+.corner-orbit-one{width:190px;height:190px;right:-35px;top:-72px;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff06}
+.corner-orbit-two{width:90px;height:90px;right:55px;bottom:-52px;background:#ffffff12}
+.corner-section-label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:22px 3px 12px;font-size:10px;font-weight:900;letter-spacing:1.1px;color:#756b81}
+.corner-section-label span:last-child{font-size:9px;letter-spacing:.5px;opacity:.8}
+.corner-experiences{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.corner-panel .corner-card{position:relative;display:flex;align-items:flex-start;gap:14px;min-width:0;min-height:164px;padding:18px!important;border-radius:20px!important;background:#faf8fd!important;border:1px solid #ece5f4!important;color:#241a32!important;text-align:left;white-space:normal;box-sizing:border-box;transition:transform .18s,border-color .18s,box-shadow .18s}
+.corner-panel button.corner-card{width:100%;cursor:pointer}
+.corner-panel button.corner-card:hover{transform:translateY(-3px);border-color:#b99be9!important;box-shadow:0 12px 28px #6940a51a}
+.corner-panel .corner-card-icon{width:48px;height:48px;display:grid;place-items:center;flex:0 0 48px;border-radius:15px;font-size:23px;font-weight:900;color:#fff}
+.corner-link .corner-card-icon{background:linear-gradient(140deg,#6541d9,#9c65f5);box-shadow:0 6px 15px #7041d544}
+.corner-watch .corner-card-icon{background:linear-gradient(140deg,#d33b9b,#f17b9e);box-shadow:0 6px 15px #d33b9b38}
+.corner-studio .corner-card-icon{background:linear-gradient(140deg,#a58dba,#c5b4d2)}
+.corner-panel .corner-card-copy{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:6px}
+.corner-panel .corner-card-eyebrow{font-size:9px;font-weight:900;letter-spacing:1px;color:#8067a2}
+.corner-panel .corner-card-copy>b{font-size:15px;line-height:1.2;letter-spacing:.2px}
+.corner-panel .corner-card-copy>small{font-size:12px;line-height:1.5;color:#756b81;white-space:normal;overflow-wrap:anywhere}
+.corner-panel .corner-card-action{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:9px;font-size:11px;font-weight:850;color:#7045c5}
+.corner-panel .corner-card-action span{font-size:15px}
+.corner-panel .corner-studio{align-items:center;background:#f7f5f9!important;border-style:dashed!important;opacity:.82;cursor:default}
+.corner-panel .corner-studio .corner-card-copy{align-self:stretch}
+.corner-panel .corner-soon-pill{flex:none;font-size:8px;font-weight:900;letter-spacing:.5px;white-space:nowrap;background:#eee8f3;color:#7c6b89;padding:7px 9px;border-radius:20px}
+.corner-panel .corner-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 3px 0;font-size:9px;letter-spacing:.65px;color:#8b8195}
+.corner-panel .corner-footer span:last-child{font-size:11px;color:#7650bd;font-weight:900}
+[data-theme="dark"] .bottom-corner-wrap .corner-panel{background:#130e1e!important;border-color:#38294d!important;color:#f5efff!important;box-shadow:0 28px 90px #000c!important}
+[data-theme="dark"] .corner-topcopy>small{color:#a99bb9}
+[data-theme="dark"] .corner-space-count{background:#302044;color:#d2baff}
+[data-theme="dark"] .corner-close{background:#21182e;border-color:#423353;color:#d9c9ed}
+[data-theme="dark"] .corner-panel .corner-card{background:#1c1528!important;border-color:#3a2c4d!important;color:#f5efff!important}
+[data-theme="dark"] .corner-panel .corner-card-copy>small{color:#b6a9c5}
+[data-theme="dark"] .corner-panel .corner-card-eyebrow{color:#b9a1df}
+[data-theme="dark"] .corner-panel .corner-card-action{color:#c5a8ff}
+[data-theme="dark"] .corner-panel .corner-studio{background:#191321!important;border-color:#40334e!important}
+[data-theme="dark"] .corner-panel .corner-soon-pill{background:#302440;color:#c0b2d2}
+[data-theme="dark"] .corner-panel .corner-section-label,[data-theme="dark"] .corner-panel .corner-footer{color:#a99cbe}
 @media(max-width:650px){
- .bottom-corner-wrap .product-menu{left:12px!important;right:12px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 108px - env(safe-area-inset-bottom))!important;padding:12px!important}
- .corner-hero{padding:20px 17px}
- .corner-card{min-height:80px}
+ .bottom-corner-wrap .corner-panel{left:10px!important;right:10px!important;top:10px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;transform:none!important;width:auto!important;max-width:none!important;max-height:none!important;padding:15px!important;border-radius:24px!important}
+ .corner-topline{gap:9px;padding-bottom:14px}
+ .corner-brand-mark{width:38px;height:38px}
+ .corner-space-count{font-size:8px;padding:7px 8px}
+ .corner-panel .corner-hero{padding:23px 19px 21px;border-radius:19px}
+ .corner-panel .corner-hero>b{font-size:clamp(26px,7vw,33px)}
+ .corner-panel .corner-hero p{font-size:12px}
+ .corner-section-label{padding:18px 2px 10px}
+ .corner-section-label span:last-child{display:none}
+ .corner-experiences{grid-template-columns:minmax(0,1fr);gap:10px}
+ .corner-panel .corner-card{min-height:0;padding:14px!important;gap:12px;border-radius:17px!important}
+ .corner-panel .corner-card-icon{width:44px;height:44px;flex-basis:44px;border-radius:13px}
+ .corner-panel .corner-card-copy{gap:4px}
+ .corner-panel .corner-card-copy>b{font-size:14px}
+ .corner-panel .corner-card-copy>small{font-size:11px;line-height:1.4}
+ .corner-panel .corner-card-action{padding-top:4px}
+ .corner-panel .corner-studio{align-items:flex-start}
+ .corner-panel .corner-soon-pill{font-size:7px;padding:6px 7px}
+ .corner-panel .corner-footer{padding-top:14px;font-size:8px}
 }
-@media(prefers-reduced-motion:reduce){.corner-card{transition:none}}
-
-/* VYBE Corner — organised experience hub refresh */
-.bottom-corner-wrap .corner-panel{display:block;left:12px!important;right:12px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:570px!important;max-height:calc(100dvh - 104px - env(safe-area-inset-bottom))!important;overflow-y:auto!important;padding:16px!important;border-radius:26px!important;background:#fff!important;border:1px solid #e8def5!important;color:#21172e!important;box-shadow:0 24px 80px #160b2b35!important;overscroll-behavior:contain}
-.corner-topline{display:flex;align-items:center;gap:10px;padding:1px 2px 14px}.corner-brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(140deg,#6336d5,#d34ca5);color:white;font-size:19px;font-weight:950}.corner-topcopy{display:flex;flex-direction:column;gap:2px;flex:1}.corner-topcopy>b{font-size:12px;letter-spacing:1px}.corner-topcopy>small{font-size:10px;color:#82768f}.corner-space-count{font-size:9px;font-weight:850;letter-spacing:.8px;color:#7854ba;background:#f1eaff;padding:7px 9px;border-radius:30px}
-.corner-panel .corner-hero{min-height:0;padding:21px 20px 19px;border-radius:19px;background:linear-gradient(118deg,#32106f 0%,#7135d7 54%,#d344a6 100%)}.corner-panel .corner-hero>b{font-size:clamp(24px,6vw,31px);line-height:1.12;margin-top:13px}.corner-panel .corner-hero p{font-size:12px;line-height:1.5;max-width:290px}.corner-panel .corner-section-label{padding:19px 3px 11px;font-size:9px;letter-spacing:1px}.corner-panel .corner-section-label span:last-child{font-size:8px;letter-spacing:.45px}.corner-panel .corner-experiences{display:grid;grid-template-columns:1fr;gap:10px}.corner-panel .corner-card{display:flex;align-items:center;gap:13px;min-height:0;padding:14px!important;border-radius:18px!important;background:#faf8fd!important;border:1px solid #ece5f4!important;color:#241a32!important;text-align:left;white-space:normal;box-sizing:border-box;transition:transform .18s,border-color .18s,box-shadow .18s}.corner-panel button.corner-card{width:100%;cursor:pointer}.corner-panel button.corner-card:hover{transform:translateY(-2px);border-color:#b99be9!important;box-shadow:0 9px 24px #6940a51a}.corner-panel .corner-card-icon{width:48px;height:48px;flex:0 0 48px;border-radius:15px;font-size:22px}.corner-panel .corner-card-copy{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:4px}.corner-panel .corner-card-eyebrow{font-size:8px;font-weight:900;letter-spacing:1px;color:#8067a2}.corner-panel .corner-card-copy>b{font-size:14px;line-height:1.2;letter-spacing:.2px}.corner-panel .corner-card-copy>small{font-size:11px;line-height:1.45;color:#756b81;white-space:normal;overflow-wrap:anywhere}.corner-panel .corner-card-action{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:10px;font-weight:850;color:#7045c5}.corner-panel .corner-card-action span{font-size:14px}.corner-panel .corner-studio{opacity:1;cursor:default}.corner-panel .corner-disabled{background:#f7f5f9!important;border-style:dashed!important;opacity:.78}.corner-panel .corner-studio .corner-card-icon{background:linear-gradient(140deg,#a58dba,#c5b4d2);box-shadow:none}.corner-panel .corner-soon-pill{flex:0 0 auto;font-size:8px;white-space:nowrap;background:#eee8f3;color:#7c6b89;padding:7px 9px}.corner-panel .corner-footer{padding:15px 3px 2px;font-size:8px;letter-spacing:.8px;color:#8b8195}.corner-panel .corner-footer span:last-child{font-size:10px;color:#7650bd;font-weight:900}
-[data-theme="dark"] .bottom-corner-wrap .corner-panel{background:#130e1e!important;border-color:#38294d!important;color:#f5efff!important;box-shadow:0 24px 80px #000b!important}.corner-panel [data-theme="dark"]{color:inherit}.corner-panel .corner-topcopy>small{color:#a99bb9}.corner-panel .corner-space-count{background:#302044;color:#d2baff}[data-theme="dark"] .corner-panel .corner-card{background:#1c1528!important;border-color:#3a2c4d!important;color:#f5efff!important}[data-theme="dark"] .corner-panel .corner-card-copy>small{color:#b6a9c5}[data-theme="dark"] .corner-panel .corner-card-eyebrow{color:#b9a1df}[data-theme="dark"] .corner-panel .corner-card-action{color:#c5a8ff}[data-theme="dark"] .corner-panel .corner-disabled{background:#191321!important;border-color:#40334e!important}[data-theme="dark"] .corner-panel .corner-soon-pill{background:#302440;color:#c0b2d2}[data-theme="dark"] .corner-panel .corner-footer{color:#a99cbe}
-@media(max-width:650px){.bottom-corner-wrap .corner-panel{left:10px!important;right:10px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;padding:13px!important;border-radius:23px!important}.corner-topline{padding-bottom:12px}.corner-panel .corner-hero{padding:19px 17px 17px}.corner-panel .corner-card{padding:12px!important;gap:11px}.corner-panel .corner-card-icon{width:43px;height:43px;flex-basis:43px}}
-@media(min-width:651px){.bottom-corner-wrap .corner-panel{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(570px,calc(100vw - 32px))!important}}
 @media(prefers-reduced-motion:reduce){.corner-panel .corner-card{transition:none}}
+
 </style>
 </head>
 <body>
@@ -676,7 +673,7 @@ body.corner-menu-open::before{content:"";position:fixed;inset:0;background:rgba(
 </div>
 
 <nav class="bottomnav"><button class="active" data-view="home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button><button data-view="messages" aria-label="Messages"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M7 11h10M7 14h6"/></svg></span>Messages</button><button data-view="create"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Create</button><div class="product-switcher-wrap bottom-corner-wrap"><button class="product-switcher-trigger bottom-corner-trigger" id="productSwitcherTrigger" type="button" aria-label="Open VYBE Corner" aria-expanded="false" onclick="toggleProductMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>VYBE Corner</span></button><div class="product-menu corner-panel" id="productMenu" hidden aria-label="VYBE Corner">
- <div class="corner-topline"><span class="corner-brand-mark">V</span><span class="corner-topcopy"><b>VYBE CORNER</b><small>Explore what you can do</small></span><span class="corner-space-count">3 SPACES</span></div>
+ <div class="corner-topline"><span class="corner-brand-mark">V</span><span class="corner-topcopy"><b>VYBE CORNER</b><small>Explore what you can do</small></span><span class="corner-space-count">3 SPACES</span><button type="button" class="corner-close" aria-label="Close VYBE Corner" onclick="toggleProductMenu(false)">×</button></div>
  <div class="corner-hero"><div class="corner-kicker"><span class="corner-live-dot"></span> YOUR WORLD, YOUR WAY</div><b>Find your <em>people.</em><br>Share your <em>moments.</em></b><p>Choose a space and jump into a different side of VYBE.</p><div class="corner-orbit corner-orbit-one"></div><div class="corner-orbit corner-orbit-two"></div></div>
  <div class="corner-section-label"><span>EXPLORE SPACES</span><span>CHOOSE YOUR EXPERIENCE</span></div>
  <div class="corner-experiences">
