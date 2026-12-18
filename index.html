@@ -566,9 +566,35 @@ function createStory(){
 function viewStories(list,person){
  const me=window.vybeSession.user.id;let i=0;
  const v=document.createElement('div');v.className='story-view';
- v.innerHTML='<div class="story-bars"></div><div class="story-head"><b></b><button data-del hidden>Delete</button><button data-close aria-label="Close">✕</button></div><div class="story-body"></div><form class="story-reply"><input maxlength="1000" placeholder="Reply to story..."><button>Send</button></form>';
+ v.innerHTML='<div class="story-bars"></div><div class="story-head"><b></b><button data-views hidden type="button">◉ 0 views</button><button data-del hidden>Delete</button><button data-close aria-label="Close">✕</button></div><div class="story-body"></div><form class="story-reply"><input maxlength="1000" placeholder="Reply to story..."><button>Send</button></form>';
  const q=x=>v.querySelector(x);
- const draw=()=>{const st=list[i];v.style.background=STORY_BG[st.bg]||STORY_BG[0];const body=q('.story-body');body.innerHTML='';if(typeof st.content==='string'&&st.content.startsWith('__VYBE_POST_SHARE__:')){let p={};try{p=JSON.parse(st.content.slice(20))}catch{}const card=document.createElement('div');card.className='story-post-card';card.style.cssText='max-width:90%;margin:auto;padding:22px;border-radius:20px;background:#ffffffed;color:#211832;text-align:left;box-shadow:0 12px 40px #0003';const label=document.createElement('small');label.textContent='RESHARED POST';label.style.cssText='font-weight:800;letter-spacing:1px;color:#7545dc';const author=document.createElement('b');author.textContent='@'+(p.author||'VYBE member');author.style.cssText='display:block;margin:9px 0';const excerpt=document.createElement('p');excerpt.textContent=p.text||'Shared a post';excerpt.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px';card.append(label,author,excerpt);if(p.note){const note=document.createElement('p');note.textContent=p.note;note.style.cssText='margin:0 0 12px;font-style:italic';card.append(note)}const open=document.createElement('button');open.type='button';open.textContent='View original post ↗';open.style.cssText='border:0;border-radius:20px;padding:11px 16px;background:#7042d2;color:white;font-weight:750';open.onclick=e=>{e.stopPropagation();v.remove();if(p.link)location.href=p.link};card.append(open);body.append(card)}else body.textContent=st.content;q('.story-bars').innerHTML=list.map((_,n)=>'<i class="'+(n<=i?'on':'')+'"></i>').join('');q('b').textContent=(person.display_name||person.username)+' · '+new Date(st.created_at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
+ async function refreshStoryViews(st){
+  const btn=q('[data-views]');if(person.id!==me){btn.hidden=true;return}
+  btn.hidden=false;btn.textContent='◉ … views';
+  const {count,error}=await supabase.from('story_views').select('viewer_id',{count:'exact',head:true}).eq('story_id',st.id);
+  if(error){btn.textContent='◉ Views';return}
+  btn.textContent='◉ '+(count||0)+' views';
+ }
+ async function recordStoryView(st){
+  if(person.id===me)return;
+  const {error}=await supabase.from('story_views').upsert({story_id:st.id,viewer_id:me},{onConflict:'story_id,viewer_id'});
+  if(error)console.warn('Story view tracking unavailable:',error.message);
+ }
+ async function showStoryViewers(st){
+  const {data,error}=await supabase.from('story_views').select('viewer_id,created_at').eq('story_id',st.id).order('created_at',{ascending:false});
+  if(error){toast('Could not load story viewers. Check the story views SQL setup.');return}
+  const ids=[...new Set((data||[]).map(x=>x.viewer_id))];
+  let profiles=[];if(ids.length){const r=await supabase.from('profiles').select('id,username,display_name').in('id',ids);profiles=r.data||[]}
+  const map=new Map(profiles.map(p=>[p.id,p]));
+  const modal=document.createElement('div');modal.className='modal-backdrop';
+  modal.innerHTML='<div class="modal"><button type="button" class="modal-close" aria-label="Close">×</button><h2>Story views · '+ids.length+'</h2><div data-viewer-list></div></div>';
+  const listBox=modal.querySelector('[data-viewer-list]');
+  if(!ids.length){listBox.textContent='No views yet.'}
+  (data||[]).forEach(x=>{const p=map.get(x.viewer_id)||{username:'VYBE member'};const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)';const name=document.createElement('b');name.textContent=p.display_name||p.username;const time=document.createElement('small');time.className='muted';time.textContent=new Date(x.created_at).toLocaleString();row.append(name,time);listBox.append(row)});
+  modal.querySelector('.modal-close').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.append(modal);
+ }
+ q('[data-views]').onclick=()=>showStoryViewers(list[i]);
+ const draw=()=>{const st=list[i];v.style.background=STORY_BG[st.bg]||STORY_BG[0];const body=q('.story-body');body.innerHTML='';if(typeof st.content==='string'&&st.content.startsWith('__VYBE_POST_SHARE__:')){let p={};try{p=JSON.parse(st.content.slice(20))}catch{}const card=document.createElement('div');card.className='story-post-card';card.style.cssText='max-width:90%;margin:auto;padding:22px;border-radius:20px;background:#ffffffed;color:#211832;text-align:left;box-shadow:0 12px 40px #0003';const label=document.createElement('small');label.textContent='RESHARED POST';label.style.cssText='font-weight:800;letter-spacing:1px;color:#7545dc';const author=document.createElement('b');author.textContent='@'+(p.author||'VYBE member');author.style.cssText='display:block;margin:9px 0';const excerpt=document.createElement('p');excerpt.textContent=p.text||'Shared a post';excerpt.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px';card.append(label,author,excerpt);if(p.note){const note=document.createElement('p');note.textContent=p.note;note.style.cssText='margin:0 0 12px;font-style:italic';card.append(note)}const open=document.createElement('button');open.type='button';open.textContent='View original post ↗';open.style.cssText='border:0;border-radius:20px;padding:11px 16px;background:#7042d2;color:white;font-weight:750';open.onclick=e=>{e.stopPropagation();v.remove();if(p.link)location.href=p.link};card.append(open);body.append(card)}else body.textContent=st.content;q('.story-bars').innerHTML=list.map((_,n)=>'<i class="'+(n<=i?'on':'')+'"></i>').join('');q('b').textContent=(person.display_name||person.username)+' · '+new Date(st.created_at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});recordStoryView(st);refreshStoryViews(st)};
  q('.story-body').onclick=e=>{if(e.clientX<innerWidth/3)i=Math.max(0,i-1);else if(i<list.length-1)i++;else{v.remove();return}draw()};
  q('[data-close]').onclick=()=>v.remove();
  q('[data-del]').hidden=!(person.id===me||isAdmin);
