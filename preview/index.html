@@ -1234,7 +1234,7 @@ userSearch.addEventListener('keydown',e=>{if(e.key==='Enter')searchVYBEUsers()})
 await refreshAuth();
 supabase.auth.onAuthStateChange((_event,session)=>{window.vybeSession=session;setTimeout(refreshAuth,0)});
 </script>
-<script type="module" src="../calls.js"></script>
+<script type="module" src="calls.js?v=callfix1"></script>
 <script type="module" src="../rooms.js"></script>
 </body>
 </html>
