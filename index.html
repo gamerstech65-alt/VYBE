@@ -1638,7 +1638,7 @@ $('chatFilter').addEventListener('input',e=>{const t=e.target.value.trim().toLow
  </div>
  <div class="panel" id="linkRoomPanel" hidden>
   <div class="room-toolbar"><div><h2 class="section-title" id="linkRoomTitle" style="margin:0">Experience</h2><p class="muted" id="linkRoomDescription" style="font-size:13px;margin:5px 0 0"></p></div><button class="small-btn" id="linkClose">Close</button></div>
-  <div class="room-chat"><div class="room-chat-log" id="linkChatLog"></div><form class="room-chat-send" id="linkMessageForm"><input id="linkMessageInput" maxlength="2000" placeholder="Say something…" required><button class="btn primary">Send</button></form></div>`;
+  <div class="room-chat"><div class="room-chat-log" id="linkChatLog"></div><form class="room-chat-send" id="linkMessageForm"><input id="linkMessageInput" maxlength="2000" placeholder="Say something…" required><button class="btn primary" aria-label="Send"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/></svg></button></form></div>`;
  const callVoice=$("voiceCallButton"),callVideo=$("videoCallButton");
  callVoice.onclick=e=>{e.preventDefault();e.stopPropagation();if(window.vybeStartCall)window.vybeStartCall(false);else alert("VYBE calling is still loading. Please try again.")};
  callVideo.onclick=e=>{e.preventDefault();e.stopPropagation();if(window.vybeStartCall)window.vybeStartCall(true);else alert("VYBE calling is still loading. Please try again.")};
