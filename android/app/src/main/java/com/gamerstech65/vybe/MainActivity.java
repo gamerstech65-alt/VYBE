@@ -12,7 +12,7 @@ import java.io.IOException;
 
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
-    private static final String LIVE = "https://gamerstech65-alt.github.io/VYBE/";
+    private static final String LIVE = "https://getvybe.pages.dev/";
     private static final String BUNDLED = "https://" + HOST + "/index.html";
     private WebView web;
     private boolean usingBundled = false;
@@ -67,8 +67,7 @@ public class MainActivity extends Activity {
     }
 
     private static boolean isLive(Uri u) {
-        return "https".equals(u.getScheme()) && "gamerstech65-alt.github.io".equals(u.getHost())
-                && u.getPath() != null && u.getPath().startsWith("/VYBE/");
+        return "https".equals(u.getScheme()) && "getvybe.pages.dev".equals(u.getHost());
     }
 
     private void fallBack(WebResourceRequest r) {
@@ -126,7 +125,7 @@ public class MainActivity extends Activity {
             public void onPermissionRequest(PermissionRequest request) {
                 runOnUiThread(() -> {
                     String host = request.getOrigin().getHost();
-                    if (!HOST.equals(host) && !"gamerstech65-alt.github.io".equals(host)) { request.deny(); return; }
+                    if (!HOST.equals(host) && !"getvybe.pages.dev".equals(host)) { request.deny(); return; }
                     java.util.List<String> missing = new java.util.ArrayList<>();
                     for (String res : request.getResources()) {
                         String p = androidPermission(res);

@@ -894,7 +894,7 @@ body[data-theme="dark"] .composer-panel #postText,
  <div class="panel" id="watchRoomPanel" hidden>
   <div class="room-toolbar"><div><h2 class="section-title" id="watchRoomTitle" style="margin:0">Watch Room</h2><p class="muted" id="watchInviteDisplay" style="font-size:12px;margin:5px 0 0"></p></div><button class="small-btn" id="watchClose">Leave view</button></div>
   <div class="room-split">
-   <div class="room-video-panel"><iframe id="watchPlayer" class="watch-player" src="" title="VIBE WATCH player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+   <div class="room-video-panel"><iframe id="watchPlayer" sandbox="allow-scripts allow-same-origin allow-presentation" class="watch-player" src="" title="VIBE WATCH player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
    <div class="room-chat"><div class="room-chat-log" id="watchChatLog"></div><form class="room-chat-send" id="watchMessageForm"><input id="watchMessageInput" maxlength="2000" placeholder="Chat with everyone…" required><button class="btn primary">Send</button></form></div>
   </div>
   <div class="room-note">Video playback depends on the source allowing embedding. Live chat is available inside the room.</div>
@@ -1207,6 +1207,8 @@ async function switchTo(account){
 }
 async function logOut(){
  const id=window.vybeSession?.user.id;
+ const pushToken=window.VybeNative?.getFcmToken?.();
+ if(pushToken)await supabase.from('device_tokens').delete().eq('token',pushToken);
  const {error}=await supabase.auth.signOut({scope:'local'});
  if(error){toast('Logout failed: '+error.message);return}
  forgetAccount(id);location.reload();

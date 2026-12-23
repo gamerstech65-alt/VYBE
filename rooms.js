@@ -87,7 +87,7 @@ async function loadLinkMessages(){
   if(!activeLinkId)return;
   const box=el("linkChatLog");box.innerHTML='<div class="muted">Loading chat…</div>';
   const {data,error}=await supabase.from("link_messages")
-    .select("id,user_id,identity_label,content,created_at")
+    .select("id,identity_label,content,created_at")
     .eq("experience_id",activeLinkId).order("created_at",{ascending:true}).limit(150);
   if(error){box.textContent="Could not load chat: "+error.message;return;}
   box.innerHTML="";
@@ -122,15 +122,15 @@ async function sendLinkMessage(event){
 function youtubeEmbed(url){
   try{
     const u=new URL(url);
-    if(!["https:","http:"].includes(u.protocol))return null;
+    if(u.protocol!=="https:")return null;
+    const host=u.hostname.replace(/^(www|m)\./,"");
     let id="";
-    if(u.hostname==="youtu.be")id=u.pathname.slice(1);
-    else if(u.hostname.includes("youtube.com")){
-      if(u.pathname==="/watch")id=u.searchParams.get("v")||"";
-      else {const parts=u.pathname.split("/").filter(Boolean);id=parts[0]==="live"||parts[0]==="embed"||parts[0]==="shorts"?parts[1]||"":"";}
+    if(host==="youtu.be")id=u.pathname.slice(1);
+    else if(host==="youtube.com"){
+      const parts=u.pathname.split("/").filter(Boolean);
+      id=u.pathname==="/watch"?u.searchParams.get("v")||"":["live","embed","shorts"].includes(parts[0])?parts[1]||"":"";
     }
-    if(id)return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?rel=0";
-    return u.href;
+    return /^[A-Za-z0-9_-]{11}$/.test(id)?"https://www.youtube-nocookie.com/embed/"+id+"?rel=0":null;
   }catch{return null;}
 }
 async function loadWatchRooms(){
@@ -173,7 +173,7 @@ async function createWatchRoom(event){
   const form=event.currentTarget,button=form.querySelector("button[type=submit]");
   const title=form.elements.namedItem("title").value.trim(),video_url=form.elements.namedItem("video_url").value.trim();
   const is_private=form.elements.namedItem("visibility").value==="private",invite_code=form.elements.namedItem("invite_code").value.trim();
-  if(!youtubeEmbed(video_url)){notify("Enter a valid video URL beginning with https://");return;}
+  if(!youtubeEmbed(video_url)){notify("Enter a YouTube video or live link.");return;}
   if(is_private&&invite_code.length<4){notify("Private room invite code must be at least 4 characters.");return;}
   button.disabled=true;
   const {data,error}=await supabase.from("watch_rooms")
