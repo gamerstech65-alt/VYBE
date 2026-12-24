@@ -4,7 +4,7 @@ const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 export function youtubeEmbedUrl(value) {
   try {
     const url = new URL(String(value || "").trim());
-    if (url.protocol !== "https:" || !YOUTUBE_HOSTS.has(url.hostname.toLowerCase())) return null;
+    if (url.protocol !== "https:" || url.port || url.username || url.password || !YOUTUBE_HOSTS.has(url.hostname.toLowerCase())) return null;
 
     let id = "";
     const host = url.hostname.toLowerCase();
