@@ -275,11 +275,13 @@ async function openUserProfile(userId){
 
 async function loadFeed(){
  if(!requireUser())return;
+ const userId=window.vybeSession.user.id;
  const {data:posts,error}=await supabase.from('posts').select('id,user_id,content,created_at').order('created_at',{ascending:false}).limit(50);
  if(error){$('feed').textContent='Could not load feed: '+error.message;return}
  if(!posts?.length){$('feed').innerHTML='<div class="empty">No posts yet. Be the first to share something! 💜</div>';return}
  const ids=[...new Set(posts.map(p=>p.user_id))];
  const {data:profiles}=await supabase.from('profiles').select('id,username,display_name').in('id',ids);
+ if(window.vybeSession?.user?.id!==userId)return;
  const map=new Map((profiles||[]).map(p=>[p.id,p]));
  $('feed').innerHTML='';for(const post of posts)$('feed').appendChild(renderPost(post,map.get(post.user_id)||{username:'member'}));
   }
@@ -354,11 +356,12 @@ window.editMyProfile=editMyProfile;
   async function loadConversations(){
  if(!requireUser())return;const box=$('chatList');box.innerHTML='<div class="empty">Loading conversations...</div>';
  const me=window.vybeSession.user.id;
- const {data:rows,error}=await supabase.from('messages').select('id,sender_id,receiver_id,content,created_at').or(`sender_id.eq.${me},receiver_id.eq.${me}`).order('created_at',{ascending:false}).limit(200);
+ const {data:rows,error}=await supabase.from('messages').select('id,sender_id,receiver_id,content,created_at').or(`sender_id.eq.${me},receiver_id.eq.${me}`) .order('created_at',{ascending:false}).limit(200);
+ if(window.vybeSession?.user?.id!==me)return;
  if(error){box.textContent='Could not load messages: '+error.message;return}
  const latest=new Map();(rows||[]).forEach(m=>{const other=m.sender_id===me?m.receiver_id:m.sender_id;if(!latest.has(other))latest.set(other,m)});
  if(!latest.size){box.innerHTML='<div class="empty">No conversations yet. Find someone in Explore and tap Message.</div>';return}
- const ids=[...latest.keys()];const {data:profiles}=await supabase.from('profiles').select('id,username,display_name').in('id',ids);const map=new Map((profiles||[]).map(p=>[p.id,p]));
+ const ids=[...latest.keys()];const {data:profiles}=await supabase.from('profiles').select('id,username,display_name').in('id',ids);if(window.vybeSession?.user?.id!==me)return;const map=new Map((profiles||[]).map(p=>[p.id,p]));
  box.innerHTML='';for(const [id,m] of latest){const p=map.get(id)||{username:'member'};const row=document.createElement('div');row.className='chat-row';const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(p.username);const info=document.createElement('div');info.className='chat-meta';const title=document.createElement('b');title.textContent=p.display_name||p.username;const preview=document.createElement('small');preview.textContent=(m.sender_id===me?'You: ':'')+m.content;info.append(title,preview);row.append(av,info);row.onclick=()=>openChat({id,username:p.username,display_name:p.display_name});box.append(row)}
 }
 window.loadConversations=loadConversations;
@@ -375,17 +378,19 @@ window.loadConversations=loadConversations;
 async function loadChatMessages(){
  if(!activeChatUser||!window.vybeSession?.user)return;const me=window.vybeSession.user.id,other=activeChatUser.id;
  const {data,error}=await supabase.from('messages').select('id,sender_id,receiver_id,content,created_at').or(`and(sender_id.eq.${me},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${me})`).order('created_at',{ascending:true}).limit(300);
- const box=$('chatMessages');if(!box)return;if(error){box.textContent='Could not load messages: '+error.message;return}
+ const box=$('chatMessages');if(!box||activeChatUser?.id!==other||window.vybeSession?.user?.id!==me)return;if(error){box.textContent='Could not load messages: '+error.message;return}
  box.innerHTML='';(data||[]).forEach(m=>{const bubble=document.createElement('div');bubble.className='bubble'+(m.sender_id===me?' mine':'');bubble.textContent=m.content;box.append(bubble)});if(!data?.length)box.innerHTML='<div class="empty">Say hello 👋</div>';box.scrollTop=box.scrollHeight;
 }
 
 async function loadNotifications(){
  if(!requireUser())return;const box=$('notificationsList');box.innerHTML='<div class="empty">Loading notifications...</div>';
+ const userId=window.vybeSession.user.id;
  const {data:rows,error}=await supabase.from('notifications').select('id,actor_id,type,entity_id,message,is_read,created_at').eq('recipient_id',window.vybeSession.user.id).order('created_at',{ascending:false}).limit(80);
+ if(window.vybeSession?.user?.id!==userId)return;
  if(error){box.textContent='Could not load notifications: '+error.message;return}
  if(!rows?.length){box.innerHTML='<div class="empty">You are all caught up. 💜</div>';return}
  const ids=[...new Set(rows.map(n=>n.actor_id).filter(Boolean))];let profiles=[];if(ids.length){const r=await supabase.from('profiles').select('id,username,display_name').in('id',ids);profiles=r.data||[]}
- const map=new Map(profiles.map(p=>[p.id,p]));box.innerHTML='';
+ if(window.vybeSession?.user?.id!==userId)return;const map=new Map(profiles.map(p=>[p.id,p]));box.innerHTML='';
  rows.forEach(n=>{const row=document.createElement('div');row.className='notice-row';const p=map.get(n.actor_id)||{username:'VYBE'};const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(p.username);const info=document.createElement('div');info.className='chat-meta';const msg=document.createElement('b');msg.textContent=n.message||((p.display_name||p.username)+' '+n.type);const date=document.createElement('small');date.textContent=timeLabel(n.created_at);info.append(msg,date);row.append(av,info);if(!n.is_read)row.style.background='#f7f2ff';row.onclick=async()=>{await supabase.from('notifications').update({is_read:true}).eq('id',n.id);row.style.background='';if(n.type==='message')goView('messages');else if(n.type==='follow')openUserProfile(n.actor_id);else if(n.entity_id){const {data:post}=await supabase.from('posts').select('id,user_id,content,created_at').eq('id',n.entity_id).maybeSingle();if(post){goView('home');await loadFeed()}}};box.append(row)});
 }
 window.loadNotifications=loadNotifications;
