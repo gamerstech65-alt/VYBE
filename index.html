@@ -113,7 +113,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-de
    <form id="watchVideoForm" class="room-chat-send" style="padding:0;border:0"><input id="watchVideoUrl" type="url" placeholder="Change room video URL" required><button class="btn primary">Update video</button></form>
   </div>
   <div class="room-video-controls" id="watchModeratorPanel" hidden>
-   <form id="watchModeratorForm" class="room-chat-send" style="padding:0;border:0"><input id="watchModeratorUserId" placeholder="Member profile UUID to appoint moderator" required><button class="btn soft">Appoint moderator</button></form>
+   <form id="watchModeratorForm" class="room-chat-send" style="padding:0;border:0"><input id="watchModeratorUserId" placeholder="Member VYBE username (e.g. @username)" required><button class="btn soft">Appoint moderator</button></form>
    <p class="room-note" style="padding:8px 0 0">Only the room owner can appoint moderators. Owners and moderators can change the video for everyone.</p>
   </div>
  </div>
@@ -151,6 +151,13 @@ let activeChatUser=null;
 let messageChannel=null;
 let notificationChannel=null;
 let feedChannel=null;
+let authRefreshVersion=0;
+
+function clearRealtimeSubscriptions(){
+ if(feedChannel)supabase.removeChannel(feedChannel);
+ if(notificationChannel)supabase.removeChannel(notificationChannel);
+ feedChannel=null;notificationChannel=null;
+}
 
 const $=id=>document.getElementById(id);
 const authArea=$('authArea'),userSearch=$('userSearch'),userResults=$('userResults');
@@ -170,10 +177,13 @@ async function refreshProfileCounts(userId){
 }
 
 async function refreshAuth(){
+ const run=++authRefreshVersion;
  const {data,error}=await supabase.auth.getSession();
+ if(run!==authRefreshVersion)return;
  if(error){console.error('Session check:',error);toast('Could not check login session.');return}
  const session=data.session;window.vybeSession=session;
  if(!session){
+  clearRealtimeSubscriptions();
   window.vybeUsername=null;
   authArea.innerHTML='<a class="btn soft" href="Login.html">Log In</a><a class="btn primary" href="Register.html">Join</a>';
   $('feed').innerHTML='<div class="empty">Log in to see the VYBE feed.</div>';
@@ -181,6 +191,7 @@ async function refreshAuth(){
  }
  let username=session.user.user_metadata?.username||session.user.email?.split('@')[0]||'member';
  const {data:profile,error:profileError}=await supabase.from('profiles').select('username,display_name,bio,avatar_url').eq('id',session.user.id).maybeSingle();
+ if(run!==authRefreshVersion)return;
  if(profileError)console.warn('Profile lookup:',profileError.message);
  if(profile?.username)username=profile.username;
  window.vybeUsername=username;
@@ -190,7 +201,9 @@ async function refreshAuth(){
  authArea.innerHTML='<span style="font-weight:750;color:var(--purple)">@'+safe(username)+'</span><button class="btn soft" id="logoutBtn">Log Out</button>';
  $('logoutBtn').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){toast('Logout failed: '+error.message);return}location.reload()});
  await refreshProfileCounts(session.user.id);
+ if(run!==authRefreshVersion)return;
  await Promise.all([loadFeed(),loadMyProfile(),loadConversations(),loadNotifications()]);
+ if(run!==authRefreshVersion)return;
  subscribeToUpdates();
 }
 
@@ -372,7 +385,7 @@ async function loadNotifications(){
 window.loadNotifications=loadNotifications;
 
   function subscribeToUpdates(){
- if(feedChannel)supabase.removeChannel(feedChannel);
+ clearRealtimeSubscriptions();
  feedChannel=supabase.channel('vybe-feed-'+window.vybeSession.user.id).on('postgres_changes',{event:'*',schema:'public',table:'posts'},()=>loadFeed()).subscribe();
  if(notificationChannel)supabase.removeChannel(notificationChannel);
  notificationChannel=supabase.channel('vybe-notifications-'+window.vybeSession.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'recipient_id=eq.'+window.vybeSession.user.id},()=>loadNotifications()).subscribe();
@@ -380,7 +393,7 @@ window.loadNotifications=loadNotifications;
 
 userSearch.addEventListener('keydown',e=>{if(e.key==='Enter')searchVYBEUsers()});
 await refreshAuth();
-supabase.auth.onAuthStateChange((_event,session)=>{window.vybeSession=session;setTimeout(refreshAuth,0)});
+supabase.auth.onAuthStateChange((_event,session)=>{window.vybeSession=session;authRefreshVersion++;setTimeout(refreshAuth,0)});
 </script>
 <script type="module" src="rooms.js"></script>
 </body>
