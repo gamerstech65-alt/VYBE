@@ -770,6 +770,41 @@ supabase.auth.onAuthStateChange((_event,session)=>{
 });
 </script>
 <script type="module" src="rooms.js"></script>
+<script>
+/* Android WebView guard: pin the nav outside view containers and re-assert it after view changes. */
+(function(){
+ const pinVYBENav=()=>{
+  const nav=document.querySelector('nav.bottomnav');
+  if(!nav)return;
+  if(nav.parentElement!==document.body)document.body.appendChild(nav);
+  nav.style.setProperty('position','fixed','important');
+  nav.style.setProperty('display','flex','important');
+  nav.style.setProperty('visibility','visible','important');
+  nav.style.setProperty('opacity','1','important');
+  nav.style.setProperty('pointer-events','auto','important');
+  nav.style.setProperty('z-index','2147483000','important');
+  nav.style.setProperty('top','auto','important');
+  if(window.matchMedia('(max-width: 650px)').matches){
+   nav.style.setProperty('left','0','important');nav.style.setProperty('right','0','important');
+   nav.style.setProperty('bottom','0','important');nav.style.setProperty('width','100%','important');
+   nav.style.setProperty('max-width','none','important');nav.style.setProperty('transform','none','important');
+  }else{
+   nav.style.setProperty('left','50%','important');nav.style.setProperty('right','auto','important');
+   nav.style.setProperty('bottom','max(8px, env(safe-area-inset-bottom))','important');
+   nav.style.setProperty('width','max-content','important');nav.style.setProperty('max-width','calc(100vw - 24px)','important');
+   nav.style.setProperty('transform','translateX(-50%)','important');
+  }
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pinVYBENav,{once:true});else pinVYBENav();
+ document.addEventListener('click',e=>{if(e.target.closest('[data-view]'))requestAnimationFrame(pinVYBENav)},true);
+ window.addEventListener('hashchange',pinVYBENav);
+ window.addEventListener('resize',pinVYBENav);
+ window.addEventListener('orientationchange',()=>setTimeout(pinVYBENav,100));
+ const observer=new MutationObserver(()=>pinVYBENav());
+ observer.observe(document.body,{childList:true,subtree:true});
+ setTimeout(pinVYBENav,250);setTimeout(pinVYBENav,1000);
+})();
+</script>
 </body>
 </html>
 
