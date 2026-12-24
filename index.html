@@ -21,7 +21,38 @@ button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 .feed-head{display:flex;justify-content:space-between;align-items:center;padding:17px 18px 0}.compose{padding:15px 17px}.compose-row{display:flex;gap:11px;align-items:flex-start}.compose textarea{width:100%;min-height:64px;resize:vertical;border:0;outline:none;padding:8px 0;color:var(--ink)}.compose-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:11px;margin-top:7px}.compose-tools{display:flex;gap:15px;color:var(--purple);font-size:14px}
 .post{padding:17px 18px;border-top:1px solid var(--line)}.post-head{display:flex;gap:10px;align-items:center}.post-name{font-weight:800}.handle{font-size:12px;color:var(--muted);margin-top:2px}.post-menu{margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:20px}.post-text{line-height:1.55;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}.post-art{height:230px;border-radius:14px;background:linear-gradient(135deg,#6e40d5,#b48af2 60%,#f0dafa);display:grid;place-items:center;color:white;font-size:30px;font-weight:950}.post-actions{display:flex;justify-content:space-between;max-width:480px;margin-top:14px}.post-actions button{border:0;background:transparent;color:#777184;padding:5px 4px;font-size:14px}.post-actions button:hover,.post-actions button.liked{color:var(--purple)}
 .rightbox .panel{padding:16px}.trend{padding:11px 0;border-bottom:1px solid var(--line)}.trend:last-child{border:0}.trend small{display:block;color:var(--muted);margin-bottom:4px}.trend b{font-size:14px}
-.bottomnav{display:none}.view{display:none}.view.active{display:block}.empty{padding:35px 18px;text-align:center;color:var(--muted)}.profile-cover{height:145px;background:linear-gradient(120deg,#7042d2,#bd9af5,#f1dafa)}.profile-info{padding:0 18px 18px}.profile-info .avatar{width:78px;height:78px;border:4px solid white;margin-top:-38px;font-size:26px}.profile-stats{display:flex;gap:22px;margin-top:15px;color:#696475;font-size:14px}
+.bottomnav{display:none}.view{display:none}.view.active{display:block}.empty{padding:35px 18px;text-align:center;color:var(--muted)}.profile-page{overflow:hidden;background:var(--card)}
+.profile-cover{height:118px;background:radial-gradient(circle at 78% 18%,#ffffff70,transparent 27%),linear-gradient(115deg,#6036c7 0%,#9d75ee 48%,#d9bafa 100%);position:relative}
+.profile-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#25134a18,transparent 60%)}
+.profile-info{padding:0 20px 18px;position:relative}
+.profile-identity{display:flex;align-items:flex-end;gap:13px;margin-top:-39px;position:relative}
+.profile-info .avatar{width:82px;height:82px;border:4px solid var(--card);margin:0;font-size:27px;box-shadow:0 5px 18px #17132322}
+.profile-info .avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.profile-identity-copy{min-width:0;padding-bottom:5px}
+.profile-info h2{font-size:21px;line-height:1.15;margin:0 0 4px!important;overflow-wrap:anywhere}
+.profile-info .handle{font-size:13px}
+.profile-bio{margin:13px 0 14px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.profile-stats{display:flex;align-items:center;gap:0;margin:0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}
+.profile-stats span{flex:1;text-align:center;padding:0 5px}
+.profile-stats span+span{border-left:1px solid var(--line)}
+.profile-stats b{color:var(--ink);font-size:16px;margin-right:3px}
+.profile-actions{display:flex;gap:9px;margin-top:14px}
+.profile-actions .btn{flex:1;min-height:42px;border-radius:13px}
+.profile-posts-heading{padding:16px 18px 10px;font-size:15px;font-weight:850;border-top:1px solid var(--line)}
+#myProfilePosts .post:first-child{border-top:0}
+#myProfilePosts .empty{padding:30px 18px}
+@media(max-width:650px){
+ .profile-cover{height:108px}
+ .profile-info{padding:0 16px 15px}
+ .profile-info .avatar{width:76px;height:76px}
+ .profile-identity{margin-top:-36px;gap:11px}
+ .profile-info h2{font-size:20px}
+ .profile-bio{margin:11px 0 12px}
+ .profile-stats{padding:11px 0}
+ .profile-stats b{font-size:15px}
+ .profile-actions{gap:8px;margin-top:12px}
+ .profile-actions .btn{padding:10px 9px;font-size:13px}
+}
 
 .profile-modal{max-width:520px;padding:0;border-radius:26px;overflow:hidden;background:#11101b;color:#f7f4ff;border:1px solid #ffffff20;box-shadow:0 28px 90px #09061280}
 .profile-modal .modal-close{z-index:3;right:15px;top:14px;width:38px;height:38px;border-radius:50%;background:#100d1d88;color:#fff;backdrop-filter:blur(12px);font-size:23px}
@@ -153,7 +184,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 
 <section class="view" id="view-messages"><div class="panel"><div style="padding:18px"><h2 class="section-title">Messages</h2><div id="chatList"><div class="empty">Your private conversations will appear here.</div></div><div id="chatPanel" hidden></div></div></div></section>
 
-<section class="view" id="view-profile"><div class="panel"><div class="profile-cover"></div><div class="profile-info"><div class="avatar" id="profileAvatar">V</div><h2 id="profileName" style="margin:10px 0 2px">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div><p id="profileBio" class="muted">Your VYBE profile.</p><div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><span><b id="myFollowers">0</b> Followers</span><span><b id="myFollowing">0</b> Following</span></div><button class="btn soft" style="margin-top:15px" onclick="editMyProfile()">Edit profile</button></div><div id="myProfilePosts"></div></div></section>
+<section class="view" id="view-profile"><div class="panel profile-page"><div class="profile-cover"></div><div class="profile-info"><div class="profile-identity"><div class="avatar" id="profileAvatar">V</div><div class="profile-identity-copy"><h2 id="profileName">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div></div></div><p id="profileBio" class="muted profile-bio">Your VYBE profile.</p><div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><span><b id="myFollowers">0</b> Followers</span><span><b id="myFollowing">0</b> Following</span></div><div class="profile-actions"><button class="btn soft" onclick="editMyProfile()">Edit profile</button></div></div><div class="profile-posts-heading">Your posts</div><div id="myProfilePosts"></div></div></section>
 </main>
 
 <aside class="rightbox"><div class="panel"><h3 style="margin:0 0 8px">🔥 Trending on VYBE</h3><div class="trend"><small>Community</small><b>#VYBECommunity</b></div><div class="trend"><small>Photography</small><b>#Photography</b></div><div class="trend"><small>Music</small><b>#Music</b></div><div class="trend"><small>Today</small><b>#DailyThoughts</b></div></div><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Explore.</p></div></aside>
@@ -204,6 +235,7 @@ function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;
 function timeLabel(value){const d=new Date(value);return isNaN(d)?'':d.toLocaleString()}
 function requireUser(){if(!window.vybeSession){toast('Please log in first.');return false}return true}
 function avatarText(username){return (username||'?').charAt(0).toUpperCase()}
+function setProfileAvatar(url,username){const el=$('profileAvatar');if(!el)return;const safeUrl=typeof url==='string'&&/^https:\/\//i.test(url)?url:'';el.innerHTML=safeUrl?'<img src="'+safe(safeUrl)+'" alt="Profile photo">':safe(avatarText(username));}
 
 async function refreshProfileCounts(userId){
  const [f1,f2]=await Promise.all([
@@ -235,7 +267,7 @@ async function refreshAuth(){
  window.vybeUsername=username;
  const display=profile?.display_name||username;
  $('profileName').textContent=display;$('profileHandle').textContent='@'+username;$('profileBio').textContent=profile?.bio||'No bio yet.';
- $('profileAvatar').textContent=avatarText(username);$('composeAvatar').textContent=avatarText(username);
+ setProfileAvatar(profile?.avatar_url,username);$('composeAvatar').textContent=avatarText(username);
  authArea.innerHTML='<span style="font-weight:750;color:var(--purple)">@'+safe(username)+'</span><button class="btn soft" id="logoutBtn">Log Out</button>';
  $('logoutBtn').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){toast('Logout failed: '+error.message);return}location.reload()});
  await refreshProfileCounts(session.user.id);
@@ -402,7 +434,7 @@ async function editMyProfile(){
  document.body.append(modal);modal.querySelector('.modal-close').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
  modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const update={display_name:String(f.get('display_name')||'').trim(),bio:String(f.get('bio')||'').trim(),avatar_url:String(f.get('avatar_url')||'').trim()||null,is_private:f.get('is_private')==='on'};
  const {error}=await supabase.from('profiles').update(update).eq('id',window.vybeSession.user.id);if(error){toast('Profile update failed: '+error.message);return}
- $('profileName').textContent=update.display_name||window.vybeUsername;$('profileBio').textContent=update.bio||'No bio yet.';modal.remove();toast('Profile updated!')};
+ $('profileName').textContent=update.display_name||window.vybeUsername;$('profileBio').textContent=update.bio||'No bio yet.';setProfileAvatar(update.avatar_url,window.vybeUsername);modal.remove();toast('Profile updated!')};
 }
 window.editMyProfile=editMyProfile;
 
