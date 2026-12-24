@@ -154,9 +154,15 @@ let feedChannel=null;
 let authRefreshVersion=0;
 
 function clearRealtimeSubscriptions(){
- if(feedChannel)supabase.removeChannel(feedChannel);
- if(notificationChannel)supabase.removeChannel(notificationChannel);
+ if(feedChannel)void supabase.removeChannel(feedChannel);
+ if(notificationChannel)void supabase.removeChannel(notificationChannel);
  feedChannel=null;notificationChannel=null;
+}
+function clearAllRealtimeSubscriptions(){
+ clearRealtimeSubscriptions();
+ if(messageChannel)void supabase.removeChannel(messageChannel);
+ messageChannel=null;activeChatUser=null;
+ if(window.vybeCleanupRooms)window.vybeCleanupRooms();
 }
 
 const $=id=>document.getElementById(id);
@@ -183,7 +189,7 @@ async function refreshAuth(){
  if(error){console.error('Session check:',error);toast('Could not check login session.');return}
  const session=data.session;window.vybeSession=session;
  if(!session){
-  clearRealtimeSubscriptions();
+  clearAllRealtimeSubscriptions();
   window.vybeUsername=null;
   authArea.innerHTML='<a class="btn soft" href="Login.html">Log In</a><a class="btn primary" href="Register.html">Join</a>';
   $('feed').innerHTML='<div class="empty">Log in to see the VYBE feed.</div>';
@@ -363,11 +369,11 @@ window.loadConversations=loadConversations;
  $('backChats').onclick=()=>{panel.hidden=true;activeChatUser=null;loadConversations()};
  $('chatSend').onsubmit=async e=>{e.preventDefault();const input=$('messageInput'),content=input.value.trim();if(!content)return;const btn=e.submitter;btn.disabled=true;const {error}=await supabase.from('messages').insert({sender_id:window.vybeSession.user.id,receiver_id:person.id,content});btn.disabled=false;if(error){toast('Message failed: '+error.message);return}input.value='';await loadChatMessages();await loadConversations()};
  await loadChatMessages();
- if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null}
+ if(messageChannel){void supabase.removeChannel(messageChannel);messageChannel=null}
  messageChannel=supabase.channel('vybe-chat-'+window.vybeSession.user.id+'-'+person.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{const m=payload.new;if((m.sender_id===person.id&&m.receiver_id===window.vybeSession.user.id)||(m.sender_id===window.vybeSession.user.id&&m.receiver_id===person.id)){loadChatMessages();loadConversations()}}).subscribe();
 }
 async function loadChatMessages(){
- if(!activeChatUser)return;const me=window.vybeSession.user.id,other=activeChatUser.id;
+ if(!activeChatUser||!window.vybeSession?.user)return;const me=window.vybeSession.user.id,other=activeChatUser.id;
  const {data,error}=await supabase.from('messages').select('id,sender_id,receiver_id,content,created_at').or(`and(sender_id.eq.${me},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${me})`).order('created_at',{ascending:true}).limit(300);
  const box=$('chatMessages');if(!box)return;if(error){box.textContent='Could not load messages: '+error.message;return}
  box.innerHTML='';(data||[]).forEach(m=>{const bubble=document.createElement('div');bubble.className='bubble'+(m.sender_id===me?' mine':'');bubble.textContent=m.content;box.append(bubble)});if(!data?.length)box.innerHTML='<div class="empty">Say hello 👋</div>';box.scrollTop=box.scrollHeight;
@@ -387,13 +393,18 @@ window.loadNotifications=loadNotifications;
   function subscribeToUpdates(){
  clearRealtimeSubscriptions();
  feedChannel=supabase.channel('vybe-feed-'+window.vybeSession.user.id).on('postgres_changes',{event:'*',schema:'public',table:'posts'},()=>loadFeed()).subscribe();
- if(notificationChannel)supabase.removeChannel(notificationChannel);
  notificationChannel=supabase.channel('vybe-notifications-'+window.vybeSession.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'recipient_id=eq.'+window.vybeSession.user.id},()=>loadNotifications()).subscribe();
 }
 
 userSearch.addEventListener('keydown',e=>{if(e.key==='Enter')searchVYBEUsers()});
 await refreshAuth();
-supabase.auth.onAuthStateChange((_event,session)=>{window.vybeSession=session;authRefreshVersion++;setTimeout(refreshAuth,0)});
+supabase.auth.onAuthStateChange((_event,session)=>{
+ const previousUserId=window.vybeSession?.user?.id;
+ if(!session||(previousUserId&&session.user?.id!==previousUserId))clearAllRealtimeSubscriptions();
+ window.vybeSession=session;
+ authRefreshVersion++;
+ setTimeout(refreshAuth,0);
+});
 </script>
 <script type="module" src="rooms.js"></script>
 </body>
