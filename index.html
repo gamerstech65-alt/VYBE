@@ -195,6 +195,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:650px){.settings-hero{padding:22px 17px}.settings-group{padding:17px 16px 13px}.theme-options{gap:7px}.theme-choice{padding:11px 8px}.theme-choice small{font-size:10px}.settings-footer{padding:14px 16px}}
 @media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto}}
 
+.corner-hero{padding:27px 24px;border-radius:19px;color:#fff;background:radial-gradient(circle at 85% 15%,#35d8d055,transparent 28%),linear-gradient(120deg,#241447,#6040a6 55%,#2d6681);margin-bottom:14px}.corner-hero h2{font-size:29px;line-height:1.1;letter-spacing:-.8px;margin:10px 0 8px}.corner-hero p{font-size:13px;color:#e6def9;margin:0}.corner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.corner-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:10px;padding:20px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:var(--shadow);min-height:190px}.corner-icon{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:var(--surface);color:var(--purple);font-size:23px}.corner-card b{font-size:15px}.corner-card small{color:var(--muted);font-size:12px;line-height:1.5}.corner-cta{margin-top:auto;color:var(--purple);font-size:12px;font-weight:800}.story-create{border:0;background:transparent;padding:0;cursor:pointer}.story-create .story-inner{background:var(--surface);color:var(--purple)}.story-item{border:0;background:transparent;padding:0;min-width:62px;cursor:pointer;color:inherit;text-align:center}.story-item .story-inner{font-size:14px;font-weight:800}.story-item .story-name{max-width:72px}.story-viewer{position:fixed;inset:0;z-index:7000;background:#090711ed;display:grid;place-items:center;padding:18px}.story-viewer-card{width:min(440px,100%);min-height:min(70vh,580px);border-radius:24px;padding:25px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;background:linear-gradient(145deg,#5d3bb7,#1a8791)}.story-viewer-card p{font-size:clamp(22px,5vw,34px);font-weight:800;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}.story-viewer-close{align-self:flex-end;border:0;background:#0005;color:white;border-radius:50%;width:38px;height:38px;font-size:22px}.story-viewer-meta{font-size:12px;color:#ffffffbf}.voice-record{border:0;border-radius:20px;padding:9px 12px;background:var(--surface);color:var(--purple);font-weight:800;white-space:nowrap}.voice-record.recording{background:#ffe5ec;color:#bd2451;animation:vybe-pulse 1.2s infinite}@keyframes vybe-pulse{50%{box-shadow:0 0 0 5px #e93b6b22}}.voice-player{display:block;width:min(270px,100%);height:38px;margin-top:8px}@media(max-width:650px){.corner-grid{grid-template-columns:1fr}.corner-card{min-height:160px;padding:17px}.corner-hero{padding:23px 19px}.story-viewer{padding:0}.story-viewer-card{min-height:100dvh;border-radius:0}}
 </style>
 </head>
 <body>
@@ -212,6 +213,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <button class="side-link" data-view="messages"><span class="side-icon">✉</span>Messages</button>
 <button class="side-link" data-view="link"><span class="side-icon">↗</span>VIBE LINK</button>
 <button class="side-link" data-view="watch"><span class="side-icon">▶</span>VIBE WATCH</button>
+<button class="side-link" data-view="corner"><span class="side-icon">✦</span>VYBE Corner</button>
 <button class="side-link" data-view="settings"><span class="side-icon">⚙</span>Settings</button>
 <button class="side-link" data-view="profile"><span class="side-icon">◉</span>Profile</button>
 <button class="btn primary side-create" onclick="goView('create')">＋ Create post</button>
@@ -220,13 +222,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 <main>
 <section class="view active" id="view-home">
-<div class="panel"><div class="stories">
-<div class="story"><div class="story-ring"><div class="story-inner">＋</div></div><div class="story-name">Your story</div></div>
-<div class="story"><div class="story-ring"><div class="story-inner">😎</div></div><div class="story-name">Friends</div></div>
-<div class="story"><div class="story-ring"><div class="story-inner">🌸</div></div><div class="story-name">VYBE</div></div>
-<div class="story"><div class="story-ring"><div class="story-inner">🔥</div></div><div class="story-name">Moments</div></div>
-<div class="story"><div class="story-ring"><div class="story-inner">🎧</div></div><div class="story-name">Music</div></div>
-</div></div>
+<div class="panel"><div class="stories" id="storyStrip"><button class="story story-create" id="storyCreateButton" type="button"><span class="story-ring"><span class="story-inner">＋</span></span><span class="story-name">Your story</span></button><div class="empty">Loading stories…</div></div></div>
 <div class="panel"><div class="compose"><div class="compose-row"><div class="avatar" id="composeAvatar">V</div><textarea id="postText" placeholder="What's happening in your world?"></textarea></div><div class="compose-bottom"><div class="compose-tools"><span>▧ Text post</span><span>☺ Feeling</span></div><button class="btn primary" onclick="createPost('postText')">Post</button></div></div></div>
 <div class="panel"><div class="feed-head"><h2 class="section-title">Your VYBE feed ✨</h2><span class="muted" style="font-size:12px">Latest</span></div><div id="feed"><div class="empty">Loading your feed...</div></div></div>
 </section>
@@ -234,6 +230,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <section class="view" id="view-explore"><div class="panel" style="padding:18px"><h2 class="section-title">Explore VYBE 🔍</h2><p class="muted">Find people and follow your friends.</p><input id="userSearch" class="field" placeholder="Search by username..." style="margin:0"><div id="userResults"><div class="empty">Search for a username to find people.</div></div></div></section>
 
 
+<section class="view" id="view-corner"><div class="corner-hero"><span class="settings-kicker">THE COMMUNITY SPACE</span><h2>Find your people.<br>Share the moment.</h2><p>Explore shared experiences and watch together in VYBE.</p></div><div class="corner-grid"><button class="corner-card" type="button" onclick="goView('link')"><span class="corner-icon">✦</span><b>VYBE LINK</b><small>Join conversations and discover people through shared interests.</small><span class="corner-cta">Explore experiences →</span></button><button class="corner-card" type="button" onclick="goView('watch')"><span class="corner-icon">▶</span><b>VYBE WATCH</b><small>Create or join watch rooms and enjoy videos together.</small><span class="corner-cta">Open watch rooms →</span></button></div></section>
 <section class="view" id="view-link">
  <div class="panel">
   <div class="room-toolbar"><div><h2 class="section-title" style="margin:0">VIBE LINK ✨</h2><p class="muted" style="margin:5px 0 0;font-size:13px">Join public experiences and meet people around shared interests.</p></div><button class="small-btn" id="linkRefresh">Refresh</button></div>
@@ -307,9 +304,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   </div>
   <div class="settings-group"><div class="settings-heading"><span>Account & safety</span><small>Manage your VYBE experience</small></div>
    <button class="settings-row" type="button" onclick="goView('profile')"><span><b>Profile and identity</b><small>Update your profile information</small></span><span>›</span></button>
-   <button class="settings-row" type="button" onclick="toast('Privacy controls are being connected to your account settings.')"><span><b>Privacy controls</b><small>Review visibility and interaction settings</small></span><span>›</span></button>
+   <label class="settings-toggle"><span><b>Who can message you</b><small>Control incoming direct messages</small></span><select id="dmPrivacySelect" class="field" style="max-width:150px;margin:0"><option value="everyone">Everyone</option><option value="following">People you follow</option></select></label>
   </div>
-  <div class="settings-footer"><b>VYBE</b><span>Personal settings are saved on this device. Account-wide sync will be added after the user-settings schema is verified.</span></div>
+  <div class="settings-footer"><b>VYBE</b><span>Your appearance and accessibility preferences sync to your signed-in account. Device-only fallback is used while signed out.</span></div>
  </div>
 </section>
 </main>
@@ -317,7 +314,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <aside class="rightbox"><div class="panel"><h3 style="margin:0 0 8px">🔥 Trending on VYBE</h3><div class="trend"><small>Community</small><b>#VYBECommunity</b></div><div class="trend"><small>Photography</small><b>#Photography</b></div><div class="trend"><small>Music</small><b>#Music</b></div><div class="trend"><small>Today</small><b>#DailyThoughts</b></div></div><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Explore.</p></div></aside>
 </div>
 
-<nav class="bottomnav"><button class="active" data-view="home"><span>⌂</span>Home</button><button data-view="explore"><span>⌕</span>Explore</button><button data-view="create"><span>＋</span>Create</button><button data-view="notifications"><span>♡</span>Alerts</button><button data-view="messages"><span>✉</span>Chats</button><button data-view="link"><span>↗</span>LINK</button><button data-view="watch"><span>▶</span>WATCH</button><button data-view="profile"><span>◉</span>Profile</button><button data-view="settings"><span>⚙</span>Settings</button></nav>
+<nav class="bottomnav"><button class="active" data-view="home"><span>⌂</span>Home</button><button data-view="explore"><span>⌕</span>Explore</button><button data-view="create"><span>＋</span>Create</button><button data-view="notifications"><span>♡</span>Alerts</button><button data-view="messages"><span>✉</span>Chats</button><button data-view="link"><span>↗</span>LINK</button><button data-view="watch"><span>▶</span>WATCH</button><button data-view="profile"><span>◉</span>Profile</button><button data-view="corner"><span>✦</span>Corner</button><button data-view="settings"><span>⚙</span>Settings</button></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -338,8 +335,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   document.querySelectorAll('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===prefs.theme)));
   const toggle=document.getElementById('reduceMotionToggle');if(toggle)toggle.checked=!!prefs.reduceMotion;
  }
- function save(){try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}apply()}
+ function save(){try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}apply();window.vybePersistPreferences?.(prefs)}
  window.vybeSetTheme=theme=>{if(!['light','dark','system'].includes(theme))return;prefs.theme=theme;save()};
+ window.vybeApplyRemotePreferences=remote=>{prefs={...defaults,...remote};try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}apply()};
  window.syncVYBEPreferences=apply;
  document.addEventListener('click',event=>{const button=event.target.closest('[data-theme-choice]');if(button)window.vybeSetTheme(button.dataset.themeChoice)});
  document.addEventListener('change',event=>{if(event.target?.id==='reduceMotionToggle'){prefs.reduceMotion=!!event.target.checked;save()}});
@@ -390,9 +388,59 @@ const authArea=$('authArea'),userSearch=$('userSearch'),userResults=$('userResul
 function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function timeLabel(value){const d=new Date(value);return isNaN(d)?'':d.toLocaleString()}
 function requireUser(){if(!window.vybeSession){toast('Please log in first.');return false}return true}
+let currentDmFrom='everyone',activeRecorder=null,activeMicStream=null,cancelVoiceUpload=false;
+async function persistUserPreferences(prefs){
+ if(!window.vybeSession?.user?.id)return;
+ const {error}=await supabase.from('user_settings').upsert({user_id:window.vybeSession.user.id,dm_from:currentDmFrom,prefs:{theme:prefs.theme,reduceMotion:!!prefs.reduceMotion},updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(error)console.warn('Preference sync failed:',error.message);
+}
+window.vybePersistPreferences=persistUserPreferences;
+async function loadUserPreferences(userId){
+ const {data,error}=await supabase.from('user_settings').select('dm_from,prefs').eq('user_id',userId).maybeSingle();
+ if(window.vybeSession?.user?.id!==userId)return;
+ if(error){console.warn('Preference load failed:',error.message);return}
+ currentDmFrom=data?.dm_from==='following'?'following':'everyone';
+ const dm=$('dmPrivacySelect');if(dm)dm.value=currentDmFrom;
+ if(data?.prefs&&typeof data.prefs==='object')window.vybeApplyRemotePreferences?.(data.prefs);
+}
+async function saveDmPrivacy(value){
+ if(!['everyone','following'].includes(value)||!requireUser())return;
+ currentDmFrom=value;const prefs=JSON.parse(localStorage.getItem('vybe.preferences.v1')||'{}');
+ const {error}=await supabase.from('user_settings').upsert({user_id:window.vybeSession.user.id,dm_from:currentDmFrom,prefs:{theme:prefs.theme||'system',reduceMotion:!!prefs.reduceMotion},updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(error){toast('Could not save privacy setting.');return}toast('Message privacy updated.');
+}
+document.addEventListener('change',event=>{if(event.target?.id==='dmPrivacySelect')saveDmPrivacy(event.target.value)});
 function avatarText(username){return (username||'?').charAt(0).toUpperCase()}
 function setProfileAvatar(url,username){const el=$('profileAvatar');if(!el)return;const safeUrl=typeof url==='string'&&/^https:\/\//i.test(url)?url:'';el.innerHTML=safeUrl?'<img src="'+safe(safeUrl)+'" alt="Profile photo">':safe(avatarText(username));}
 
+
+async function loadStories(){
+ const strip=$('storyStrip');if(!strip)return;
+ if(!requireUser()){strip.innerHTML='<div class="empty">Log in to see stories.</div>';return}
+ const userId=window.vybeSession.user.id;
+ const {data:stories,error}=await supabase.from('stories').select('id,user_id,content,bg,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(50);
+ if(window.vybeSession?.user?.id!==userId)return;
+ if(error){strip.innerHTML='<div class="empty">Stories are temporarily unavailable.</div>';console.warn('Stories:',error.message);return}
+ const ids=[...new Set((stories||[]).map(x=>x.user_id))];
+ const {data:profiles}=ids.length?await supabase.from('profiles').select('id,username,display_name').in('id',ids):{data:[]};
+ if(window.vybeSession?.user?.id!==userId)return;
+ const map=new Map((profiles||[]).map(p=>[p.id,p]));strip.innerHTML='';
+ const create=document.createElement('button');create.type='button';create.className='story story-create';create.innerHTML='<span class="story-ring"><span class="story-inner">＋</span></span><span class="story-name">Your story</span>';create.onclick=openCreateStory;strip.append(create);
+ for(const story of stories||[]){const p=map.get(story.user_id)||{username:'member'};const item=document.createElement('button');item.type='button';item.className='story story-item';const ring=document.createElement('span');ring.className='story-ring';const inner=document.createElement('span');inner.className='story-inner';inner.textContent=avatarText(p.username);ring.append(inner);const label=document.createElement('span');label.className='story-name';label.textContent=p.display_name||p.username;item.append(ring,label);item.onclick=()=>openStoryViewer(story,p);strip.append(item)}
+ if(!(stories||[]).length){const empty=document.createElement('span');empty.className='muted';empty.style.cssText='font-size:12px;align-self:center';empty.textContent='Share a 24-hour text moment.';strip.append(empty)}
+}
+function openCreateStory(){
+ if(!requireUser())return;const modal=document.createElement('div');modal.className='modal-backdrop';
+ modal.innerHTML='<form class="modal" id="createStoryForm"><button type="button" class="modal-close" aria-label="Close">×</button><h2>Share a story</h2><p class="muted">A short text moment that disappears after 24 hours.</p><textarea class="field" name="content" maxlength="500" rows="5" required placeholder="What is your moment?"></textarea><label>Story colour</label><select class="field" name="bg"><option value="0">Aurora Violet</option><option value="1">Ocean Cyan</option><option value="2">Sunset Pink</option><option value="3">Midnight Blue</option><option value="4">Fresh Green</option></select><button class="btn primary" type="submit">Share story</button></form>';
+ document.body.append(modal);modal.querySelector('.modal-close').onclick=()=>modal.remove();modal.onclick=e=>{if(e.target===modal)modal.remove()};
+ modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=new FormData(e.currentTarget),content=String(form.get('content')||'').trim(),bg=Number(form.get('bg')||0);if(!content)return;const {error}=await supabase.from('stories').insert({user_id:window.vybeSession.user.id,content,bg});if(error){toast('Could not share story: '+error.message);return}modal.remove();toast('Your story is live for 24 hours.');await loadStories()};
+}
+function openStoryViewer(story,profile){
+ const colors=['linear-gradient(145deg,#6945c6,#24144f)','linear-gradient(145deg,#087f91,#162c58)','linear-gradient(145deg,#d94f8d,#623a9b)','linear-gradient(145deg,#27305e,#10121f)','linear-gradient(145deg,#27845e,#123c42)'];
+ const viewer=document.createElement('div');viewer.className='story-viewer';const card=document.createElement('div');card.className='story-viewer-card';card.style.background=colors[Math.max(0,Math.min(4,Number(story.bg)||0))];const close=document.createElement('button');close.className='story-viewer-close';close.textContent='×';close.setAttribute('aria-label','Close story');close.onclick=()=>viewer.remove();const meta=document.createElement('div');meta.className='story-viewer-meta';meta.textContent=(profile.display_name||profile.username||'VYBE')+' · '+timeLabel(story.created_at);const body=document.createElement('p');body.textContent=story.content;card.append(close,body,meta);
+ if(story.user_id===window.vybeSession?.user?.id){const del=document.createElement('button');del.className='btn soft';del.textContent='Delete story';del.onclick=async()=>{const {error}=await supabase.from('stories').delete().eq('id',story.id);if(error){toast('Could not delete story.');return}viewer.remove();await loadStories();toast('Story deleted.')};card.append(del)}
+ viewer.append(card);viewer.onclick=e=>{if(e.target===viewer)viewer.remove()};document.body.append(viewer);
+}
 async function refreshProfileCounts(userId){
  const [f1,f2]=await Promise.all([
   supabase.from('follows').select('*',{count:'exact',head:true}).eq('following_id',userId),
@@ -409,12 +457,15 @@ async function refreshAuth(){
  if(error){console.error('Session check:',error);toast('Could not check login session.');return}
  const session=data.session;window.vybeSession=session;
  if(!session){
+  if(activeRecorder)stopVoiceRecording(true);
   clearAllRealtimeSubscriptions();
   window.vybeUsername=null;
   authArea.innerHTML='<a class="btn soft" href="Login.html">Log In</a><a class="btn primary" href="Register.html">Join</a>';
   $('feed').innerHTML='<div class="empty">Log in to see the VYBE feed.</div>';
   return;
  }
+ await loadUserPreferences(session.user.id);
+ if(run!==authRefreshVersion)return;
  let username=session.user.user_metadata?.username||session.user.email?.split('@')[0]||'member';
  const {data:profile,error:profileError}=await supabase.from('profiles').select('username,display_name,bio,avatar_url').eq('id',session.user.id).maybeSingle();
  if(run!==authRefreshVersion)return;
@@ -428,7 +479,7 @@ async function refreshAuth(){
  $('logoutBtn').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){toast('Logout failed: '+error.message);return}location.reload()});
  await refreshProfileCounts(session.user.id);
  if(run!==authRefreshVersion)return;
- await Promise.all([loadFeed(),loadMyProfile(),loadConversations(),loadNotifications()]);
+ await Promise.all([loadFeed(),loadMyProfile(),loadConversations(),loadNotifications(),loadStories()]);
  if(run!==authRefreshVersion)return;
  subscribeToUpdates();
 }
@@ -597,20 +648,48 @@ window.editMyProfile=editMyProfile;
   async function loadConversations(){
  if(!requireUser())return;const box=$('chatList');box.innerHTML='<div class="empty">Loading conversations...</div>';
  const me=window.vybeSession.user.id;
- const {data:rows,error}=await supabase.from('messages').select('id,sender_id,receiver_id,content,created_at').or(`sender_id.eq.${me},receiver_id.eq.${me}`) .order('created_at',{ascending:false}).limit(200);
+ const {data:rows,error}=await supabase.from('messages').select('id,sender_id,receiver_id,content,audio,created_at').or(`sender_id.eq.${me},receiver_id.eq.${me}`) .order('created_at',{ascending:false}).limit(200);
  if(window.vybeSession?.user?.id!==me)return;
  if(error){box.textContent='Could not load messages: '+error.message;return}
  const latest=new Map();(rows||[]).forEach(m=>{const other=m.sender_id===me?m.receiver_id:m.sender_id;if(!latest.has(other))latest.set(other,m)});
  if(!latest.size){box.innerHTML='<div class="empty">No conversations yet. Find someone in Explore and tap Message.</div>';return}
  const ids=[...latest.keys()];const {data:profiles}=await supabase.from('profiles').select('id,username,display_name').in('id',ids);if(window.vybeSession?.user?.id!==me)return;const map=new Map((profiles||[]).map(p=>[p.id,p]));
- box.innerHTML='';for(const [id,m] of latest){const p=map.get(id)||{username:'member'};const row=document.createElement('div');row.className='chat-row';const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(p.username);const info=document.createElement('div');info.className='chat-meta';const title=document.createElement('b');title.textContent=p.display_name||p.username;const preview=document.createElement('small');preview.textContent=(m.sender_id===me?'You: ':'')+m.content;info.append(title,preview);row.append(av,info);row.onclick=()=>openChat({id,username:p.username,display_name:p.display_name});box.append(row)}
+ box.innerHTML='';for(const [id,m] of latest){const p=map.get(id)||{username:'member'};const row=document.createElement('div');row.className='chat-row';const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(p.username);const info=document.createElement('div');info.className='chat-meta';const title=document.createElement('b');title.textContent=p.display_name||p.username;const preview=document.createElement('small');preview.textContent=(m.sender_id===me?'You: ':'')+(m.audio?'🎙 Voice message':m.content);info.append(title,preview);row.append(av,info);row.onclick=()=>openChat({id,username:p.username,display_name:p.display_name});box.append(row)}
 }
 window.loadConversations=loadConversations;
 
-  async function openChat(person){
+  
+async function startVoiceRecording(person,button){
+ if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){toast('Voice recording is not supported in this browser.');return}
+ try{
+  cancelVoiceUpload=false;activeMicStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const types=['audio/webm;codecs=opus','audio/webm','audio/mp4'];const mime=types.find(t=>MediaRecorder.isTypeSupported?.(t));
+  const recorder=new MediaRecorder(activeMicStream,mime?{mimeType:mime}:undefined),chunks=[];activeRecorder=recorder;
+  recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+  recorder.onstop=async()=>{
+   activeMicStream?.getTracks().forEach(t=>t.stop());activeMicStream=null;activeRecorder=null;
+   if(button?.isConnected){button.textContent='🎙 Voice';button.classList.remove('recording');button.disabled=false}
+   if(cancelVoiceUpload)return;const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+   if(!blob.size)return;if(blob.size>6*1024*1024){toast('Voice note is too large. Keep it under 6 MB.');return}
+   const me=window.vybeSession?.user?.id;if(!me){toast('Please log in again.');return}
+   const ext=blob.type.includes('mp4')?'m4a':'webm',path=me+'/'+person.id+'/'+crypto.randomUUID()+'.'+ext;
+   if(button?.isConnected){button.textContent='Uploading…';button.disabled=true}
+   const {error:uploadError}=await supabase.storage.from('chat-voice').upload(path,blob,{contentType:blob.type,upsert:false});
+   if(uploadError){toast('Voice upload failed: '+uploadError.message);if(button?.isConnected){button.textContent='🎙 Voice';button.disabled=false}return}
+   const {error:messageError}=await supabase.from('messages').insert({sender_id:me,receiver_id:person.id,content:'🎤 Voice message',audio:path});
+   if(messageError){await supabase.storage.from('chat-voice').remove([path]);toast('Voice message could not be sent: '+messageError.message)}
+   else{await loadChatMessages();await loadConversations();toast('Voice message sent.')}
+   if(button?.isConnected){button.textContent='🎙 Voice';button.disabled=false}
+  };
+  recorder.start();button.textContent='■ Stop';button.classList.add('recording');toast('Recording… tap Stop to send.');
+ }catch(error){activeMicStream?.getTracks().forEach(t=>t.stop());activeMicStream=null;activeRecorder=null;toast(error?.name==='NotAllowedError'?'Microphone permission was denied.':'Could not start recording.')}
+}
+function stopVoiceRecording(cancel=false){if(!activeRecorder)return;cancelVoiceUpload=cancel;try{if(activeRecorder.state!=='inactive')activeRecorder.stop()}catch{}activeMicStream?.getTracks().forEach(t=>t.stop());activeMicStream=null}
+async function openChat(person){
  if(!requireUser())return;activeChatUser=person;const panel=$('chatPanel');panel.hidden=false;
- panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b></div><div class="chat-messages" id="chatMessages">Loading messages...</div><form class="chat-send" id="chatSend"><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary">Send</button></form></div>`;
- $('backChats').onclick=()=>{panel.hidden=true;activeChatUser=null;loadConversations()};
+ panel.innerHTML=`<div class="chat-window"><div class="chat-top"><button class="small-btn" id="backChats">←</button><div class="avatar">${safe(avatarText(person.username))}</div><b>${safe(person.display_name||person.username)}</b></div><div class="chat-messages" id="chatMessages">Loading messages...</div><form class="chat-send" id="chatSend"><input id="messageInput" maxlength="4000" placeholder="Write a message..." autocomplete="off"><button class="btn primary">Send</button><button class="voice-record" id="recordVoice" type="button">🎙 Voice</button></form></div>`;
+ $('backChats').onclick=()=>{if(activeRecorder)stopVoiceRecording(true);panel.hidden=true;activeChatUser=null;loadConversations()};
+ $('recordVoice').onclick=()=>{if(activeRecorder)stopVoiceRecording(false);else startVoiceRecording(person,$('recordVoice'))};
  $('chatSend').onsubmit=async e=>{e.preventDefault();const input=$('messageInput'),content=input.value.trim();if(!content)return;const btn=e.submitter;btn.disabled=true;const {error}=await supabase.from('messages').insert({sender_id:window.vybeSession.user.id,receiver_id:person.id,content});btn.disabled=false;if(error){toast('Message failed: '+error.message);return}input.value='';await loadChatMessages();await loadConversations()};
  await loadChatMessages();
  if(messageChannel){void supabase.removeChannel(messageChannel);messageChannel=null}
@@ -618,9 +697,9 @@ window.loadConversations=loadConversations;
 }
 async function loadChatMessages(){
  if(!activeChatUser||!window.vybeSession?.user)return;const me=window.vybeSession.user.id,other=activeChatUser.id;
- const {data,error}=await supabase.from('messages').select('id,sender_id,receiver_id,content,created_at').or(`and(sender_id.eq.${me},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${me})`).order('created_at',{ascending:true}).limit(300);
+ const {data,error}=await supabase.from('messages').select('id,sender_id,receiver_id,content,audio,created_at').or(`and(sender_id.eq.${me},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${me})`).order('created_at',{ascending:true}).limit(300);
  const box=$('chatMessages');if(!box||activeChatUser?.id!==other||window.vybeSession?.user?.id!==me)return;if(error){box.textContent='Could not load messages: '+error.message;return}
- box.innerHTML='';(data||[]).forEach(m=>{const bubble=document.createElement('div');bubble.className='bubble'+(m.sender_id===me?' mine':'');bubble.textContent=m.content;box.append(bubble)});if(!data?.length)box.innerHTML='<div class="empty">Say hello 👋</div>';box.scrollTop=box.scrollHeight;
+ box.innerHTML='';for(const m of data||[]){const bubble=document.createElement('div');bubble.className='bubble'+(m.sender_id===me?' mine':'');bubble.textContent=m.content||'Voice message';if(m.audio){const {data:audioData,error:audioError}=await supabase.storage.from('chat-voice').createSignedUrl(m.audio,3600);if(!audioError&&audioData?.signedUrl){const player=document.createElement('audio');player.className='voice-player';player.controls=true;player.preload='none';player.src=audioData.signedUrl;bubble.append(player)}else{const unavailable=document.createElement('small');unavailable.textContent='Audio unavailable';bubble.append(unavailable)}}box.append(bubble)}if(!data?.length)box.innerHTML='<div class="empty">Say hello 👋</div>';box.scrollTop=box.scrollHeight;
 }
 
 async function loadNotifications(){
