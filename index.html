@@ -403,10 +403,11 @@ async function loadUserPreferences(userId){
  currentDmFrom=data?.dm_from==='following'?'following':'everyone';
  const dm=$('dmPrivacySelect');if(dm)dm.value=currentDmFrom;
  if(data?.prefs&&typeof data.prefs==='object')window.vybeApplyRemotePreferences?.(data.prefs);
+ else{let local={theme:'system',reduceMotion:false};try{local={...local,...JSON.parse(localStorage.getItem('vybe.preferences.v1')||'{}')}}catch{}await persistUserPreferences(local)}
 }
 async function saveDmPrivacy(value){
  if(!['everyone','following'].includes(value)||!requireUser())return;
- currentDmFrom=value;const prefs=JSON.parse(localStorage.getItem('vybe.preferences.v1')||'{}');
+ currentDmFrom=value;let prefs={};try{prefs=JSON.parse(localStorage.getItem('vybe.preferences.v1')||'{}')}catch{}
  const {error}=await supabase.from('user_settings').upsert({user_id:window.vybeSession.user.id,dm_from:currentDmFrom,prefs:{theme:prefs.theme||'system',reduceMotion:!!prefs.reduceMotion},updated_at:new Date().toISOString()},{onConflict:'user_id'});
  if(error){toast('Could not save privacy setting.');return}toast('Message privacy updated.');
 }
