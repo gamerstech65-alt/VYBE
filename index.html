@@ -277,6 +277,7 @@ async function loadFeed(){
  if(!requireUser())return;
  const userId=window.vybeSession.user.id;
  const {data:posts,error}=await supabase.from('posts').select('id,user_id,content,created_at').order('created_at',{ascending:false}).limit(50);
+ if(window.vybeSession?.user?.id!==userId)return;
  if(error){$('feed').textContent='Could not load feed: '+error.message;return}
  if(!posts?.length){$('feed').innerHTML='<div class="empty">No posts yet. Be the first to share something! 💜</div>';return}
  const ids=[...new Set(posts.map(p=>p.user_id))];
