@@ -852,6 +852,30 @@ button:active:not(:disabled),.btn:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){#vybeSplash{display:none}.view.active,.modal-backdrop,.modal-backdrop>.modal{animation:none}button,.btn{transition:none}html{scroll-behavior:auto}}
 </style>
 <script>try{if(localStorage.getItem('vybeNoSplash')||sessionStorage.getItem('vybeSplash'))document.documentElement.classList.add('no-splash');else sessionStorage.setItem('vybeSplash','1')}catch(e){}</script>
+<style id="vybe-profile">
+#view-profile .pf-card{overflow:hidden;padding:0;border-radius:28px}
+#view-profile .profile-cover{height:128px;background:radial-gradient(120% 140% at 15% 0%,#6d3df5 0,transparent 55%),radial-gradient(90% 120% at 100% 100%,#0e7490 0,transparent 60%),#1d1140}
+#view-profile .profile-info{display:block;padding:0 20px 20px;text-align:center}
+#view-profile .pf-avatar{position:relative;width:104px;margin:-54px auto 12px}
+#view-profile .profile-info .avatar{width:96px;height:96px;margin:0 auto;border:4px solid var(--card);font-size:32px;box-shadow:0 0 0 2px var(--purple),0 12px 30px #0004}
+#view-profile .pf-camera{position:absolute;right:0;bottom:0;width:34px;height:34px;margin:0;padding:0;display:grid;place-items:center;border:3px solid var(--card);border-radius:50%;background:var(--purple);color:var(--card);cursor:pointer}
+#view-profile .pf-camera[hidden]{display:none}
+#view-profile svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#view-profile #profileName{margin:0;font-size:23px;letter-spacing:-.3px}
+#view-profile .handle{margin-top:2px;color:var(--muted);font-size:14px}
+#view-profile #profileBio{max-width:360px;margin:10px auto 0;line-height:1.5;overflow-wrap:anywhere}
+#view-profile .profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:20px 0;padding:14px 0;border-block:1px solid var(--line)}
+#view-profile .profile-stats>*{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;font-size:12px;color:var(--muted);cursor:pointer}
+#view-profile .profile-stats>*+*{border-left:1px solid var(--line)}
+#view-profile .profile-stats b{font-size:20px;color:var(--ink)}
+#view-profile .pf-actions{display:grid;grid-template-columns:1fr 48px;gap:10px}
+#view-profile .pf-actions button{height:48px;border-radius:16px;font:inherit;font-weight:700;cursor:pointer}
+#view-profile .pf-edit{border:0;background:var(--ink);color:var(--card)}
+#view-profile .pf-gear{display:grid;place-items:center;border:1px solid var(--line);background:transparent;color:var(--ink)}
+#view-profile .pf-admin{grid-column:1/-1;border:1px solid var(--purple);background:transparent;color:var(--purple)}
+#view-profile .pf-admin[hidden]{display:none}
+#view-profile .pf-posts-title{margin:20px 6px 10px;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+</style>
 </head>
 <body>
 <div id="vybeSplash" aria-hidden="true"><b>VYBE.</b><i></i><small>Your world. Your people.</small></div>
@@ -947,7 +971,12 @@ button:active:not(:disabled),.btn:active{transform:scale(.96)}
 
 <section class="view" id="view-messages"><div class="panel"><div style="padding:18px"><h2 class="section-title">Messages</h2><input class="chat-filter" id="chatFilter" placeholder="Search chats..." aria-label="Search chats"><div id="chatList"><div class="empty">Your private conversations will appear here.</div></div><div id="chatPanel" hidden></div></div></div></section>
 
-<section class="view" id="view-profile"><div class="panel"><div class="profile-cover"></div><div class="profile-info"><div class="avatar" id="profileAvatar">V</div><h2 id="profileName" style="margin:10px 0 2px">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div><p id="profileBio" class="muted">Your VYBE profile.</p><div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><button class="stat-link" onclick="openFollowList(null,'followers')"><b id="myFollowers">0</b> Followers</button><button class="stat-link" onclick="openFollowList(null,'following')"><b id="myFollowing">0</b> Following</button></div><button class="btn soft" style="margin-top:15px" onclick="editMyProfile()">Edit profile</button> <button class="btn soft" onclick="openSettings()">⚙️ Settings</button> <button class="btn soft avatar-btn" onclick="openAvatarMenu()">📷 Profile photo</button> <button class="btn primary" id="adminBtn" hidden onclick="openAdminPanel()">Admin panel</button></div><div id="myProfilePosts"></div></div></section>
+<section class="view" id="view-profile"><div class="panel pf-card"><div class="profile-cover"></div><div class="profile-info">
+<div class="pf-avatar"><div class="avatar" id="profileAvatar">V</div><button type="button" class="pf-camera avatar-btn" onclick="openAvatarMenu()" aria-label="Change profile photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
+<h2 id="profileName">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div><p id="profileBio" class="muted">Your VYBE profile.</p>
+<div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><button class="stat-link" onclick="openFollowList(null,'followers')"><b id="myFollowers">0</b> Followers</button><button class="stat-link" onclick="openFollowList(null,'following')"><b id="myFollowing">0</b> Following</button></div>
+<div class="pf-actions"><button type="button" class="pf-edit" onclick="editMyProfile()">Edit profile</button><button type="button" class="pf-gear" onclick="openSettings()" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button type="button" class="pf-admin" id="adminBtn" hidden onclick="openAdminPanel()">Admin panel</button></div>
+</div></div><div class="pf-posts-title">Posts</div><div id="myProfilePosts"></div></section>
 </main>
 
 <aside class="rightbox"><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Explore.</p></div></aside>
