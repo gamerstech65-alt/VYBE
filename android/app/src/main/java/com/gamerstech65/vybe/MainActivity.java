@@ -80,6 +80,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
+        web.setBackgroundColor(0xFF120A26);
         FrameLayout root = new FrameLayout(this);
         root.setFitsSystemWindows(true);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
