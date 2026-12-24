@@ -163,6 +163,10 @@ function clearAllRealtimeSubscriptions(){
  if(messageChannel)void supabase.removeChannel(messageChannel);
  messageChannel=null;activeChatUser=null;
  if(window.vybeCleanupRooms)window.vybeCleanupRooms();
+ const chatPanel=$('chatPanel'),chatList=$('chatList'),notificationsList=$('notificationsList');
+ if(chatPanel){chatPanel.hidden=true;chatPanel.textContent='';}
+ if(chatList)chatList.textContent='';
+ if(notificationsList)notificationsList.textContent='';
 }
 
 const $=id=>document.getElementById(id);
