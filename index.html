@@ -89,6 +89,75 @@ button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-de
 @media(max-width:900px){.layout{grid-template-columns:190px minmax(0,1fr)}.rightbox{display:none}}
 @media(max-width:650px){.topbar{padding:0 13px;height:58px}.search{width:36vw}.layout{display:block;margin:12px auto;padding:0 9px}.sidebar{display:none}.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom))}.bottomnav button{border:0;background:transparent;color:#6d6878;font-size:11px;display:grid;gap:3px;justify-items:center}.bottomnav button span{font-size:20px}.bottomnav button.active{color:var(--purple);font-weight:800}.panel{border-radius:13px}.post-art{height:200px}.header-actions .search{display:none}.logo{font-size:25px}}
 
+
+/* VYBE visual polish — responsive surfaces, accessible focus, and system theme */
+:root{
+ color-scheme:light;
+ --purple:#7654e8;--purple2:#a48af6;--ink:#211d31;--muted:#777287;
+ --line:#e9e4f3;--bg:#f7f5fc;--card:#fff;
+ --surface:#f0ecfa;--surface-hover:#ebe5f8;
+ --shadow:0 10px 34px rgba(38,24,70,.055);
+}
+body{background:var(--bg);color:var(--ink);transition:background-color .22s ease,color .22s ease}
+.topbar{background:color-mix(in srgb,var(--card) 88%,transparent);border-color:var(--line)}
+.panel{border-color:var(--line);box-shadow:var(--shadow)}
+.side-link{transition:background .18s ease,color .18s ease,transform .18s ease}
+.side-link:hover{transform:translateX(2px)}
+.side-link.active,.side-link:hover{background:var(--surface-hover)}
+.search,.field,.chat-send input,.comment-form input,.room-chat-send input{
+ background:var(--surface);border-color:var(--line);color:var(--ink);
+}
+.search:focus,.field:focus,.chat-send input:focus,.comment-form input:focus,.room-chat-send input:focus{
+ outline:3px solid color-mix(in srgb,var(--purple) 20%,transparent);border-color:var(--purple)
+}
+.btn,.small-btn,.follow-button,.iconbtn,.post-actions button{transition:transform .16s ease,filter .16s ease,background .16s ease}
+.btn:active,.small-btn:active,.follow-button:active{transform:scale(.98)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+ outline:3px solid color-mix(in srgb,var(--purple) 48%,transparent);outline-offset:2px
+}
+.avatar{box-shadow:0 4px 14px rgba(47,30,84,.12)}
+.post{transition:background .18s ease}
+.post:hover{background:color-mix(in srgb,var(--surface) 34%,transparent)}
+.bottomnav{background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(18px);border-color:var(--line)}
+.room-card{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+.room-chat-line,.bubble{background:var(--surface);color:var(--ink)}
+.chat-row:hover,.notice-row:hover{background:var(--surface)}
+.modal{background:var(--card);color:var(--ink)}
+@media(max-width:650px){
+ .bottomnav{justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;gap:2px}
+ .bottomnav::-webkit-scrollbar{display:none}
+ .bottomnav button{flex:0 0 66px;min-height:48px;padding:3px 2px}
+ .layout{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .panel{box-shadow:0 5px 20px rgba(38,24,70,.045)}
+}
+@media(prefers-color-scheme:dark){
+ :root{
+  color-scheme:dark;--ink:#f1edfb;--muted:#aaa3bc;--line:#302a40;--bg:#0c0b14;--card:#151321;
+  --surface:#211c30;--surface-hover:#2a2340;--purple:#a48aff;--purple2:#c1adff;
+  --shadow:0 12px 38px rgba(0,0,0,.22)
+ }
+ .topbar{background:color-mix(in srgb,#151321 90%,transparent)}
+ .logo{color:#b6a1ff}
+ .search,.field,.chat-send input,.comment-form input,.room-chat-send input{background:var(--surface);color:var(--ink);border-color:var(--line)}
+ .side-link{color:#c1b9d2}
+ .side-link.active,.side-link:hover{background:#2a2340;color:#c1adff}
+ .btn.soft,.small-btn,.follow-button.following{background:#2a2340;color:#c1adff}
+ .panel,.room-card{background:var(--card);border-color:var(--line)}
+ .bottomnav{background:color-mix(in srgb,#151321 94%,transparent);border-color:var(--line)}
+ .bottomnav button{color:#b7afc9}
+ .post,.profile-posts-heading,.comment-area,.chat-top,.chat-send,.room-chat,.room-chat-send{border-color:var(--line)}
+ .post:hover,.chat-row:hover,.notice-row:hover{background:#1d192a}
+ .room-chat-line,.bubble{background:#29233a;color:var(--ink)}
+ .modal{background:#191625;color:var(--ink)}
+ .modal-close{color:#b8b0c8}
+ .story-inner{border-color:var(--card);background:#29233a}
+ .story{color:#c1b9d2}
+ .profile-info .avatar{border-color:var(--card)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
