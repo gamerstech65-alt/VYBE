@@ -33,6 +33,11 @@ Run `VYBE_STABILITY_HARDENING.sql` in the Supabase SQL Editor after confirming t
 
 ## Website regression checks
 
+- [ ] Verify Light, Dark, and System theme selections persist after refresh and work independently of the device theme.
+- [ ] Verify Reduce animations persists and disables non-essential transitions.
+- [ ] Verify browser Back/Forward restores the previously selected VYBE view.
+- [ ] Verify Settings is reachable from desktop sidebar and mobile navigation.
+
 - [ ] Register, log in, refresh, log out, and log in again.
 - [ ] Switch between two accounts; ensure the previous account's inbox, notifications, and room chat are cleared.
 - [ ] Open Home, Explore, Profile, Messages, Notifications, LINK, and WATCH.
@@ -56,3 +61,9 @@ Run `VYBE_STABILITY_HARDENING.sql` in the Supabase SQL Editor after confirming t
 ## Release criteria
 
 Do not merge or label the app stable until automated checks pass, the Supabase migration is verified on staging, core feature regression tests pass on the website, and the Android candidate passes device testing. Build a fresh APK only from the approved release commit.
+
+## Next 10-task implementation pass — current status
+
+The current code pass adds the Settings view, local Light/Dark/System theme selection, a reduced-motion preference, browser history-aware view navigation, live-region toast announcements, and theme-aware LINK/WATCH room surfaces. The existing premium profile modal and authentication/session guards are retained.
+
+The following work remains release-gated and is not represented as complete: server-synced preferences, account switching UI, end-to-end voice-note recording/storage/playback, real Stories loading and publishing, full AI integration, and live Android/WebView validation. These require verified storage and user-settings schemas, product/backend wiring, and device testing. Do not claim these features are shipped until their checks pass.
