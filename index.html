@@ -352,6 +352,7 @@ function toast(message){const el=document.getElementById('toast');el.textContent
 function goView(name,fromHistory=false){const target=document.getElementById('view-'+name);if(!target)return;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v===target));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));if(!fromHistory){try{history.pushState({vybeView:name},'', '#'+name)}catch{}}window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(name==='messages')window.loadConversations?.();if(name==='notifications')window.loadNotifications?.();if(name==='profile')window.loadMyProfile?.();if(name==='settings')window.syncVYBEPreferences?.()}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.view)));
 window.addEventListener('popstate',event=>{const name=event.state?.vybeView||location.hash.slice(1)||'home';goView(name,true)});
+const initialView=location.hash.slice(1);if(initialView&&document.getElementById('view-'+initialView))goView(initialView,true);
 function requireLogin(){if(!window.vybeSession){toast('Please log in to use this feature.');return false}return true}
 document.getElementById('searchBox').addEventListener('keydown',e=>{if(e.key==='Enter'){if(!requireLogin())return;document.getElementById('userSearch').value=e.target.value.trim();goView('explore');window.searchVYBEUsers?.()}});
 </script>
