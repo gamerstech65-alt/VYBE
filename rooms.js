@@ -40,11 +40,13 @@ function roomTime(value){return new Date(value).toLocaleString();}
 
 async function loadLinkExperiences(){
   if(!requireRoomLogin()) return;
+  const userId=currentUser().id;
   const box=el("linkList");
   box.innerHTML='<div class="empty">Loading public experiences…</div>';
   const {data,error}=await supabase.from("link_experiences")
     .select("id,title,description,created_by,created_at")
     .eq("is_active",true).order("created_at",{ascending:false}).limit(50);
+  if(currentUser()?.id!==userId)return;
   if(error){box.innerHTML='<div class="empty">Could not load LINK experiences. Run VYBE_LINK_WATCH.sql in Supabase first.</div>';return;}
   if(!data?.length){box.innerHTML='<div class="empty">No public experiences yet. Create the first one!</div>';return;}
   box.innerHTML="";
@@ -74,15 +76,16 @@ async function createLinkExperience(event){
 
 async function openLinkExperience(room){
   if(!requireRoomLogin())return;
+  const userId=currentUser().id;
   activeLinkId=room.id;
   const mode=confirm("Join anonymously?\n\nOK = Anonymous\nCancel = Use your VYBE identity");
   const identity_mode=mode?"anonymous":"real";
   const {error:joinError}=await supabase.from("link_participants").upsert(
-    {experience_id:room.id,user_id:currentUser().id,identity_mode},
+    {experience_id:room.id,user_id:userId,identity_mode},
     {onConflict:"experience_id,user_id"}
   );
   if(joinError){if(activeLinkId===room.id)activeLinkId=null;notify("Could not join experience: "+joinError.message);return;}
-  if(activeLinkId!==room.id||!currentUser())return;
+  if(activeLinkId!==room.id||currentUser()?.id!==userId)return;
   el("linkRoomTitle").textContent=room.title;
   el("linkRoomDescription").textContent=room.description||"A public VIBE LINK experience.";
   el("linkRoomPanel").hidden=false;
@@ -90,7 +93,7 @@ async function openLinkExperience(room){
   clearLinkSubscription();
   activeLinkId=room.id;
   await loadLinkMessages();
-  if(activeLinkId!==room.id||!currentUser())return;
+  if(activeLinkId!==room.id||currentUser()?.id!==userId)return;
   linkChannel=supabase.channel("link-"+room.id)
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"link_messages",filter:"experience_id=eq."+room.id},loadLinkMessages)
     .subscribe();
@@ -115,11 +118,12 @@ async function loadLinkMessages(){
 }
 async function sendLinkMessage(event){
   event.preventDefault();if(!activeLinkId||!requireRoomLogin())return;
-  const input=el("linkMessageInput"),content=input.value.trim();if(!content)return;
+  const roomId=activeLinkId,user=currentUser(),input=el("linkMessageInput"),content=input.value.trim();if(!content)return;
   const {data:participant}=await supabase.from("link_participants")
-    .select("identity_mode").eq("experience_id",activeLinkId).eq("user_id",currentUser().id).maybeSingle();
-  const label=participant?.identity_mode==="anonymous"?"Anonymous":(window.vybeUsername||currentUser().user_metadata?.username||"VYBE member");
-  const {error}=await supabase.from("link_messages").insert({experience_id:activeLinkId,user_id:currentUser().id,identity_label:label,content});
+    .select("identity_mode").eq("experience_id",roomId).eq("user_id",user.id).maybeSingle();
+  if(activeLinkId!==roomId||currentUser()?.id!==user.id)return;
+  const label=participant?.identity_mode==="anonymous"?"Anonymous":(window.vybeUsername||user.user_metadata?.username||"VYBE member");
+  const {error}=await supabase.from("link_messages").insert({experience_id:roomId,user_id:user.id,identity_label:label,content});
   if(error){notify("Message failed: "+error.message);return;}
   input.value="";await loadLinkMessages();
 }
@@ -127,10 +131,12 @@ async function sendLinkMessage(event){
 const youtubeEmbed = youtubeEmbedUrl;
 async function loadWatchRooms(){
   if(!requireRoomLogin())return;
+  const userId=currentUser().id;
   const box=el("watchList");box.innerHTML='<div class="empty">Loading Watch Rooms…</div>';
   const {data,error}=await supabase.from("watch_rooms")
     .select("id,title,video_url,is_private,created_by,created_at")
     .order("created_at",{ascending:false}).limit(50);
+  if(currentUser()?.id!==userId)return;
   if(error){box.innerHTML='<div class="empty">Could not load Watch Rooms. Run VYBE_LINK_WATCH.sql in Supabase first.</div>';return;}
   if(!data?.length){box.innerHTML='<div class="empty">No Watch Rooms yet. Create a public or private room.</div>';return;}
   box.innerHTML="";
@@ -178,16 +184,18 @@ async function joinPrivateByCode(){
 }
 async function openWatchRoom(room){
   if(!requireRoomLogin())return;
+  const userId=currentUser().id;
   activeWatchId=room.id;
   const {data:latest,error}=await supabase.from("watch_rooms")
     .select("id,title,video_url,is_private,created_by,invite_code").eq("id",room.id).single();
   if(error){notify(error.message);return;}
+  if(currentUser()?.id!==userId||activeWatchId!==room.id)return;
   el("watchRoomTitle").textContent=latest.title;
   el("watchRoomPanel").hidden=false;
   el("watchPlayer").src=youtubeEmbed(latest.video_url)||"";
-  const owner=latest.created_by===currentUser().id;
-  const {data:member}=await supabase.from("watch_room_members").select("role").eq("room_id",room.id).eq("user_id",currentUser().id).maybeSingle();
-  if(!currentUser()||activeWatchId!==room.id)return;
+  const owner=latest.created_by===userId;
+  const {data:member}=await supabase.from("watch_room_members").select("role").eq("room_id",room.id).eq("user_id",userId).maybeSingle();
+  if(currentUser()?.id!==userId||activeWatchId!==room.id)return;
   if(!owner&&!member){notify("You must join this Watch Room before opening it.");activeWatchId=null;el("watchRoomPanel").hidden=true;el("watchPlayer").src="";return;}
   const canControl=owner||["owner","moderator"].includes(member?.role);
   el("watchControlPanel").hidden=!canControl;
@@ -198,7 +206,7 @@ async function openWatchRoom(room){
   if(watchChannel)void supabase.removeChannel(watchChannel);
   watchChannel=null;
   await loadWatchMessages();
-  if(activeWatchId!==room.id||!currentUser())return;
+  if(activeWatchId!==room.id||currentUser()?.id!==userId)return;
   watchChannel=supabase.channel("watch-"+room.id)
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"watch_room_messages",filter:"room_id=eq."+room.id},loadWatchMessages)
     .subscribe();
@@ -260,7 +268,10 @@ document.addEventListener("DOMContentLoaded",()=>{
   document.querySelectorAll('[data-view="watch"]').forEach(b=>b.addEventListener("click",loadWatchRooms));
   supabase.auth.onAuthStateChange((_event,session)=>{
     if(!session){clearRoomSubscriptions();return;}
-    if(!el("view-link").classList.contains("active")&&!el("view-watch").classList.contains("active"))return;
-    loadLinkExperiences();loadWatchRooms();
+    setTimeout(()=>{
+      if(!currentUser())return;
+      if(!el("view-link").classList.contains("active")&&!el("view-watch").classList.contains("active"))return;
+      loadLinkExperiences();loadWatchRooms();
+    },0);
   });
 });
