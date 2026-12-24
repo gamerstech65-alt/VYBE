@@ -4,10 +4,10 @@ This checklist is the release gate for the website and Android WebView app. A gr
 
 ## Automated checks
 
-- [ ] JavaScript module syntax checks pass.
-- [ ] Inline module syntax checks pass for `index.html` and `preview/index.html`.
-- [ ] YouTube URL parser tests pass, including malicious-host and non-HTTPS cases.
-- [ ] GitHub Actions stability workflow passes on the stabilization pull request.
+- [x] JavaScript module syntax checks pass.
+- [x] Inline module syntax checks pass for `index.html` and `preview/index.html`.
+- [x] YouTube URL parser tests pass, including malicious-host and non-HTTPS cases.
+- [x] GitHub Actions stability workflow passes on the stabilization pull request.
 
 Run locally:
 
