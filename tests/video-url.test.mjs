@@ -21,6 +21,8 @@ test("rejects non-YouTube hosts and unsafe or malformed URLs", () => {
     "javascript:alert(1)",
     "https://example.com/video",
     "https://youtube.com/watch?v=short",
+    "https://youtube.com:8443/watch?v=abcdefghijk",
+    "https://user:pass@youtube.com/watch?v=abcdefghijk",
     "not a url"
   ]) assert.equal(youtubeEmbedUrl(url), null);
 });
