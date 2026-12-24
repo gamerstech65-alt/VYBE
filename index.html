@@ -876,6 +876,25 @@ button:active:not(:disabled),.btn:active{transform:scale(.96)}
 #view-profile .pf-admin[hidden]{display:none}
 #view-profile .pf-posts-title{margin:20px 6px 10px;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
 </style>
+<style id="vybe-edit-profile">
+.modal.ep{display:flex;flex-direction:column;padding:0;overflow:hidden;width:min(440px,100%);max-height:88dvh;border-radius:28px}
+.ep header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 14px;border-bottom:1px solid var(--line)}
+.ep header h2{margin:0;font-size:19px;letter-spacing:-.2px}
+.ep header .modal-close{position:static;float:none;margin:0;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.ep .ep-body{overflow:auto;padding:18px 22px 6px}
+.ep .ep-field{display:block;margin:0 0 12px;padding:10px 16px;border:1px solid var(--line);border-radius:18px;background:var(--bg);transition:border-color .2s}
+.ep .ep-field:focus-within{border-color:var(--purple)}
+.ep .ep-field>span,.ep legend{display:block;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .modal.ep .ep-field textarea[name]{display:block;width:100%;box-sizing:border-box;margin:4px 0 0;padding:2px 0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;border-radius:0;color:var(--ink);font:inherit;font-size:16px;resize:none}
+.ep .ep-count{display:block;text-align:right;font-size:11px;color:var(--muted)}
+.ep fieldset{border:0;margin:8px 0 12px;padding:0}.ep legend{padding:0;margin-bottom:8px}
+.ep .ep-choice{display:flex;align-items:center;gap:14px;margin:0 0 8px;padding:13px 16px;border:1px solid var(--line);border-radius:18px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.ep .ep-choice:has(input:checked){border-color:var(--purple);box-shadow:0 0 0 1px var(--purple)}
+.ep .ep-choice input{order:2;margin:0 0 0 auto;width:20px;height:20px;flex:none;accent-color:var(--purple)}
+.ep .ep-choice small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
+.ep footer{padding:12px 22px 18px;border-top:1px solid var(--line)}
+.ep footer button{width:100%;height:50px;border:0;border-radius:16px;background:var(--ink)!important;color:var(--card)!important;-webkit-text-fill-color:var(--card);font:inherit;font-weight:700;cursor:pointer}
+</style>
 </head>
 <body>
 <div id="vybeSplash" aria-hidden="true"><b>VYBE.</b><i></i><small>Your world. Your people.</small></div>
@@ -1682,7 +1701,16 @@ window.loadMyProfile=loadMyProfile;
 async function editMyProfile(){
  if(!requireUser())return;const {data:p}=await supabase.from('profiles').select('display_name,bio,avatar_url,is_private').eq('id',window.vybeSession.user.id).maybeSingle();
  const modal=document.createElement('div');modal.className='modal-backdrop';
- modal.innerHTML=`<form class="modal" id="editProfileForm"><button type="button" class="modal-close">×</button><h2>Edit profile</h2><div class="form-section"><h3>PROFILE</h3><label>Display name</label><input class="field" name="display_name" maxlength="60" value="${safe(p?.display_name||window.vybeUsername)}"><label>Bio</label><textarea class="field" name="bio" maxlength="250" rows="3">${safe(p?.bio||'')}</textarea></div><div class="form-section"><h3>PRIVACY</h3><fieldset style="border:0;padding:0;margin:0 0 12px"><legend>Account type</legend><label style="display:block;margin:6px 0"><input type="radio" name="privacy" value="public" ${p?.is_private?'':'checked'}> <b>Public</b> · anyone can follow you and see your posts</label><label style="display:block;margin:6px 0"><input type="radio" name="privacy" value="private" ${p?.is_private?'checked':''}> <b>Private</b> · you approve who follows you</label></fieldset><div id="followRequests"></div></div><button class="btn primary" type="submit">Save profile</button></form>`;
+ modal.innerHTML=`<form class="modal ep" id="editProfileForm"><header><h2>Edit profile</h2><button type="button" class="modal-close" aria-label="Close">×</button></header>
+<div class="ep-body">
+<label class="ep-field"><span>Display name</span><input name="display_name" maxlength="60" value="${safe(p?.display_name||window.vybeUsername)}"></label>
+<label class="ep-field"><span>Bio</span><textarea name="bio" maxlength="250" rows="3" placeholder="Tell people about you">${safe(p?.bio||'')}</textarea><small class="ep-count"></small></label>
+<fieldset><legend>Account type</legend>
+<label class="ep-choice"><input type="radio" name="privacy" value="public" ${p?.is_private?'':'checked'}><span><b>Public</b><small>Anyone can follow you and see your posts</small></span></label>
+<label class="ep-choice"><input type="radio" name="privacy" value="private" ${p?.is_private?'checked':''}><span><b>Private</b><small>You approve who follows you</small></span></label></fieldset>
+<div id="followRequests"></div></div>
+<footer><button type="submit">Save changes</button></footer></form>`;
+ const bio=modal.querySelector('textarea'),count=modal.querySelector('.ep-count'),tally=()=>count.textContent=bio.value.length+' / 250';bio.addEventListener('input',tally);tally();
  document.body.append(modal);modal.querySelector('.modal-close').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
  showFollowRequests(modal.querySelector('#followRequests'));
  modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const update={display_name:String(f.get('display_name')||'').trim(),bio:String(f.get('bio')||'').trim(),is_private:f.get('privacy')==='private'};
