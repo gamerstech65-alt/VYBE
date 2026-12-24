@@ -363,13 +363,14 @@ window.vybeUsername=null;
 let activeChatUser=null;
 let messageChannel=null;
 let notificationChannel=null;
-let feedChannel=null;
+let feedChannel=null,storyChannel=null;
 let authRefreshVersion=0;
 
 function clearRealtimeSubscriptions(){
  if(feedChannel)void supabase.removeChannel(feedChannel);
  if(notificationChannel)void supabase.removeChannel(notificationChannel);
- feedChannel=null;notificationChannel=null;
+ if(storyChannel)void supabase.removeChannel(storyChannel);
+ feedChannel=null;notificationChannel=null;storyChannel=null;
 }
 function clearAllRealtimeSubscriptions(){
  clearRealtimeSubscriptions();
@@ -699,7 +700,7 @@ async function loadChatMessages(){
  if(!activeChatUser||!window.vybeSession?.user)return;const me=window.vybeSession.user.id,other=activeChatUser.id;
  const {data,error}=await supabase.from('messages').select('id,sender_id,receiver_id,content,audio,created_at').or(`and(sender_id.eq.${me},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${me})`).order('created_at',{ascending:true}).limit(300);
  const box=$('chatMessages');if(!box||activeChatUser?.id!==other||window.vybeSession?.user?.id!==me)return;if(error){box.textContent='Could not load messages: '+error.message;return}
- box.innerHTML='';for(const m of data||[]){const bubble=document.createElement('div');bubble.className='bubble'+(m.sender_id===me?' mine':'');bubble.textContent=m.content||'Voice message';if(m.audio){const {data:audioData,error:audioError}=await supabase.storage.from('chat-voice').createSignedUrl(m.audio,3600);if(!audioError&&audioData?.signedUrl){const player=document.createElement('audio');player.className='voice-player';player.controls=true;player.preload='none';player.src=audioData.signedUrl;bubble.append(player)}else{const unavailable=document.createElement('small');unavailable.textContent='Audio unavailable';bubble.append(unavailable)}}box.append(bubble)}if(!data?.length)box.innerHTML='<div class="empty">Say hello 👋</div>';box.scrollTop=box.scrollHeight;
+ box.innerHTML='';for(const m of data||[]){const bubble=document.createElement('div');bubble.className='bubble'+(m.sender_id===me?' mine':'');bubble.textContent=m.content||'Voice message';if(m.audio){const {data:audioData,error:audioError}=await supabase.storage.from('chat-voice').createSignedUrl(m.audio,3600);if(!box.isConnected||activeChatUser?.id!==other||window.vybeSession?.user?.id!==me)return;if(!audioError&&audioData?.signedUrl){const player=document.createElement('audio');player.className='voice-player';player.controls=true;player.preload='none';player.src=audioData.signedUrl;bubble.append(player)}else{const unavailable=document.createElement('small');unavailable.textContent='Audio unavailable';bubble.append(unavailable)}}box.append(bubble)}if(!data?.length)box.innerHTML='<div class="empty">Say hello 👋</div>';box.scrollTop=box.scrollHeight;
 }
 
 async function loadNotifications(){
@@ -719,13 +720,22 @@ window.loadNotifications=loadNotifications;
  clearRealtimeSubscriptions();
  feedChannel=supabase.channel('vybe-feed-'+window.vybeSession.user.id).on('postgres_changes',{event:'*',schema:'public',table:'posts'},()=>loadFeed()).subscribe();
  notificationChannel=supabase.channel('vybe-notifications-'+window.vybeSession.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'recipient_id=eq.'+window.vybeSession.user.id},()=>loadNotifications()).subscribe();
+ storyChannel=supabase.channel('vybe-stories-'+window.vybeSession.user.id).on('postgres_changes',{event:'*',schema:'public',table:'stories'},()=>loadStories()).subscribe();
 }
 
 userSearch.addEventListener('keydown',e=>{if(e.key==='Enter')searchVYBEUsers()});
 await refreshAuth();
 supabase.auth.onAuthStateChange((_event,session)=>{
  const previousUserId=window.vybeSession?.user?.id;
- if(!session||(previousUserId&&session.user?.id!==previousUserId))clearAllRealtimeSubscriptions();
+ if(!session||(previousUserId&&session.user?.id!==previousUserId)){
+  if(activeRecorder)stopVoiceRecording(true);
+  clearAllRealtimeSubscriptions();
+  if(previousUserId&&session?.user?.id!==previousUserId){
+   $('feed').innerHTML='<div class="empty">Switching account…</div>';
+   $('storyStrip').innerHTML='<div class="empty">Loading stories…</div>';
+   $('myProfilePosts').textContent='';$('chatList').textContent='';$('notificationsList').textContent='';
+  }
+ }
  window.vybeSession=session;
  authRefreshVersion++;
  setTimeout(refreshAuth,0);
