@@ -1,0 +1,10 @@
+{
+  "name": "vybe",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --input-type=module --check < supabase.js && node --input-type=module --check < rooms.js && node --input-type=module --check < video-url.js && node scripts/validate-inline.mjs"
+  }
+}
