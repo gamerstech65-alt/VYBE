@@ -29,6 +29,10 @@ function clearRoomSubscriptions(){
   const linkPanel=el("linkRoomPanel"),watchPanel=el("watchRoomPanel");
   if(linkPanel) linkPanel.hidden=true;
   if(watchPanel) watchPanel.hidden=true;
+  for(const id of ["linkList","watchList","linkChatLog","watchChatLog","watchInviteDisplay"]){
+    const node=el(id);
+    if(node)node.textContent="";
+  }
 }
 window.vybeCleanupRooms=clearRoomSubscriptions;
 
