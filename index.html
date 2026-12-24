@@ -158,6 +158,43 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* VYBE next-pass: explicit themes, settings, navigation and accessible surfaces */
+.settings-page{overflow:hidden}
+.settings-hero{padding:25px 22px 22px;background:radial-gradient(circle at 88% 12%,#35d8d044,transparent 30%),linear-gradient(120deg,#2a1b55,#6344ad 58%,#7654e8);color:#fff}
+.settings-kicker{font-size:10px;font-weight:850;letter-spacing:.16em;opacity:.78}
+.settings-hero h2{font-size:27px;letter-spacing:-.8px;margin:9px 0 5px}
+.settings-hero p{font-size:13px;margin:0;color:#e8e0ff}
+.settings-group{padding:20px 20px 16px;border-bottom:1px solid var(--line)}
+.settings-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:13px}
+.settings-heading>span{font-size:15px;font-weight:850}
+.settings-heading small,.theme-choice small,.settings-toggle small,.settings-row small{display:block;color:var(--muted);font-size:11px;font-weight:500;margin-top:3px}
+.theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.theme-choice{min-width:0;display:grid;gap:5px;justify-items:start;text-align:left;padding:13px 11px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)}
+.theme-choice>span{font-size:21px}.theme-choice b{font-size:13px}.theme-choice[aria-pressed=true]{border-color:var(--purple);box-shadow:0 0 0 2px color-mix(in srgb,var(--purple) 18%,transparent);background:var(--surface-hover)}
+.settings-toggle,.settings-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;color:var(--ink);background:transparent;border:0;text-align:left}
+.settings-toggle b,.settings-row b{font-size:13px}.settings-toggle input{width:19px;height:19px;accent-color:var(--purple)}
+.settings-row{border-top:1px solid var(--line)}.settings-row>span:last-child{font-size:23px;color:var(--muted)}
+.settings-footer{display:flex;gap:12px;align-items:flex-start;padding:16px 20px;color:var(--muted);font-size:11px;line-height:1.5}
+.settings-footer b{color:var(--purple);letter-spacing:.08em}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="light"] body{color:var(--ink);background:var(--bg)}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#f1edfb;--muted:#aaa3bc;--line:#302a40;--bg:#0c0b14;--card:#151321;--surface:#211c30;--surface-hover:#2a2340;--purple:#a48aff;--purple2:#c1adff;--shadow:0 12px 38px rgba(0,0,0,.22)}
+:root[data-theme="dark"] body{color:var(--ink);background:var(--bg)}
+:root[data-theme="dark"] .topbar,:root[data-theme="dark"] .bottomnav{background:color-mix(in srgb,#151321 94%,transparent);border-color:var(--line)}
+:root[data-theme="dark"] .logo{color:#b6a1ff}
+:root[data-theme="dark"] .search,:root[data-theme="dark"] .field,:root[data-theme="dark"] .chat-send input,:root[data-theme="dark"] .comment-form input,:root[data-theme="dark"] .room-chat-send input{background:var(--surface);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .side-link{color:#c1b9d2}
+:root[data-theme="dark"] .side-link.active,:root[data-theme="dark"] .side-link:hover{background:#2a2340;color:#c1adff}
+:root[data-theme="dark"] .panel,:root[data-theme="dark"] .room-card{background:var(--card);border-color:var(--line)}
+:root[data-theme="dark"] .modal{background:#191625;color:var(--ink)}
+:root[data-theme="dark"] .bottomnav button{color:#b7afc9}
+:root[data-theme="dark"] .story-inner{border-color:var(--card);background:#29233a}
+:root[data-theme="dark"] .story{color:#c1b9d2}
+:root[data-theme="dark"] .room-chat-line,:root[data-theme="dark"] .bubble{background:#29233a;color:var(--ink)}
+@media(max-width:650px){.settings-hero{padding:22px 17px}.settings-group{padding:17px 16px 13px}.theme-options{gap:7px}.theme-choice{padding:11px 8px}.theme-choice small{font-size:10px}.settings-footer{padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto}}
+
 </style>
 </head>
 <body>
@@ -175,6 +212,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <button class="side-link" data-view="messages"><span class="side-icon">✉</span>Messages</button>
 <button class="side-link" data-view="link"><span class="side-icon">↗</span>VIBE LINK</button>
 <button class="side-link" data-view="watch"><span class="side-icon">▶</span>VIBE WATCH</button>
+<button class="side-link" data-view="settings"><span class="side-icon">⚙</span>Settings</button>
 <button class="side-link" data-view="profile"><span class="side-icon">◉</span>Profile</button>
 <button class="btn primary side-create" onclick="goView('create')">＋ Create post</button>
 <p style="font-size:12px;color:#999;padding:10px">Your world. Your people. Your VYBE. 💜</p>
@@ -254,18 +292,66 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <section class="view" id="view-messages"><div class="panel"><div style="padding:18px"><h2 class="section-title">Messages</h2><div id="chatList"><div class="empty">Your private conversations will appear here.</div></div><div id="chatPanel" hidden></div></div></div></section>
 
 <section class="view" id="view-profile"><div class="panel profile-page"><div class="profile-cover"></div><div class="profile-info"><div class="profile-identity"><div class="avatar" id="profileAvatar">V</div><div class="profile-identity-copy"><h2 id="profileName">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div></div></div><p id="profileBio" class="muted profile-bio">Your VYBE profile.</p><div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><span><b id="myFollowers">0</b> Followers</span><span><b id="myFollowing">0</b> Following</span></div><div class="profile-actions"><button class="btn soft" onclick="editMyProfile()">Edit profile</button></div></div><div class="profile-posts-heading">Your posts</div><div id="myProfilePosts"></div></div></section>
+<section class="view" id="view-settings">
+ <div class="panel settings-page">
+  <div class="settings-hero"><span class="settings-kicker">VYBE CONTROL CENTER</span><h2>Make VYBE yours.</h2><p>Personalise your experience, privacy and accessibility.</p></div>
+  <div class="settings-group"><div class="settings-heading"><span>Appearance</span><small>Choose how VYBE looks</small></div>
+   <div class="theme-options" role="group" aria-label="Theme preference">
+    <button type="button" data-theme-choice="light" class="theme-choice"><span>☀️</span><b>Light</b><small>Lavender Cloud</small></button>
+    <button type="button" data-theme-choice="dark" class="theme-choice"><span>🌙</span><b>Dark</b><small>Midnight Aurora</small></button>
+    <button type="button" data-theme-choice="system" class="theme-choice"><span>◐</span><b>System</b><small>Follow device</small></button>
+   </div>
+  </div>
+  <div class="settings-group"><div class="settings-heading"><span>Accessibility</span><small>Comfort and motion</small></div>
+   <label class="settings-toggle"><span><b>Reduce animations</b><small>Limit movement across the interface</small></span><input id="reduceMotionToggle" type="checkbox"></label>
+  </div>
+  <div class="settings-group"><div class="settings-heading"><span>Account & safety</span><small>Manage your VYBE experience</small></div>
+   <button class="settings-row" type="button" onclick="goView('profile')"><span><b>Profile and identity</b><small>Update your profile information</small></span><span>›</span></button>
+   <button class="settings-row" type="button" onclick="toast('Privacy controls are being connected to your account settings.')"><span><b>Privacy controls</b><small>Review visibility and interaction settings</small></span><span>›</span></button>
+  </div>
+  <div class="settings-footer"><b>VYBE</b><span>Personal settings are saved on this device. Account-wide sync will be added after the user-settings schema is verified.</span></div>
+ </div>
+</section>
 </main>
 
 <aside class="rightbox"><div class="panel"><h3 style="margin:0 0 8px">🔥 Trending on VYBE</h3><div class="trend"><small>Community</small><b>#VYBECommunity</b></div><div class="trend"><small>Photography</small><b>#Photography</b></div><div class="trend"><small>Music</small><b>#Music</b></div><div class="trend"><small>Today</small><b>#DailyThoughts</b></div></div><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Explore.</p></div></aside>
 </div>
 
-<nav class="bottomnav"><button class="active" data-view="home"><span>⌂</span>Home</button><button data-view="explore"><span>⌕</span>Explore</button><button data-view="create"><span>＋</span>Create</button><button data-view="notifications"><span>♡</span>Alerts</button><button data-view="messages"><span>✉</span>Chats</button><button data-view="link"><span>↗</span>LINK</button><button data-view="watch"><span>▶</span>WATCH</button><button data-view="profile"><span>◉</span>Profile</button></nav>
-<div class="toast" id="toast"></div>
+<nav class="bottomnav"><button class="active" data-view="home"><span>⌂</span>Home</button><button data-view="explore"><span>⌕</span>Explore</button><button data-view="create"><span>＋</span>Create</button><button data-view="notifications"><span>♡</span>Alerts</button><button data-view="messages"><span>✉</span>Chats</button><button data-view="link"><span>↗</span>LINK</button><button data-view="watch"><span>▶</span>WATCH</button><button data-view="profile"><span>◉</span>Profile</button><button data-view="settings"><span>⚙</span>Settings</button></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+
+(function(){
+ const root=document.documentElement, key='vybe.preferences.v1';
+ const defaults={theme:'system',reduceMotion:false};
+ function read(){try{return {...defaults,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{return {...defaults}}}
+ let prefs=read();
+ function apply(){
+  const dark=prefs.theme==='dark'||(prefs.theme==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  root.dataset.theme=dark?'dark':'light';
+  root.style.colorScheme=dark?'dark':'light';
+  root.classList.toggle('reduce-motion',!!prefs.reduceMotion);
+  let style=document.getElementById('vybe-reduced-motion-style');
+  if(!style){style=document.createElement('style');style.id='vybe-reduced-motion-style';document.head.append(style)}
+  style.textContent=prefs.reduceMotion?'*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}':'';
+  document.querySelectorAll('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===prefs.theme)));
+  const toggle=document.getElementById('reduceMotionToggle');if(toggle)toggle.checked=!!prefs.reduceMotion;
+ }
+ function save(){try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}apply()}
+ window.vybeSetTheme=theme=>{if(!['light','dark','system'].includes(theme))return;prefs.theme=theme;save()};
+ window.syncVYBEPreferences=apply;
+ document.addEventListener('click',event=>{const button=event.target.closest('[data-theme-choice]');if(button)window.vybeSetTheme(button.dataset.themeChoice)});
+ document.addEventListener('change',event=>{if(event.target?.id==='reduceMotionToggle'){prefs.reduceMotion=!!event.target.checked;save()}});
+ const media=window.matchMedia('(prefers-color-scheme: dark)');
+ media.addEventListener?.('change',()=>{if(prefs.theme==='system')apply()});
+ apply();
+})();
+
 function toast(message){const el=document.getElementById('toast');el.textContent=message;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',3000)}
-function goView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='messages')window.loadConversations?.();if(name==='notifications')window.loadNotifications?.();if(name==='profile')window.loadMyProfile?.()}
+function goView(name,fromHistory=false){const target=document.getElementById('view-'+name);if(!target)return;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v===target));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));if(!fromHistory){try{history.pushState({vybeView:name},'', '#'+name)}catch{}}window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(name==='messages')window.loadConversations?.();if(name==='notifications')window.loadNotifications?.();if(name==='profile')window.loadMyProfile?.();if(name==='settings')window.syncVYBEPreferences?.()}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.view)));
+window.addEventListener('popstate',event=>{const name=event.state?.vybeView||location.hash.slice(1)||'home';goView(name,true)});
 function requireLogin(){if(!window.vybeSession){toast('Please log in to use this feature.');return false}return true}
 document.getElementById('searchBox').addEventListener('keydown',e=>{if(e.key==='Enter'){if(!requireLogin())return;document.getElementById('userSearch').value=e.target.value.trim();goView('explore');window.searchVYBEUsers?.()}});
 </script>
