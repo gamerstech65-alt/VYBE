@@ -4,6 +4,9 @@ create table if not exists public.user_settings (
   user_id uuid primary key references auth.users(id) on delete cascade,
   dm_from text not null default 'everyone' check (dm_from in ('everyone','following'))
 );
+alter table public.user_settings add column if not exists prefs jsonb not null default '{}'
+  check (jsonb_typeof(prefs) = 'object' and octet_length(prefs::text) < 4000);
+alter table public.user_settings add column if not exists updated_at timestamptz not null default now();
 alter table public.user_settings enable row level security;
 revoke all on public.user_settings from anon, authenticated;
 grant select, insert, update on public.user_settings to authenticated;

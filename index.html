@@ -1373,6 +1373,7 @@ async function refreshAuth(){
  await Promise.all([loadFeed(),loadStories(),loadPeople(),loadMyProfile(),loadConversations(),loadNotifications()]);
  subscribeToUpdates();
  openSharedPost();
+ window.dispatchEvent(new Event('vybe-signed-in'));
  supabase.from('follow_requests').select('*',{count:'exact',head:true}).eq('target_id',session.user.id).then(({count})=>{if(count)toast('You have '+count+' follow request(s). Open Edit profile to answer.')});
 }
 
@@ -1661,37 +1662,7 @@ async function editMyProfile(){
 }
 window.editMyProfile=editMyProfile;
 
-async function openSettings(){
- if(!requireUser())return;const me=window.vybeSession.user.id;
- const [{data:p},{data:s,error:se}]=await Promise.all([supabase.from('profiles').select('is_private').eq('id',me).maybeSingle(),supabase.from('user_settings').select('dm_from').eq('user_id',me).maybeSingle()]);
- const flag=k=>{try{return !!localStorage.getItem(k)}catch{return false}},setFlag=(k,on)=>{try{on?localStorage.setItem(k,'1'):localStorage.removeItem(k)}catch{}};
- const row=(id,label,on)=>`<label style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin:10px 0"><span>${label}</span><input type="checkbox" id="${id}" ${on?'checked':''}></label>`;
- document.querySelector('.settings-modal')?.remove();
- const modal=document.createElement('div');modal.className='modal-backdrop settings-modal';
- modal.innerHTML=`<div class="modal"><button type="button" class="modal-close" aria-label="Close">×</button><h2>Settings</h2>
- <div class="form-section"><h3>ACCOUNT</h3><button class="btn soft" id="setEdit">Edit profile</button> <button class="btn soft" id="setSwitch">Switch account</button> <button class="btn soft" id="setLogout">Log out</button></div>
- <div class="form-section"><h3>PRIVACY</h3>${row('setPrivate','Private account',p?.is_private)}<div id="setRequests"></div>
- <label>Who can message and call me</label><select class="field" id="setDm" ${se?'disabled':''}><option value="everyone">Everyone</option><option value="following">People I follow or have messaged</option></select>
- <h3>BLOCKED ACCOUNTS</h3><div id="setBlocked" class="muted">None</div></div>
- <div class="form-section"><h3>APPEARANCE</h3>${row('setDark','Dark mode',document.documentElement.dataset.theme==='dark')}${row('setSplash','Opening animation',!flag('vybeNoSplash'))}</div>
- ${window.VybeNative?`<div class="form-section"><h3>NOTIFICATIONS</h3>${row('setPush','Message alerts on this phone',!flag('vybePushOff'))}</div>`:''}</div>`;
- document.body.append(modal);const $m=id=>modal.querySelector('#'+id),close=()=>modal.remove();
- modal.querySelector('.modal-close').onclick=close;modal.addEventListener('click',e=>{if(e.target===modal)close()});
- $m('setEdit').onclick=()=>{close();editMyProfile()};$m('setSwitch').onclick=()=>{close();openAccounts()};$m('setLogout').onclick=()=>{close();logOut()};
- $m('setPrivate').onchange=async e=>{const {error}=await supabase.from('profiles').update({is_private:e.target.checked}).eq('id',me);if(error){e.target.checked=!e.target.checked;toast('Could not save: '+error.message)}else toast('Saved.')};
- $m('setDm').value=s?.dm_from||'everyone';
- $m('setDm').onchange=async e=>{const {error}=await supabase.from('user_settings').upsert({user_id:me,dm_from:e.target.value},{onConflict:'user_id'});toast(error?'Could not save: '+error.message:'Saved.')};
- $m('setDark').onchange=e=>applyTheme(e.target.checked?'dark':'light');
- $m('setSplash').onchange=e=>setFlag('vybeNoSplash',!e.target.checked);
- if($m('setPush'))$m('setPush').onchange=async e=>{const on=e.target.checked;setFlag('vybePushOff',!on);if(on){syncVybePushToken(me);return}const token=window.VybeNative.getFcmToken?.();if(token){const {error}=await supabase.from('device_tokens').delete().eq('token',token);if(error)toast('Could not save: '+error.message)}};
- showFollowRequests($m('setRequests'));
- const {data:blocks}=await supabase.from('blocks').select('blocked_id').eq('blocker_id',me);
- if(!blocks?.length)return;
- const {data:people}=await supabase.from('profiles').select('id,username').in('id',blocks.map(b=>b.blocked_id));
- const box=$m('setBlocked');box.textContent='';
- (people||[]).forEach(person=>{const line=document.createElement('div');line.style.cssText='display:flex;justify-content:space-between;align-items:center;margin:6px 0';const name=document.createElement('b');name.textContent='@'+person.username;const b=document.createElement('button');b.className='btn soft';b.textContent='Unblock';b.onclick=async()=>{const {error}=await supabase.from('blocks').delete().eq('blocker_id',me).eq('blocked_id',person.id);if(error){toast('Could not unblock: '+error.message);return}line.remove()};line.append(name,b);box.append(line)});
-}
-window.openSettings=openSettings;
+window.openAccounts=openAccounts;window.logOut=logOut;window.showFollowRequests=showFollowRequests;window.syncVybePushToken=syncVybePushToken;window.vybeToast=toast;
 
 async function showFollowRequests(box){
  const {data:rows,error}=await supabase.from('follow_requests').select('requester_id').eq('target_id',window.vybeSession.user.id);
@@ -1931,6 +1902,7 @@ await refreshAuth();
 supabase.auth.onAuthStateChange((_event,session)=>{window.vybeSession=session;setTimeout(refreshAuth,0)});
 </script>
 <script type="module" src="calls.js?v=chat-ringtone-20261218"></script>
+<script type="module" src="settings.js"></script>
 <script type="module" src="rooms.js"></script>
 </body>
 </html>
