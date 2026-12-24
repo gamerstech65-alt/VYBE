@@ -33,10 +33,14 @@ Run `VYBE_STABILITY_HARDENING.sql` in the Supabase SQL Editor after confirming t
 
 ## Website regression checks
 
-- [ ] Verify Light, Dark, and System theme selections persist after refresh and work independently of the device theme.
+- [ ] Verify Light, Dark, and System theme selections persist after refresh and sync across signed-in devices.
 - [ ] Verify Reduce animations persists and disables non-essential transitions.
-- [ ] Verify browser Back/Forward restores the previously selected VYBE view.
-- [ ] Verify Settings is reachable from desktop sidebar and mobile navigation.
+- [ ] Verify browser Back/Forward restores the previously selected VYBE view and direct links open the right view.
+- [ ] Verify Settings and VYBE Corner are reachable from desktop sidebar and mobile navigation.
+- [ ] Verify direct-message privacy changes are saved in user_settings and enforced by vybe_can_contact.
+- [ ] Create, view, delete, and expire a text story; verify realtime updates on a second account.
+- [ ] Record and send a voice note; verify signed playback for both conversation participants and no access for other users.
+- [ ] Switch accounts while a chat or voice recording is active; verify old account data and realtime subscriptions are cleared.
 
 - [ ] Register, log in, refresh, log out, and log in again.
 - [ ] Switch between two accounts; ensure the previous account's inbox, notifications, and room chat are cleared.
@@ -64,6 +68,6 @@ Do not merge or label the app stable until automated checks pass, the Supabase m
 
 ## Next 10-task implementation pass — current status
 
-The current code pass adds the Settings view, local Light/Dark/System theme selection, a reduced-motion preference, browser history-aware view navigation, live-region toast announcements, and theme-aware LINK/WATCH room surfaces. The existing premium profile modal and authentication/session guards are retained.
+The current code pass adds account-synced Light/Dark/System and reduced-motion preferences using the existing user_settings table; a direct-message privacy selector using user_settings.dm_from; a VYBE Corner hub for LINK and WATCH; text stories with create/view/delete and realtime refresh; voice-note recording, private chat-voice uploads, and signed playback using the existing messages.audio field and Storage policies; account-switch cleanup; and browser history-aware view navigation. Existing profile UI and the prior session guards are retained.
 
-The following work remains release-gated and is not represented as complete: server-synced preferences, account switching UI, end-to-end voice-note recording/storage/playback, real Stories loading and publishing, full AI integration, and live Android/WebView validation. These require verified storage and user-settings schemas, product/backend wiring, and device testing. Do not claim these features are shipped until their checks pass.
+Still release-gated: full AI assistant integration (no configured AI service or approved API key is present in this repository), real browser/device permission tests for voice notes, cross-account RLS tests for Stories and voice audio, production website deployment verification, and Android WebView regression/build validation. Do not claim those checks pass based on static CI alone. Do not claim these features are shipped until their checks pass.
