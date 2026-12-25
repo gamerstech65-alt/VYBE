@@ -383,7 +383,7 @@ await refreshAuth();
 supabase.auth.onAuthStateChange((_event,session)=>{window.vybeSession=session;setTimeout(refreshAuth,0)});
 </script>
 <script type="module" src="rooms.js"></script>
-<script src="follow-suggestions.js"></script>
+<script type="module" src="follow-suggestions.js"></script>
 </body>
 </html>
 
