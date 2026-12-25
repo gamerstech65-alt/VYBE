@@ -518,7 +518,9 @@ button,input,textarea,select{font-size:inherit}
 /* VYBE CORNER — immersive product destination */
 body.corner-menu-open{overflow:hidden}
 body.corner-menu-open::before{content:"";position:fixed;inset:0;z-index:998;background:rgba(5,3,12,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-body.corner-menu-open .bottomnav{visibility:hidden;pointer-events:none}
+body.corner-menu-open .bottomnav{z-index:1002}
+body.corner-menu-open .bottomnav button.active:not(.bottom-corner-trigger){color:var(--muted)}
+body.corner-menu-open .bottomnav button.active:not(.bottom-corner-trigger) span{background:transparent}
 .product-menu[hidden]{display:none!important}
 .corner-panel{position:fixed!important;z-index:1001!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;width:min(920px,calc(100vw - 36px))!important;max-width:920px!important;max-height:min(850px,calc(100dvh - 48px))!important;overflow:auto!important;overscroll-behavior:contain;box-sizing:border-box!important;padding:26px!important;border:1px solid #493466!important;border-radius:30px!important;background:radial-gradient(ellipse at 85% 0%,#45206a 0%,transparent 38%),linear-gradient(145deg,#100b1b,#171022 65%,#100b1b)!important;color:#fbf7ff!important;box-shadow:0 35px 120px #000b!important;scrollbar-width:thin;scrollbar-color:#61447e transparent}
 .corner-topline{display:flex;align-items:center;gap:13px;padding:0 0 22px}
@@ -561,7 +563,7 @@ body.corner-menu-open .bottomnav{visibility:hidden;pointer-events:none}
 .corner-panel .corner-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:22px 3px 0;font-size:9px;letter-spacing:1px;color:#9c8bad}
 .corner-panel .corner-footer span:last-child{font-size:12px;color:#d5b2ff;font-weight:900}
 @media(max-width:700px){
- .corner-panel{inset:0!important;transform:none!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px)!important;border:0!important;border-radius:0!important}
+ .corner-panel{inset:0 0 var(--corner-nav-h,66px) 0!important;transform:none!important;width:100vw!important;max-width:none!important;height:auto!important;max-height:none!important;padding:calc(env(safe-area-inset-top) + 16px) 16px 24px!important;border:0!important;border-radius:0!important}
  .corner-topline{gap:10px;padding-bottom:18px}
  .corner-brand-mark{width:42px;height:42px;border-radius:14px}
  .corner-topcopy>b{font-size:12px}
@@ -590,6 +592,7 @@ body.corner-menu-open .bottomnav{visibility:hidden;pointer-events:none}
  .corner-panel .corner-card-icon{width:44px;height:44px;flex-basis:44px}
  .corner-panel .corner-card-copy>small{font-size:10px}
 }
+@media(min-width:701px){.corner-panel{top:calc((100dvh - var(--corner-nav-h,66px) - 16px)/2)!important;max-height:min(850px,calc(100dvh - var(--corner-nav-h,66px) - 48px))!important}}
 @media(prefers-reduced-motion:reduce){.corner-panel .corner-card{transition:none}}
 
 
@@ -1027,6 +1030,7 @@ document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',(
 function toggleProductMenu(force){
  const menu=document.getElementById('productMenu'),trigger=document.getElementById('productSwitcherTrigger');if(!menu||!trigger)return;
  const open=typeof force==='boolean'?force:menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open));
+ const nav=document.querySelector('.bottomnav');if(open&&nav)document.body.style.setProperty('--corner-nav-h',nav.offsetHeight+'px');
  document.body.classList.toggle('corner-menu-open',open);
 }
 function switchProduct(product){
