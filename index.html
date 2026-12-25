@@ -594,6 +594,12 @@ body.corner-menu-open .bottomnav button.active:not(.bottom-corner-trigger) span{
 }
 @media(min-width:701px){.corner-panel{top:calc((100dvh - var(--corner-nav-h,66px) - 16px)/2)!important;max-height:min(850px,calc(100dvh - var(--corner-nav-h,66px) - 48px))!important}}
 @media(min-width:651px){.bottomnav{justify-content:space-around;align-items:center}.bottomnav button{border:0;background:transparent;color:var(--muted);display:grid;justify-items:center;cursor:pointer}}
+.official-tag{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:99px;border:1px solid var(--purple);color:var(--purple);font-size:10px;font-weight:800;letter-spacing:.4px;line-height:1.4;vertical-align:middle;white-space:nowrap}
+.official-card{display:flex;align-items:center;gap:10px;padding:13px;margin-bottom:14px}
+.official-card .official-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.official-card .official-copy small{color:var(--muted);font-size:11px;line-height:1.4}
+.official-card .follow-button{flex:none}
+.official-close{flex:none;border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer;padding:4px}
 @media(prefers-reduced-motion:reduce){.corner-panel .corner-card{transition:none}}
 
 
@@ -1098,6 +1104,27 @@ function bindContactLongPress(row,person){let timer=null,held=false;const cancel
 
 
 let isAdmin=false,verified=new Set();
+const VYBE_ID='ea5eec19-4bed-4b13-8219-e06e38eca476',AUTO_FOLLOW_SINCE=Date.parse('2026-12-25T04:45:00Z');
+async function showOfficialCard(userId){
+ document.getElementById('officialCard')?.remove();
+ if(userId===VYBE_ID)return;
+ const seenKey='vybe-official-'+userId;let seen=false;try{seen=!!localStorage.getItem(seenKey)}catch{}
+ if(seen)return;
+ const {data,error}=await supabase.from('follows').select('follower_id').eq('follower_id',userId).eq('following_id',VYBE_ID).maybeSingle();
+ if(error||window.vybeSession?.user.id!==userId)return;
+ const followed=!!data;
+ if(followed&&!(Date.parse(window.vybeSession.user.created_at)>=AUTO_FOLLOW_SINCE))return;
+ document.getElementById('officialCard')?.remove();
+ const card=document.createElement('div');card.className='panel official-card';card.id='officialCard';
+ card.innerHTML='<div class="avatar">V</div><div class="official-copy"><b>VYBE</b><small></small></div><button type="button" class="follow-button" data-main></button><button type="button" class="official-close" aria-label="Dismiss">×</button>';
+ card.querySelector('small').textContent=followed?'You follow @vybe for app news. You can unfollow any time.':'Follow @vybe for app news and updates.';
+ const main=card.querySelector('[data-main]'),done=()=>{try{localStorage.setItem(seenKey,'1')}catch{}card.remove()};
+ main.textContent=followed?'View profile':'Follow';
+ main.onclick=async()=>{if(followed){done();openUserProfile(VYBE_ID);return}await toggleFollow(VYBE_ID,main);if(main.classList.contains('following'))done()};
+ card.querySelector('.official-close').onclick=done;
+ $('view-home').prepend(card);paintBadge(card.querySelector('.official-copy b'),VYBE_ID);paintAvatar(card.querySelector('.avatar'),VYBE_ID);
+}
+document.addEventListener('vybe:roles-ready',()=>{const id=window.vybeSession?.user.id;if(id)showOfficialCard(id)});
 async function loadRoles(userId){
  const [a,v]=await Promise.all([
   supabase.from('admins').select('user_id').eq('user_id',userId).maybeSingle(),
@@ -1108,9 +1135,9 @@ async function loadRoles(userId){
  document.dispatchEvent(new CustomEvent('vybe:roles-ready'));
 }
 function paintBadge(el,userId){
- if(!el)return;el.dataset.uid=userId;el.querySelector('.vbadge')?.remove();
- if(!verified.has(userId))return;
- const b=document.createElement('span');b.className='vbadge';b.textContent='✓';b.title='Verified';b.setAttribute('aria-label','Verified');el.append(b);
+ if(!el)return;el.dataset.uid=userId;el.querySelector('.vbadge')?.remove();el.querySelector('.official-tag')?.remove();
+ if(verified.has(userId)){const b=document.createElement('span');b.className='vbadge';b.textContent='✓';b.title='Verified';b.setAttribute('aria-label','Verified');el.append(b);}
+ if(userId===VYBE_ID){const t=document.createElement('span');t.className='official-tag';t.textContent='Official';el.append(t);}
 }
 async function toggleVerified(userId,button){
  const on=verified.has(userId);button.disabled=true;
