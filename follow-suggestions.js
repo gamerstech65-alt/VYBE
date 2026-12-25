@@ -1,3 +1,4 @@
+import { supabase } from './supabase.js';
 (() => {
   const style = document.createElement('style');
   style.textContent = `
@@ -37,7 +38,7 @@
     follow.className = 'follow-button';
     follow.textContent = 'Follow';
     follow.addEventListener('click', async () => {
-      if (!window.vybeSession?.user?.id) { if (typeof toast === 'function') toast('Log in to follow people.'); return; }
+      if (!window.vybeSession?.user?.id) { if (typeof window.toast === 'function') window.toast('Log in to follow people.'); return; }
       follow.disabled = true;
       const { error } = await supabase.from('follows').insert({
         follower_id: window.vybeSession.user.id,
@@ -48,14 +49,14 @@
           dismissed.add(profile.id);
           card.remove();
         } else {
-          if (typeof toast === 'function') toast('Could not follow this member: ' + error.message);
+          if (typeof toast === 'function') window.toast('Could not follow this member: ' + error.message);
           follow.disabled = false;
         }
         return;
       }
       follow.textContent = 'Following';
       follow.classList.add('following');
-      if (typeof toast === 'function') toast('You are now following @' + profile.username + ' 💜');
+      if (typeof toast === 'function') window.toast('You are now following @' + profile.username + ' 💜');
       setTimeout(() => { dismissed.add(profile.id); card.remove(); }, 650);
     });
     card.append(avatar, name, handle, bio, follow);
