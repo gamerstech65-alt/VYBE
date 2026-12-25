@@ -505,7 +505,7 @@ button,input,textarea,select{font-size:inherit}
 .sidebar .side-link .unread-count[hidden],.bottomnav button .unread-count[hidden]{display:none}
 
 /* VYBE Corner lives in the bottom navigation */
-.bottom-corner-wrap{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;flex:1}
+.bottom-corner-wrap{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;flex:1;max-width:76px}
 .bottomnav .bottom-corner-trigger{width:auto;height:auto;min-height:44px;border:0;border-radius:10px;background:transparent;color:#6d6878;display:grid;gap:3px;justify-items:center;padding:2px 4px;font-size:11px;font-weight:700}
 .bottomnav .bottom-corner-trigger svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8}
 .bottomnav .bottom-corner-trigger span{font-size:11px;width:auto;height:auto}
@@ -593,6 +593,7 @@ body.corner-menu-open .bottomnav button.active:not(.bottom-corner-trigger) span{
  .corner-panel .corner-card-copy>small{font-size:10px}
 }
 @media(min-width:701px){.corner-panel{top:calc((100dvh - var(--corner-nav-h,66px) - 16px)/2)!important;max-height:min(850px,calc(100dvh - var(--corner-nav-h,66px) - 48px))!important}}
+@media(min-width:651px){.bottomnav{justify-content:space-around;align-items:center}.bottomnav button{border:0;background:transparent;color:var(--muted);display:grid;justify-items:center;cursor:pointer}}
 @media(prefers-reduced-motion:reduce){.corner-panel .corner-card{transition:none}}
 
 
