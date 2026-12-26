@@ -904,6 +904,19 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
 .ep .ep-choice small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
 .ep footer{padding:12px 22px 18px;border-top:1px solid var(--line)}
 .ep footer button{width:100%;height:50px;border:0;border-radius:16px;background:var(--ink)!important;color:var(--card)!important;-webkit-text-fill-color:var(--card);font:inherit;font-weight:700;cursor:pointer}
+
+/* Suggested people */
+.sg-head{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 0}.sg-head .strip-title{padding:0;margin:0}
+.sg-list{display:flex;gap:10px;overflow-x:auto;padding:12px 14px 16px;scroll-snap-type:x proximity;scroll-padding-inline:14px}
+.sg-card{position:relative;flex:0 0 158px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 12px 12px;border-radius:18px;background:color-mix(in srgb,var(--purple) 7%,transparent);scroll-snap-align:start;cursor:pointer}
+.sg-card .avatar{width:64px;height:64px;font-size:22px;margin-bottom:10px}
+.sg-card b,.sg-card small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-card b{color:var(--ink);font-size:14px}.sg-card small{color:var(--muted);font-size:12px}
+.sg-bio,.sg-why{font-size:11px;line-height:1.35;color:var(--muted);margin-top:6px;height:30px;overflow:hidden;overflow-wrap:anywhere}
+.sg-why{color:var(--purple);height:auto;min-height:15px;margin-bottom:10px}
+.sg-card .follow-button{width:100%;margin-top:auto;min-width:0}
+.sg-x{position:absolute;top:6px;right:6px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:18px;line-height:1}
+.sg-empty{padding:4px 4px 2px;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -936,6 +949,7 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
 <div class="panel" id="storiesPanel" hidden><div class="strip-title">Stories</div><div class="stories" id="storyStrip"></div></div>
 <div class="panel" id="peoplePanel" hidden><div class="strip-title">Tap to message</div><div class="stories" id="peopleStrip"></div></div>
 <div class="panel composer-panel"><div class="compose"><div class="compose-row"><div class="avatar" id="composeAvatar">V</div><textarea id="postText" placeholder="What's happening in your world?"></textarea></div><div class="photo-row" data-preview="postText"></div><div class="compose-bottom"><div class="compose-tools"><button type="button" class="photo-btn" data-for="postText" hidden>📷 Photo</button></div><button class="btn primary" onclick="createPost('postText')">Post</button></div></div></div>
+<div class="panel sg-panel" id="suggestPanel" hidden><div class="sg-head"><div class="strip-title">Suggested for you</div><button type="button" class="small-btn" id="suggestRefresh">Refresh</button></div><div class="sg-list" id="suggestList"></div></div>
 <div class="panel"><div class="feed-tabs"><button class="feed-tab on" data-feed="all">For you</button><button class="feed-tab" data-feed="following">Following</button></div><div id="feed"><div class="empty">Loading your feed...</div></div></div>
 </section>
 
@@ -1450,13 +1464,67 @@ async function refreshAuth(){
  paintAvatar($('bottomProfileAvatar'),session.user.id);
  paintAvatar($('profileAvatar'),session.user.id);paintAvatar($('composeAvatar'),session.user.id);
  await Promise.all([loadAvatars(),refreshProfileCounts(session.user.id),loadRoles(session.user.id),detectPhotos()]);
- await Promise.all([loadFeed(),loadStories(),loadPeople(),loadMyProfile(),loadConversations(),loadNotifications()]);
+ await Promise.all([loadFeed(),loadStories(),loadPeople(),loadSuggestions(),loadMyProfile(),loadConversations(),loadNotifications()]);
  subscribeToUpdates();
  openSharedPost();
  window.dispatchEvent(new Event('vybe-signed-in'));
  supabase.from('follow_requests').select('*',{count:'exact',head:true}).eq('target_id',session.user.id).then(({count})=>{if(count)toast('You have '+count+' follow request(s). Open Edit profile to answer.')});
 }
 
+// Suggested people: ranked by mutual follows, then people who follow you, then newest members.
+const SUGGEST_PAGE=8;
+let suggestions=[],suggestOffset=0;
+const dismissKey=me=>'vybe-dismissed-suggestions-'+me;
+function readDismissed(me){try{return new Set(JSON.parse(localStorage.getItem(dismissKey(me))||'[]'))}catch{return new Set()}}
+async function loadSuggestions(){
+ const me=window.vybeSession?.user.id,panel=$('suggestPanel');if(!me)return;
+ const [mine,followers,blocked]=await Promise.all([
+  supabase.from('follows').select('following_id').eq('follower_id',me).limit(1000),
+  supabase.from('follows').select('follower_id').eq('following_id',me).limit(1000),
+  supabase.from('blocks').select('blocked_id').eq('blocker_id',me),
+  loadRequested()
+ ]);
+ // Without the follow and block lists we could suggest someone who must stay hidden.
+ if(mine.error||blocked.error){panel.hidden=true;return}
+ const following=(mine.data||[]).map(r=>r.following_id);
+ const skip=new Set([me,...following,...(blocked.data||[]).map(r=>r.blocked_id),...requested,...readDismissed(me)]);
+ const [second,people]=await Promise.all([
+  following.length?supabase.from('follows').select('follower_id,following_id').in('follower_id',following.slice(0,200)).limit(1000):{data:[]},
+  supabase.from('profiles').select('id,username,display_name,bio').order('created_at',{ascending:false}).limit(500)
+ ]);
+ if(window.vybeSession?.user.id!==me)return;
+ if(people.error){panel.hidden=true;return}
+ const mutual=new Map();(second.data||[]).forEach(r=>{if(!mutual.has(r.following_id))mutual.set(r.following_id,[]);mutual.get(r.following_id).push(r.follower_id)});
+ const names=new Map((people.data||[]).map(p=>[p.id,p.username])),followsMe=new Set((followers.data||[]).map(r=>r.follower_id));
+ suggestions=(people.data||[]).filter(p=>!skip.has(p.id)).map(p=>{
+  const via=mutual.get(p.id)||[],first=names.get(via[0]);
+  const why=via.length?(first?'Followed by @'+first+(via.length>1?' +'+(via.length-1):''):via.length+' mutual follower'+(via.length>1?'s':'')):followsMe.has(p.id)?'Follows you':'';
+  return {...p,why,score:via.length*10+(followsMe.has(p.id)?5:0)};
+ }).sort((a,b)=>b.score-a.score);
+ suggestOffset=0;drawSuggestions();
+}
+function drawSuggestions(){
+ const panel=$('suggestPanel'),list=$('suggestList');panel.hidden=false;list.innerHTML='';
+ $('suggestRefresh').hidden=suggestions.length<=SUGGEST_PAGE;
+ if(!suggestions.length){const e=document.createElement('div');e.className='sg-empty';e.textContent='No new suggestions right now. Check back later.';list.append(e);return}
+ if(suggestOffset>=suggestions.length)suggestOffset=0;
+ suggestions.slice(suggestOffset,suggestOffset+SUGGEST_PAGE).forEach(p=>list.append(suggestCard(p)));
+ list.scrollLeft=0;
+}
+function suggestCard(p){
+ const card=document.createElement('article');card.className='sg-card';
+ const add=(tag,cls,text)=>{const el=document.createElement(tag);el.className=cls;el.textContent=text;card.append(el);return el};
+ const x=add('button','sg-x','×');x.type='button';x.setAttribute('aria-label','Dismiss @'+p.username);
+ paintAvatar(add('div','avatar',avatarText(p.username)),p.id);
+ paintBadge(add('b','',p.display_name||p.username),p.id);
+ add('small','','@'+p.username);add('div','sg-bio',p.bio||'');add('div','sg-why',p.why);
+ const follow=add('button','follow-button','Follow');follow.type='button';
+ follow.onclick=e=>{e.stopPropagation();toggleFollow(p.id,follow)};
+ x.onclick=e=>{e.stopPropagation();const me=window.vybeSession.user.id,set=readDismissed(me);set.add(p.id);try{localStorage.setItem(dismissKey(me),JSON.stringify([...set].slice(-500)))}catch{}suggestions=suggestions.filter(s=>s.id!==p.id);drawSuggestions()};
+ card.onclick=()=>openUserProfile(p.id);
+ return card;
+}
+$('suggestRefresh').onclick=()=>{suggestOffset+=SUGGEST_PAGE;drawSuggestions()};
 let requested=new Set();
 async function loadRequested(){const {data}=await supabase.from('follow_requests').select('target_id').eq('requester_id',window.vybeSession.user.id);requested=new Set((data||[]).map(r=>r.target_id))}
 function makeUserCard(profile,isFollowing){
