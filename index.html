@@ -92,13 +92,12 @@ body.chat-open #chatList{display:none}
 .chat-send{border:0;padding:10px 12px 14px;align-items:center}
 .chat-send input{border:0;background:#fff;border-radius:26px;padding:14px 18px;box-shadow:0 6px 24px #4d2a8814}
 .chat-send .btn{width:48px;height:48px;border-radius:50%;padding:0;font-size:20px;flex:none}
-@media(max-width:650px){
+@media all{
  body.chat-open :is(.topbar,.bottomnav){display:none}
  body.chat-open #view-messages.active #chatPanel:not([hidden]){position:fixed;inset:0;z-index:9999;display:block;background:var(--bg);overflow:hidden}
  body.chat-open #view-messages.active{animation:none}
  body.chat-open #view-messages .chat-window{height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;border-radius:0;display:flex;flex-direction:column;background:var(--bg)}
  body.chat-open #view-messages .chat-messages{flex:1;min-height:0;overflow-y:auto}
- #view-messages{padding-bottom:75px}
 }
 .own-actions{display:flex;gap:8px;margin-left:auto}.own-actions button,.reply-btn{border:0;background:transparent;color:var(--muted);font-size:12px;padding:6px}
 .comment-row.reply{margin-left:22px;padding-left:10px;border-left:2px solid var(--line)}
@@ -256,7 +255,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-off
 
 
 /* VYBE mobile DM overlay sizing fix */
-@media(max-width:650px){
+@media all{
  body.chat-open :is(.topbar,.bottomnav){display:none!important}
  body.chat-open #chatPanel:not([hidden]){
   position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;
@@ -278,7 +277,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-off
 
 
 /* Chat is mounted at body level to escape view/container clipping */
-@media(max-width:650px){
+@media all{
  body.chat-open #chatPanel:not([hidden]){
   position:fixed!important;inset:0!important;width:100vw!important;
   height:100vh!important;height:100dvh!important;max-height:none!important;
@@ -332,7 +331,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-off
 [data-theme=dark] #chatPanel .chat-send input{background:#1a122b;border-color:#38294f;color:#f4efff}
 [data-theme=dark] #chatPanel .quick button{background:#1a122b;border-color:#38294f}
 [data-theme=dark] #chatPanel .compose-mode{background:#211638;border-color:#4a326d;color:#d6c4ff}
-@media(max-width:650px){
+@media all{
  body.chat-open #chatPanel .chat-top{padding-top:max(15px,env(safe-area-inset-top));min-height:68px}
  body.chat-open #chatPanel .chat-messages{padding:17px 13px 22px}
  body.chat-open #chatPanel .chat-send{padding-bottom:max(14px,env(safe-area-inset-bottom))}
@@ -994,6 +993,35 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
 .st-seenin .st-row{align-items:center;justify-content:flex-start;border:0;background:#181a2f;border-radius:18px;padding:12px;margin-top:10px}.st-seenin .st-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.st-seenin small,.st-seenin p{color:#a7a3c2}
 @media(max-height:640px){.se button{min-height:36px}.se-screen{gap:5px}}
 @media(prefers-reduced-motion:reduce){.se,.st-shared{animation:none}}
+
+/* Tablets */
+.side-corner{display:none}
+/* Upright tablets: one column and one navigation bar, using the width. */
+@media(min-width:651px) and (max-width:999px){
+ .layout{display:block;max-width:720px;margin:18px auto;padding:0 16px 110px}
+ .sidebar,.rightbox{display:none}
+ .bottomnav{width:min(560px,calc(100vw - 48px))}
+ #storyStrip{gap:18px;padding:18px}#storyStrip .story{flex-basis:84px;width:84px}#storyStrip .story-ring{width:76px;height:76px}.st-plus{top:54px;right:2px}
+ .sg-card{flex-basis:184px}
+ .post-text{font-size:16px}
+}
+/* Wide touch screens (landscape tablets): sidebar only, with Corner inside it. */
+@media(min-width:1000px) and (max-width:1400px) and (pointer:coarse){
+ .layout{max-width:1200px;grid-template-columns:220px minmax(0,1fr);padding:0 18px 24px}
+ .rightbox,.bottomnav{display:none}
+ .layout>main{width:100%;max-width:760px;justify-self:center}
+ .sidebar{max-height:calc(100dvh - 84px);overflow-y:auto;scrollbar-width:none}
+ .side-corner{display:flex}
+}
+@media(min-width:651px){
+ #discoverHome:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:15px;align-items:start}
+ #discoverHome>.panel{grid-column:1/-1;min-width:0}
+ #discoverHome>#dcPopularPanel,#discoverHome>#dcNewPanel{grid-column:auto}
+ #discoverHome:has(>#dcPopularPanel[hidden])>#dcNewPanel,#discoverHome:has(>#dcNewPanel[hidden])>#dcPopularPanel{grid-column:1/-1}
+}
+@media(min-width:651px) and (min-height:800px){.story-stage,.se-screen,.st-seenin{max-width:600px}.story-body{font-size:34px}.se button{min-height:48px;font-size:15px}}
+@media(max-width:650px){#view-messages{padding-bottom:75px}}
+@media(min-width:1000px){body.chat-open #chatPanel .chat-window{max-width:760px;margin:0 auto!important;border-inline:1px solid var(--line)}}
 </style>
 </head>
 <body>
@@ -1016,6 +1044,7 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
 <button class="side-link" data-view="watch"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span>VYBE WATCH</button>
 <small class="side-label">YOU</small>
 <button class="side-link" data-view="profile"><span class="side-icon profile-nav-avatar" id="sideProfileAvatar">◉</span>Profile</button>
+<button type="button" class="side-link side-corner" onclick="event.stopPropagation();toggleProductMenu(true)"><span class="side-icon">✦</span>VYBE Corner</button>
 <button class="side-link" onclick="openSettings()"><span class="side-icon">⚙️</span>Settings</button>
 <button class="btn primary side-create" onclick="goView('create')">＋ Create post</button>
 <p style="font-size:12px;color:#999;padding:10px">Your world. Your people. Your VYBE. 💜</p>
@@ -1109,7 +1138,7 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
 </div></div><div class="pf-posts-title">Posts</div><div id="myProfilePosts"></div></section>
 </main>
 
-<aside class="rightbox"><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Explore.</p></div></aside>
+<aside class="rightbox"><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Discover.</p></div></aside>
 </div>
 
 <nav class="bottomnav"><button class="active" data-view="home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button><button data-view="messages" aria-label="Messages"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M7 11h10M7 14h6"/></svg></span>Messages</button><button data-view="create"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Create</button><div class="product-switcher-wrap bottom-corner-wrap"><button class="product-switcher-trigger bottom-corner-trigger" id="productSwitcherTrigger" type="button" aria-label="Open VYBE Corner" aria-expanded="false" onclick="toggleProductMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>VYBE Corner</span></button><div class="product-menu corner-panel" id="productMenu" hidden aria-label="VYBE Corner">
