@@ -1033,6 +1033,12 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
 .video-btn{margin-left:6px}.video-row:empty{display:none}.video-pick{position:relative;margin-top:8px}.video-pick video{width:100%;max-height:260px;border-radius:12px;background:#000}.video-pick button{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:#000b;color:#fff;font-size:18px}
 .post-video{display:block;width:100%;max-height:480px;aspect-ratio:4/5;object-fit:contain;background:#000;border-radius:14px;margin:8px 0}
 .video-btn{border:0;background:transparent;color:var(--purple);font-weight:750;padding:8px 0}
+.clips-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px}.clips-head h2{margin:0}
+/* Five equal slots, so both "VYBE" labels fit on narrow phones. */
+@media(max-width:650px){html body .bottomnav{padding-inline:2px;gap:0;justify-content:space-between}
+ html body .bottomnav>button,html body .bottomnav>.bottom-corner-wrap{flex:1 1 0;width:0;min-width:0;max-width:none;margin:0;padding-inline:0;white-space:nowrap}
+ html body .bottomnav .bottom-corner-trigger{width:100%;min-width:0;padding-inline:0}
+ html body .bottomnav button,html body .bottomnav .bottom-corner-trigger span{font-size:10px;letter-spacing:0}}
 </style>
 </head>
 <body>
@@ -1046,6 +1052,7 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
 <aside class="sidebar">
 <small class="side-label">DISCOVER</small>
 <button class="side-link active" data-view="home"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button>
+<button class="side-link" data-view="clips"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="m10 9 5 3-5 3z"/></svg></span>VYBE Clips</button>
 <button class="side-link" data-view="explore"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m16.5 16.5 4 4"/></svg></span>Discover</button>
 <small class="side-label">ACTIVITY</small>
 <button class="side-link" data-view="notifications"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span>Notifications</button>
@@ -1133,7 +1140,7 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
  </div>
 </section>
 
-<section class="view" id="view-clips"><div class="panel clips-intro"><div class="clips-mark">▶</div><p class="clips-kicker">A NEW WAY TO VYBE</p><h2 class="section-title">VYBE CLIPS</h2><p class="muted">Short videos. Fresh perspectives. Your next favourite creator.</p><div class="clips-status">THE CLIPS EXPERIENCE IS IN DEVELOPMENT</div><p class="muted clips-note">The next step is connecting video uploads, playback, likes, comments and creator profiles to VYBE's backend. Your existing posts, messages, LINK and WATCH stay separate and unchanged.</p></div></section>
+<section class="view" id="view-clips"><div class="panel clips-head"><h2 class="section-title">VYBE Clips</h2><button type="button" class="btn primary" id="clipsAdd">＋ Add video</button></div><div id="clipsFeed"></div></section>
 
 <section class="view" id="view-create"><div class="panel" style="padding:18px"><h2 class="section-title">Create a post</h2><textarea id="createText" class="field" placeholder="Share what's on your mind..." style="min-height:150px"></textarea><div><button type="button" class="photo-btn" data-for="createText" hidden>📷 Add photos</button> <button type="button" class="video-btn" data-for="createText" hidden>🎬 Add video</button></div><div class="photo-row" data-preview="createText"></div><div class="video-row" data-video="createText"></div><button class="btn primary" style="margin-top:12px" onclick="createPost('createText')">Publish</button></div></section>
 
@@ -1153,7 +1160,7 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
 <aside class="rightbox"><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Discover.</p></div></aside>
 </div>
 
-<nav class="bottomnav"><button class="active" data-view="home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button><button data-view="messages" aria-label="Messages"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M7 11h10M7 14h6"/></svg></span>Messages</button><button data-view="create"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Create</button><div class="product-switcher-wrap bottom-corner-wrap"><button class="product-switcher-trigger bottom-corner-trigger" id="productSwitcherTrigger" type="button" aria-label="Open VYBE Corner" aria-expanded="false" onclick="toggleProductMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>VYBE Corner</span></button><div class="product-menu corner-panel" id="productMenu" hidden aria-label="VYBE Corner">
+<nav class="bottomnav"><button class="active" data-view="home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button><button data-view="clips" aria-label="VYBE Clips"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="m10 9 5 3-5 3z"/></svg></span>VYBE Clips</button><button data-view="create"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Create</button><button data-view="messages" aria-label="Messages"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M7 11h10M7 14h6"/></svg></span>Messages</button><div class="product-switcher-wrap bottom-corner-wrap"><button class="product-switcher-trigger bottom-corner-trigger" id="productSwitcherTrigger" type="button" aria-label="Open VYBE Corner" aria-expanded="false" onclick="toggleProductMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>VYBE Corner</span></button><div class="product-menu corner-panel" id="productMenu" hidden aria-label="VYBE Corner">
  <div class="corner-topline"><span class="corner-brand-mark">V</span><span class="corner-topcopy"><b>THE VYBE UNIVERSE</b><small>One world. Different ways to connect.</small></span><span class="corner-space-count">04 SPACES</span><button type="button" class="corner-close" aria-label="Close VYBE Corner" onclick="toggleProductMenu(false)">×</button></div>
  <div class="corner-hero"><div class="corner-kicker"><span class="corner-live-dot"></span> ENTER YOUR NEXT EXPERIENCE</div><b>Find your next <em>vibe.</em></b><p>Meet your people, discover shared interests and experience more together.</p><div class="corner-orbit corner-orbit-one"></div><div class="corner-orbit corner-orbit-two"></div></div>
  <div class="corner-section-label"><span>CHOOSE YOUR SPACE</span><span>YOUR WORLD STARTS HERE</span></div>
@@ -1172,7 +1179,7 @@ function applyTheme(t){document.documentElement.dataset.theme=t;const b=document
 let savedTheme='dark';try{savedTheme=localStorage.getItem('vybeTheme')||'dark'}catch{}
 applyTheme(savedTheme);
 function toast(message){const el=document.getElementById('toast');el.textContent=message;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',3000)}
-function goView(name){document.querySelectorAll('video.post-video').forEach(m=>m.pause());if(document.body.classList.contains('corner-menu-open'))toggleProductMenu(false);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='messages')window.loadConversations?.();if(name==='notifications')window.loadNotifications?.();if(name==='profile')window.loadMyProfile?.();if(name==='explore')window.loadDiscover?.()}
+function goView(name){document.querySelectorAll('video.post-video').forEach(m=>m.pause());if(document.body.classList.contains('corner-menu-open'))toggleProductMenu(false);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='messages')window.loadConversations?.();if(name==='notifications')window.loadNotifications?.();if(name==='profile')window.loadMyProfile?.();if(name==='explore')window.loadDiscover?.();if(name==='clips')window.loadClips?.()}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.view)));
 /* Keep the Corner overlay outside the fixed bottom navigation so mobile browsers cannot clip it. */
 (function(){const menu=document.getElementById('productMenu');if(menu&&menu.parentElement!==document.body)document.body.appendChild(menu)})();
@@ -2067,6 +2074,27 @@ async function openUserProfile(userId){
  posts.forEach(post=>postsBox.appendChild(renderPost(post,{username:p.username,display_name:p.display_name})));
 }
 
+let clipsRun=0;
+// In Clips, the video on screen starts by itself, muted. Sound is one tap on the player.
+const clipPlayer=new IntersectionObserver(list=>list.forEach(x=>{const m=x.target;m.dataset.seen=x.intersectionRatio>=.6?'1':'';if(!m.dataset.seen){m.pause();return}playClip(m)}),{threshold:[0,.6]});
+function playClip(m){if(m.dataset.seen&&m.src&&$('view-clips').classList.contains('active'))m.play().catch(()=>{})}
+async function loadClips(){
+ if(!requireUser())return;const run=++clipsRun,box=$('clipsFeed'),note=t=>{box.innerHTML='<div class="empty"></div>';box.firstChild.textContent=t};
+ if(!box.querySelector('.post'))note('Loading videos…');
+ if(!videosSupported)await detectPhotos();
+ const [{data,error},blocked]=await Promise.all([supabase.from('posts').select(postCols()).not('video','is',null).order('created_at',{ascending:false}).limit(30),blockedIds()]);
+ if(run!==clipsRun)return;
+ if(error){note('Videos did not load. Open this tab again to retry.');return}
+ const posts=(data||[]).filter(p=>!blocked.has(p.user_id));
+ if(!posts.length){note('No videos yet. Be the first to share one! 🎬');return}
+ const {data:profiles}=await supabase.from('profiles').select('id,username,display_name').in('id',[...new Set(posts.map(p=>p.user_id))]);
+ if(run!==clipsRun)return;
+ const map=new Map((profiles||[]).map(p=>[p.id,p]));
+ box.innerHTML='';posts.forEach(p=>box.append(renderPost(p,map.get(p.user_id)||{username:'member'})));
+ clipPlayer.disconnect();box.querySelectorAll('video.post-video').forEach(m=>{m.muted=true;m.loop=true;m.addEventListener('loadeddata',()=>playClip(m));clipPlayer.observe(m)});
+}
+window.loadClips=loadClips;
+$('clipsAdd').onclick=()=>{goView('create');document.querySelector('.video-btn[data-for="createText"]').click()};
 async function loadFeed(){
  if(!requireUser())return;
  const mode=feedMode;let query=supabase.from('posts').select(postCols());
