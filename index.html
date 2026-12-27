@@ -1030,6 +1030,9 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
 .hl-name{font-size:12px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hl-hint{font-size:12px;margin:0;text-align:left}
 .hl-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.hl-pick button,.hl-form button{border:0;border-radius:22px;background:#181a2f;color:#fff;min-height:42px;padding:0 16px;font-weight:700}
 .hl-form{display:flex;gap:8px;margin-top:14px}.hl-form input{flex:1;min-width:0;border:1px solid #ffffff30;border-radius:22px;background:#12142a;color:#fff;padding:12px 16px}.hl-form button{background:#7c3aed}
+.video-btn{margin-left:6px}.video-row:empty{display:none}.video-pick{position:relative;margin-top:8px}.video-pick video{width:100%;max-height:260px;border-radius:12px;background:#000}.video-pick button{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:#000b;color:#fff;font-size:18px}
+.post-video{display:block;width:100%;max-height:480px;aspect-ratio:4/5;object-fit:contain;background:#000;border-radius:14px;margin:8px 0}
+.video-btn{border:0;background:transparent;color:var(--purple);font-weight:750;padding:8px 0}
 </style>
 </head>
 <body>
@@ -1062,7 +1065,7 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
 <section class="view active" id="view-home">
 <div class="panel" id="storiesPanel" hidden><div class="strip-title">Stories</div><div class="stories" id="storyStrip"></div></div>
 <div class="panel" id="peoplePanel" hidden><div class="strip-title">Tap to message</div><div class="stories" id="peopleStrip"></div></div>
-<div class="panel composer-panel"><div class="compose"><div class="compose-row"><div class="avatar" id="composeAvatar">V</div><textarea id="postText" placeholder="What's happening in your world?"></textarea></div><div class="photo-row" data-preview="postText"></div><div class="compose-bottom"><div class="compose-tools"><button type="button" class="photo-btn" data-for="postText" hidden>📷 Photo</button></div><button class="btn primary" onclick="createPost('postText')">Post</button></div></div></div>
+<div class="panel composer-panel"><div class="compose"><div class="compose-row"><div class="avatar" id="composeAvatar">V</div><textarea id="postText" placeholder="What's happening in your world?"></textarea></div><div class="photo-row" data-preview="postText"></div><div class="video-row" data-video="postText"></div><div class="compose-bottom"><div class="compose-tools"><button type="button" class="photo-btn" data-for="postText" hidden>📷 Photo</button><button type="button" class="video-btn" data-for="postText" hidden>🎬 Video</button></div><button class="btn primary" onclick="createPost('postText')">Post</button></div></div></div>
 <div class="panel sg-panel" id="suggestPanel" hidden><div class="sg-head"><div class="strip-title">Suggested for you</div><button type="button" class="small-btn" id="suggestRefresh">Refresh</button></div><div class="sg-list" id="suggestList"></div></div>
 <div class="panel"><div class="feed-tabs"><button class="feed-tab on" data-feed="all">For you</button><button class="feed-tab" data-feed="following">Following</button></div><div id="feed"><div class="empty">Loading your feed...</div></div></div>
 </section>
@@ -1132,7 +1135,7 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
 
 <section class="view" id="view-clips"><div class="panel clips-intro"><div class="clips-mark">▶</div><p class="clips-kicker">A NEW WAY TO VYBE</p><h2 class="section-title">VYBE CLIPS</h2><p class="muted">Short videos. Fresh perspectives. Your next favourite creator.</p><div class="clips-status">THE CLIPS EXPERIENCE IS IN DEVELOPMENT</div><p class="muted clips-note">The next step is connecting video uploads, playback, likes, comments and creator profiles to VYBE's backend. Your existing posts, messages, LINK and WATCH stay separate and unchanged.</p></div></section>
 
-<section class="view" id="view-create"><div class="panel" style="padding:18px"><h2 class="section-title">Create a post</h2><textarea id="createText" class="field" placeholder="Share what's on your mind..." style="min-height:150px"></textarea><div><button type="button" class="photo-btn" data-for="createText" hidden>📷 Add photos</button></div><div class="photo-row" data-preview="createText"></div><button class="btn primary" style="margin-top:12px" onclick="createPost('createText')">Publish</button></div></section>
+<section class="view" id="view-create"><div class="panel" style="padding:18px"><h2 class="section-title">Create a post</h2><textarea id="createText" class="field" placeholder="Share what's on your mind..." style="min-height:150px"></textarea><div><button type="button" class="photo-btn" data-for="createText" hidden>📷 Add photos</button> <button type="button" class="video-btn" data-for="createText" hidden>🎬 Add video</button></div><div class="photo-row" data-preview="createText"></div><div class="video-row" data-video="createText"></div><button class="btn primary" style="margin-top:12px" onclick="createPost('createText')">Publish</button></div></section>
 
 <section class="view" id="view-notifications"><div class="panel"><div style="padding:18px"><h2 class="section-title">Notifications</h2><div id="notificationsList"><div class="empty">Log in to see your notifications.</div></div></div></div></section>
 
@@ -1169,7 +1172,7 @@ function applyTheme(t){document.documentElement.dataset.theme=t;const b=document
 let savedTheme='dark';try{savedTheme=localStorage.getItem('vybeTheme')||'dark'}catch{}
 applyTheme(savedTheme);
 function toast(message){const el=document.getElementById('toast');el.textContent=message;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',3000)}
-function goView(name){if(document.body.classList.contains('corner-menu-open'))toggleProductMenu(false);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='messages')window.loadConversations?.();if(name==='notifications')window.loadNotifications?.();if(name==='profile')window.loadMyProfile?.();if(name==='explore')window.loadDiscover?.()}
+function goView(name){document.querySelectorAll('video.post-video').forEach(m=>m.pause());if(document.body.classList.contains('corner-menu-open'))toggleProductMenu(false);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='messages')window.loadConversations?.();if(name==='notifications')window.loadNotifications?.();if(name==='profile')window.loadMyProfile?.();if(name==='explore')window.loadDiscover?.()}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.view)));
 /* Keep the Corner overlay outside the fixed bottom navigation so mobile browsers cannot clip it. */
 (function(){const menu=document.getElementById('productMenu');if(menu&&menu.parentElement!==document.body)document.body.appendChild(menu)})();
@@ -1656,14 +1659,45 @@ function pickDmPhoto(){
  const input=document.createElement('input');input.type='file';input.accept='image/*';
  input.onchange=()=>{const f=input.files[0];if(f&&f.type.startsWith('image/'))setDmPhoto(f)};input.click();
 }
-function postCols(){return 'id,user_id,content,created_at'+(photosSupported?',images':'')}
+function postCols(){return 'id,user_id,content,created_at'+(photosSupported?',images':'')+(videosSupported?',video':'')}
 async function detectPhotos(){
  const {error}=await supabase.from('posts').select('images').limit(1);
  dmPhotosSupported=!(await supabase.from('messages').select('image').limit(1)).error;
  dmVoiceSupported=!!(window.MediaRecorder&&navigator.mediaDevices?.getUserMedia)&&!(await supabase.from('messages').select('audio').limit(1)).error;
+ videosSupported=!(await supabase.from('posts').select('video').limit(1)).error;document.querySelectorAll('.video-btn').forEach(b=>b.hidden=!videosSupported);
  photosSupported=!error;document.querySelectorAll('.photo-btn').forEach(b=>b.hidden=!photosSupported);
 }
 const picked={postText:[],createText:[]};
+let videosSupported=false;
+const pickedVideo={postText:null,createText:null};
+function dropVideo(key){if(pickedVideo[key])URL.revokeObjectURL(pickedVideo[key].url);pickedVideo[key]=null;document.querySelector('[data-video="'+key+'"]').innerHTML=''}
+document.querySelectorAll('.video-btn').forEach(btn=>btn.onclick=()=>{
+ const key=btn.dataset.for,input=document.createElement('input');input.type='file';input.accept='video/*';
+ input.onchange=async()=>{const file=input.files[0];if(!file)return;
+  if(!['video/mp4','video/webm','video/quicktime'].includes(file.type)){toast('Choose an MP4, MOV or WebM video.');return}
+  if(file.size>30*1024*1024){toast('That video is over 30 MB. Trim it or record at a lower quality.');return}
+  const url=URL.createObjectURL(file);let secs;
+  try{secs=await videoSeconds(url)}catch{URL.revokeObjectURL(url);toast('This video cannot be played here. Try an MP4.');return}
+  if(Number.isFinite(secs)&&secs>61){URL.revokeObjectURL(url);toast('Videos in posts can be up to 60 seconds.');return}
+  dropVideo(key);pickedVideo[key]={file,url};
+  const box=document.createElement('div');box.className='video-pick';const m=document.createElement('video');m.src=url;m.controls=true;m.playsInline=true;m.preload='metadata';
+  const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove video');x.onclick=()=>dropVideo(key);
+  box.append(m,x);document.querySelector('[data-video="'+key+'"]').append(box)};
+ input.click();
+});
+// Only one post video plays at a time, and it stops when scrolled away.
+document.addEventListener('play',e=>{if(e.target.tagName==='VIDEO'&&e.target.classList.contains('post-video'))document.querySelectorAll('video.post-video').forEach(m=>{if(m!==e.target)m.pause()})},true);
+const videoWatch=new IntersectionObserver(list=>list.forEach(x=>{const m=x.target;if(!x.isIntersecting){m.pause();return}if(!m.dataset.asked){m.dataset.asked='1';loadPostVideo(m)}}),{rootMargin:'200px 0px'});
+async function loadPostVideo(m){
+ const {data}=await supabase.storage.from('post-videos').createSignedUrl(m.dataset.path,3600);
+ if(data?.signedUrl)m.src=data.signedUrl+'#t=0.1';else m.dataset.asked='';
+}
+function postVideo(path){
+ const m=document.createElement('video');m.className='post-video';m.controls=true;m.playsInline=true;m.preload='metadata';m.dataset.path=path;
+ // A link lasts an hour; fetch a fresh one once if it stops working.
+ m.onerror=()=>{if(m.dataset.retried)return;m.dataset.retried='1';loadPostVideo(m)};
+ videoWatch.observe(m);return m;
+}
 function drawPicked(key){
  const row=document.querySelector('[data-preview="'+key+'"]');row.innerHTML='';
  picked[key].forEach(item=>{const t=document.createElement('div');t.className='photo-thumb';const img=document.createElement('img');img.src=item.url;img.alt='';const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove photo');x.onclick=()=>{URL.revokeObjectURL(item.url);picked[key].splice(picked[key].indexOf(item),1);drawPicked(key)};t.append(img,x);row.append(t)});
@@ -2090,7 +2124,7 @@ function renderPost(post,profile){
  const like=document.createElement('button');like.textContent='♡ Like';like.onclick=()=>toggleLike(post.id,like);
  const comment=document.createElement('button');comment.textContent='◯ Comment';comment.onclick=()=>{const area=article.querySelector('.comment-area');if(area.hidden)loadComments(post.id,article);else area.hidden=true};
  const share=document.createElement('button');share.textContent='↗ Share';share.setAttribute('aria-label','Share post');share.onclick=()=>openPostShareMenu(post,profile);
- actions.append(like,comment,share);article.append(head,content);if(post.images?.length)article.append(photoGrid(post.images));article.append(actions);
+ actions.append(like,comment,share);article.append(head,content);if(post.images?.length)article.append(photoGrid(post.images));if(post.video)article.append(postVideo(post.video));article.append(actions);
  const area=document.createElement('div');area.className='comment-area';area.hidden=true;article.append(area);
  if(window.vybeSession&&(isAdmin||post.user_id===window.vybeSession.user.id)){
   const own=document.createElement('div');own.className='own-actions';
@@ -2147,7 +2181,7 @@ async function editPost(post,contentEl){
  modal.innerHTML='<form class="modal"><button type="button" class="modal-close" aria-label="Close">×</button><h2>Edit post</h2><textarea class="field" rows="6" maxlength="5000"></textarea><button class="btn primary" type="submit">Save</button></form>';
  const ta=modal.querySelector('textarea');ta.value=post.content;
  modal.querySelector('.modal-close').onclick=()=>modal.remove();
- modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const text=ta.value.trim();if(!text&&!post.images?.length){toast('A post cannot be empty.');return}
+ modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const text=ta.value.trim();if(!text&&!post.images?.length&&!post.video){toast('A post cannot be empty.');return}
   let query=supabase.from('posts').update({content:text}).eq('id',post.id);if(!isAdmin)query=query.eq('user_id',window.vybeSession.user.id);const {data,error}=await query.select('id');
   if(error){toast('Edit failed: '+error.message);return}
   if(!data?.length){toast('Edit was blocked by your database rules.');return}
@@ -2167,6 +2201,7 @@ async function deletePost(post){
   if(!data?.length){toast('Delete was blocked by your database rules.');return}
   document.querySelectorAll('.post').forEach(a=>{if(a.dataset.postId===String(post.id))a.remove()});
   if(post.images?.length)supabase.storage.from('photos').remove(post.images);
+  if(post.video)supabase.storage.from('post-videos').remove([post.video]);
   loadMyProfile();toast('Post deleted.')};
  document.body.append(modal);
 }
@@ -2209,18 +2244,26 @@ readPostLink();
 window.addEventListener('hashchange',()=>{readPostLink();openSharedPost()});
 let posting=false;
 async function createPost(inputId='postText'){
- if(!requireUser()||posting)return;const input=$(inputId),content=input.value.trim(),items=[...picked[inputId]];
- if(!content&&!items.length){toast('Write something or add a photo.');return}
+ if(!requireUser()||posting)return;const input=$(inputId),content=input.value.trim(),items=[...picked[inputId]],clip=pickedVideo[inputId];
+ if(!content&&!items.length&&!clip){toast('Write something or add a photo or video.');return}
  if(content.length>5000){toast('Keep posts under 5,000 characters.');return}
  posting=true;
+ const send=input.closest('.panel').querySelector('.btn.primary'),label=send.textContent;send.disabled=true;
  try{
   const row={user_id:window.vybeSession.user.id,content};
   if(items.length){toast('Uploading photos...');row.images=await uploadPhotos(items)}
+  const undo=async()=>{if(row.images)await supabase.storage.from('photos').remove(row.images);if(row.video)await supabase.storage.from('post-videos').remove([row.video])};
+  if(clip){
+   send.textContent='Uploading…';toast('Uploading video. Keep VYBE open.');
+   const path=row.user_id+'/'+crypto.randomUUID()+({'video/webm':'.webm','video/quicktime':'.mov'}[clip.file.type]||'.mp4');
+   const {error}=await supabase.storage.from('post-videos').upload(path,clip.file,{contentType:clip.file.type});
+   if(error){await undo();throw error}row.video=path;
+  }
   const {error}=await supabase.from('posts').insert(row);
-  if(error){if(row.images)await supabase.storage.from('photos').remove(row.images);throw error}
+  if(error){await undo();throw error}
  }catch(e){toast('Post failed: '+e.message);console.error(e);return}
- finally{posting=false}
- input.value='';items.forEach(i=>URL.revokeObjectURL(i.url));picked[inputId]=[];drawPicked(inputId);
+ finally{posting=false;send.disabled=false;send.textContent=label}
+ input.value='';items.forEach(i=>URL.revokeObjectURL(i.url));picked[inputId]=[];drawPicked(inputId);dropVideo(inputId);
  goView('home');await loadFeed();await loadMyProfile();toast('Your post is live on VYBE! 💜');
 }
 window.createPost=createPost;
