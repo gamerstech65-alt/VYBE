@@ -1022,6 +1022,14 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
 @media(min-width:651px) and (min-height:800px){.story-stage,.se-screen,.st-seenin{max-width:600px}.story-body{font-size:34px}.se button{min-height:48px;font-size:15px}}
 @media(max-width:650px){#view-messages{padding-bottom:75px}}
 @media(min-width:1000px){body.chat-open #chatPanel .chat-window{max-width:760px;margin:0 auto!important;border-inline:1px solid var(--line)}}
+.st-canvas video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.st-canvas video.fit{object-fit:contain}.st-canvas.dark{background:#000!important}.st-canvas video+.st-spin,.st-canvas video~.st-spin{position:absolute;left:50%;top:50%;translate:-50% -50%}
+.story-head [data-sound][hidden]{display:none}
+.hl-row{display:flex;gap:14px;overflow-x:auto;margin:6px 0 4px;padding:6px 0;text-align:center}.hl-row:empty{display:none}
+.hl{border:0;background:none;color:inherit;padding:0;width:70px;flex:none;display:grid;gap:6px;justify-items:center}
+.hl-ring{width:64px;height:64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:800;outline:2px solid var(--line);outline-offset:2px}.hl-ring img{width:100%;height:100%;object-fit:cover}
+.hl-name{font-size:12px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hl-hint{font-size:12px;margin:0;text-align:left}
+.hl-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.hl-pick button,.hl-form button{border:0;border-radius:22px;background:#181a2f;color:#fff;min-height:42px;padding:0 16px;font-weight:700}
+.hl-form{display:flex;gap:8px;margin-top:14px}.hl-form input{flex:1;min-width:0;border:1px solid #ffffff30;border-radius:22px;background:#12142a;color:#fff;padding:12px 16px}.hl-form button{background:#7c3aed}
 </style>
 </head>
 <body>
@@ -1135,6 +1143,7 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
 <h2 id="profileName">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div><p id="profileBio" class="muted">Your VYBE profile.</p>
 <div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><button class="stat-link" onclick="openFollowList(null,'followers')"><b id="myFollowers">0</b> Followers</button><button class="stat-link" onclick="openFollowList(null,'following')"><b id="myFollowing">0</b> Following</button></div>
 <div class="pf-actions"><button type="button" class="pf-edit" onclick="editMyProfile()">Edit profile</button><button type="button" class="pf-gear" onclick="openSettings()" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button type="button" class="pf-admin" id="adminBtn" hidden onclick="openAdminPanel()">Admin panel</button></div>
+<div id="myHighlights"></div>
 </div></div><div class="pf-posts-title">Posts</div><div id="myProfilePosts"></div></section>
 </main>
 
@@ -1312,8 +1321,9 @@ let storyLoad=0;
 async function loadStories(){
  if(!window.vybeSession)return;const me=window.vybeSession.user.id,panel=$('storiesPanel'),strip=$('storyStrip'),run=++storyLoad;
  panel.hidden=false;
+ sweepVideos(me);
  if(!strip.children.length)strip.innerHTML='<i class="st-skel"></i>'.repeat(4);
- const [{data,error},blocked]=await Promise.all([supabase.from('stories').select('id,user_id,content,bg,created_at,expires_at,image,audience,style').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(300),blockedIds()]);
+ const [{data,error},blocked]=await Promise.all([supabase.from('stories').select('id,user_id,content,bg,created_at,expires_at,image,video,audience,style,highlight').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(300),blockedIds()]);
  if(run!==storyLoad)return;
  if(error){strip.innerHTML='<button type="button" class="small-btn">Stories did not load. Tap to retry</button>';strip.firstChild.onclick=()=>{strip.innerHTML='';loadStories()};return}
  const muted=readMuted(me),groups=new Map();
@@ -1333,11 +1343,38 @@ async function loadStories(){
  queue.forEach((g,n)=>add(g.person.display_name||g.person.username,g.person.id,unseen(g.person.id)?'st-new':'st-seen',()=>viewStories(queue,n,seen),avatarText(g.person.username)));
  if(muted.size){const u=document.createElement('button');u.type='button';u.className='small-btn st-unmute';u.textContent='Unmute '+muted.size;u.onclick=()=>{writeMuted(me,new Set());loadStories()};strip.append(u)}
 }
+// Own videos that expired and are not in a highlight are removed, so they do not fill up storage.
+let sweptVideos='';
+async function sweepVideos(me){
+ if(sweptVideos===me)return;sweptVideos=me;
+ const {data}=await supabase.from('stories').delete().eq('user_id',me).not('video','is',null).is('highlight',null).lt('expires_at',new Date().toISOString()).select('video');
+ const paths=(data||[]).map(x=>x.video).filter(Boolean);if(paths.length)supabase.storage.from('story-videos').remove(paths);
+}
+function videoSeconds(url){return new Promise((ok,fail)=>{const m=document.createElement('video');m.preload='metadata';m.onloadedmetadata=()=>ok(m.duration);m.onerror=()=>fail(new Error('unreadable'));m.src=url})}
+// Profile highlights: one circle per highlight name.
+async function renderHighlights(box){
+ const {uid,person}=box._hl,own=uid===window.vybeSession?.user.id,run=box._run=(box._run||0)+1;
+ const {data,error}=await supabase.from('stories').select('id,user_id,content,bg,created_at,expires_at,image,video,audience,style,highlight').eq('user_id',uid).not('highlight','is',null).order('created_at',{ascending:true}).limit(200);
+ if(run!==box._run)return;
+ box.innerHTML='';box.className='hl-row';
+ if(error||!data?.length){if(own&&!error){box.innerHTML='<p class="muted hl-hint">Keep a story on your profile: open your story, tap ⋯, then “Add to highlight”.</p>'}return}
+ const groups=new Map();data.forEach(x=>{if(!groups.has(x.highlight))groups.set(x.highlight,[]);groups.get(x.highlight).push(x)});
+ groups.forEach((list,title)=>{
+  const b=document.createElement('button');b.type='button';b.className='hl';
+  const ring=document.createElement('span');ring.className='hl-ring';ring.style.background=STORY_BG[list[0].bg]||STORY_BG[0];ring.textContent=[...title][0].toUpperCase();
+  const name=document.createElement('span');name.className='hl-name';name.textContent=title;b.append(ring,name);
+  b.onclick=()=>viewStories([{person:{...person,id:uid,hl:title},list:[...list]}],0,new Set());box.append(b);
+  const cover=list.find(x=>x.image);
+  if(cover)supabase.storage.from('story-photos').createSignedUrl(cover.image,3600).then(r=>{if(!r.data?.signedUrl)return;const img=new Image();img.alt='';img.src=r.data.signedUrl;ring.textContent='';ring.append(img)});
+ });
+}
+function showHighlights(box,uid,person){box._hl={uid,person};box.setAttribute('data-hl-box','');renderHighlights(box)}
 const STORY_FONTS=['system-ui,sans-serif','Georgia,serif','ui-monospace,monospace','cursive'];
 // One renderer for editor preview and viewer, so text lands where it was placed.
 function paintStory(canvas,st,url){
  const o=st.style||{};canvas.innerHTML='';
- if(url){const bg=document.createElement('img');bg.className='st-blur';bg.alt='';bg.src=url;const img=document.createElement('img');img.className='st-img'+(o.fit?' fit':'');img.alt='Story photo';img.src=url;canvas.append(bg,img)}
+ if(url&&st.video){const m=document.createElement('video');m.className='st-img'+(o.fit?' fit':'');m.playsInline=true;m.preload='auto';m.src=url;canvas.append(m)}
+ else if(url){const bg=document.createElement('img');bg.className='st-blur';bg.alt='';bg.src=url;const img=document.createElement('img');img.className='st-img'+(o.fit?' fit':'');img.alt='Story photo';img.src=url;canvas.append(bg,img)}
  if(o.nc)return;
  const t=document.createElement('div');t.className='st-text';t.textContent=st.content;placeText(t,o);canvas.append(t);
  requestAnimationFrame(()=>fitText(canvas,t,o.s||8));
@@ -1363,30 +1400,35 @@ function createStory(){
   <div class="se-row"><button type="button" data-font>Font</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-align>Align</button></div>
   <div class="se-row se-sw"></div>
   <div class="se-row se-seg" aria-label="Who can see it"><button type="button" data-aud="everyone">Everyone</button><button type="button" data-aud="followers">Followers only</button></div>
-  <div class="se-row se-seg"><button type="button" data-mode="text">Text</button><button type="button" data-mode="photo">Photo</button></div>
+  <div class="se-row se-seg"><button type="button" data-mode="text">Text</button><button type="button" data-mode="photo">Photo</button><button type="button" data-mode="video">Video</button></div>
   <button type="button" class="se-main" data-preview>Preview</button>
-  <input type="file" accept="image/*" data-file="g" hidden><input type="file" accept="image/*" capture="environment" data-file="c" hidden>
+  <input type="file" accept="image/*" data-file="g" hidden><input type="file" accept="image/*" capture="environment" data-file="c" hidden><input type="file" accept="video/*" data-file="vg" hidden><input type="file" accept="video/*" capture="environment" data-file="vc" hidden>
  </div>
  <div class="se-screen" data-s="preview" hidden><h2></h2><div class="se-fit"><div class="st-canvas" data-final></div></div><div class="se-row"><button type="button" data-back>Edit</button><button type="button" class="se-main" data-share>Share to story</button></div></div>
  <div class="se-screen se-mid" data-s="upload" hidden><h2 aria-live="polite"></h2><div class="se-bar"><i></i></div><p></p><button type="button" class="se-main" data-retry hidden>Retry</button><button type="button" data-cancel>Cancel</button></div>`;
  const q=x=>v.querySelector(x),canvas=q('[data-edit]'),text=canvas.querySelector('.st-text');
  const show=name=>v.querySelectorAll('.se-screen').forEach(x=>x.hidden=x.dataset.s!==name);
  const value=()=>text.innerText.replace(/\u00a0/g,' ').trim();
+ const media=()=>d.mode==='photo'||d.mode==='video';
+ const pick=cam=>q('[data-file="'+(d.mode==='video'?(cam?'vc':'vg'):(cam?'c':'g'))+'"]').click();
  function teardown(){if(closed)return;closed=true;run++;xhr?.abort();removeEventListener('popstate',teardown);if(d.url)URL.revokeObjectURL(d.url);document.body.style.overflow='';v.remove()}
  const close=()=>{if(history.state?.vybeEditor)history.back();else teardown()};
  function refresh(){
   placeText(text,d.style);
   canvas.style.background=STORY_BG[d.bg];
   const ph=q('.se-photo');ph.innerHTML='';
-  if(d.mode==='photo'&&d.url){paintStory(ph,{style:{nc:1,fit:d.style.fit}},d.url)}
-  text.dataset.ph=d.mode==='photo'?'Add text':'Tap to type';
-  q('[data-photo-row]').hidden=d.mode!=='photo';q('[data-fit]').hidden=!d.url;q('[data-fit]').textContent=d.style.fit?'Fill':'Fit';
-  q('.se-sw').hidden=d.mode==='photo';
+  const has=media()&&d.url&&d.kind===d.mode;
+  if(has){paintStory(ph,{video:d.mode==='video',style:{nc:1,fit:d.style.fit}},d.url);loopVideo(ph)}
+  canvas.classList.toggle('dark',has&&d.mode==='video');
+  text.dataset.ph=media()?'Add text':'Tap to type';
+  q('[data-photo-row]').hidden=!media();q('[data-fit]').hidden=!has;q('[data-fit]').textContent=d.style.fit?'Fill':'Fit';
+  q('.se-sw').hidden=media();
   q('[data-pill]').setAttribute('aria-pressed',String(!!d.style.p));
   v.querySelectorAll('[data-aud]').forEach(b=>b.classList.toggle('on',b.dataset.aud===d.audience));
   v.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===d.mode));
   [...q('.se-sw').children].forEach((b,n)=>b.classList.toggle('on',n===d.bg));
  }
+ function loopVideo(box){const m=box.querySelector('video');if(!m)return;m.muted=true;m.loop=true;m.play().catch(()=>{})}
  STORY_BG.forEach((g,n)=>{const b=document.createElement('button');b.type='button';b.style.background=g;b.setAttribute('aria-label','Colour '+(n+1));b.onclick=()=>{d.bg=n;refresh()};q('.se-sw').append(b)});
  q('[data-x]').onclick=close;
  q('[data-pill]').onclick=()=>{d.style.p=d.style.p?0:1;refresh()};
@@ -1394,13 +1436,21 @@ function createStory(){
  q('[data-align]').onclick=()=>{d.style.a=(d.style.a+1)%3;refresh()};
  v.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{d.style.s=Math.min(14,Math.max(4,d.style.s+Number(b.dataset.size)));refresh()});
  v.querySelectorAll('[data-aud]').forEach(b=>b.onclick=()=>{d.audience=b.dataset.aud;refresh()});
- v.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{d.mode=b.dataset.mode;refresh();if(d.mode==='photo'&&!d.file)q('[data-file="g"]').click()});
- q('[data-gallery]').onclick=()=>q('[data-file="g"]').click();
- q('[data-camera]').onclick=()=>q('[data-file="c"]').click();
+ v.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{d.mode=b.dataset.mode;refresh();if(media()&&d.kind!==d.mode)pick(false)});
+ q('[data-gallery]').onclick=()=>pick(false);
+ q('[data-camera]').onclick=()=>pick(true);
  // The Android app's file picker only opens the gallery, so no Camera button there.
  q('[data-camera]').hidden=/; wv\)/.test(navigator.userAgent);
  q('[data-fit]').onclick=()=>{d.style.fit=d.style.fit?0:1;refresh()};
- v.querySelectorAll('[data-file]').forEach(input=>input.onchange=()=>{const f=input.files[0];input.value='';if(!f)return;if(!f.type.startsWith('image/')){toast('Choose a photo.');return}if(d.url)URL.revokeObjectURL(d.url);d.file=f;d.url=URL.createObjectURL(f);refresh()});
+ v.querySelectorAll('[data-file]').forEach(input=>input.onchange=async()=>{const f=input.files[0],kind=input.dataset.file[0]==='v'?'video':'photo';input.value='';if(!f)return;
+  if(kind==='photo'&&!f.type.startsWith('image/')){toast('Choose a photo.');return}
+  if(kind==='video'&&!['video/mp4','video/webm','video/quicktime'].includes(f.type)){toast('Choose an MP4, MOV or WebM video.');return}
+  if(kind==='video'&&f.size>30*1024*1024){toast('That video is over 30 MB. Trim it or record at a lower quality.');return}
+  const url=URL.createObjectURL(f);
+  if(kind==='video'){let secs;try{secs=await videoSeconds(url)}catch{URL.revokeObjectURL(url);toast('This video cannot be played here. Try an MP4.');return}
+   if(Number.isFinite(secs)&&secs>31){URL.revokeObjectURL(url);toast('Videos can be up to 30 seconds. Trim it and try again.');return}}
+  if(closed){URL.revokeObjectURL(url);return}
+  if(d.url)URL.revokeObjectURL(d.url);d.file=f;d.url=url;d.kind=kind;d.mode=kind;refresh()});
  text.oninput=()=>{if(text.innerText.length>500){text.textContent=text.innerText.slice(0,500);getSelection().selectAllChildren(text);getSelection().collapseToEnd();toast('Stories are limited to 500 characters.')}if(!value())text.textContent='';fitText(canvas,text,d.style.s)};
  text.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};
  let drag=null;
@@ -1409,40 +1459,41 @@ function createStory(){
  text.onpointerup=text.onpointercancel=()=>{drag=null};
  canvas.onclick=e=>{if(!text.contains(e.target))text.focus()};
  q('[data-preview]').onclick=()=>{
-  if(d.mode==='photo'&&!d.file){toast('Choose a photo first.');return}
+  if(media()&&d.kind!==d.mode){toast('Choose a '+d.mode+' first.');return}
   if(d.mode==='text'&&!value()){toast('Write something first.');return}
   text.blur();show('preview');q('[data-s="preview"] h2').textContent='Preview · '+(d.audience==='followers'?'Followers only':'Everyone');
-  const c=q('[data-final]');c.style.background=STORY_BG[d.bg];paintStory(c,draft(),d.mode==='photo'?d.url:null);
+  const c=q('[data-final]');c.style.background=d.mode==='video'?'#000':STORY_BG[d.bg];paintStory(c,{...draft(),video:d.mode==='video'},media()?d.url:null);loopVideo(c);
  };
- function draft(){const t=value().slice(0,500),photo=d.mode==='photo';return {content:t||'📷',bg:d.bg,audience:d.audience,style:{...d.style,p:d.style.p,nc:photo&&!t?1:0}}}
- q('[data-back]').onclick=()=>show('edit');
+ function draft(){const t=value().slice(0,500);return {content:t||(d.mode==='video'?'🎬':'📷'),bg:d.bg,audience:d.audience,style:{...d.style,nc:media()&&!t?1:0}}}
+ q('[data-back]').onclick=()=>{q('[data-final]').innerHTML='';show('edit')};
  q('[data-share]').onclick=share;q('[data-retry]').onclick=share;
  q('[data-cancel]').onclick=()=>{run++;xhr?.abort();busy=false;show('preview')};
  const progress=(pct,label)=>{q('[data-s="upload"] h2').textContent=label||'Uploading… '+pct+'%';q('.se-bar i').style.width=pct+'%'};
- function send(path,blob,token){return new Promise((ok,fail)=>{
-  xhr=new XMLHttpRequest();xhr.open('POST',SUPABASE_URL+'/storage/v1/object/story-photos/'+path);
-  xhr.setRequestHeader('Authorization','Bearer '+token);xhr.setRequestHeader('apikey',SUPABASE_PUBLISHABLE_KEY);xhr.setRequestHeader('Content-Type','image/jpeg');
-  xhr.timeout=60000;xhr.upload.onprogress=e=>{if(e.lengthComputable)progress(Math.round(e.loaded/e.total*90))};
-  xhr.onload=()=>xhr.status<300?ok():fail(new Error('The server refused the photo ('+xhr.status+').'));
+ function send(bucket,path,blob,token){return new Promise((ok,fail)=>{
+  xhr=new XMLHttpRequest();xhr.open('POST',SUPABASE_URL+'/storage/v1/object/'+bucket+'/'+path);
+  xhr.setRequestHeader('Authorization','Bearer '+token);xhr.setRequestHeader('apikey',SUPABASE_PUBLISHABLE_KEY);xhr.setRequestHeader('Content-Type',blob.type||'image/jpeg');
+  xhr.timeout=bucket==='story-videos'?300000:60000;xhr.upload.onprogress=e=>{if(e.lengthComputable)progress(Math.round(e.loaded/e.total*90))};
+  xhr.onload=()=>xhr.status<300?ok():fail(new Error('The server refused the file ('+xhr.status+').'));
   xhr.onerror=xhr.ontimeout=()=>fail(new Error('Check your internet connection.'));xhr.onabort=()=>fail(new Error('cancelled'));
   xhr.send(blob)})}
  async function share(){
-  if(busy)return;busy=true;const mine=++run,row=draft();let path=null;
+  if(busy)return;busy=true;const mine=++run,row=draft(),bucket=d.mode==='video'?'story-videos':'story-photos';let path=null;
+  const drop=()=>{if(path)supabase.storage.from(bucket).remove([path])};
   show('upload');q('[data-retry]').hidden=true;q('[data-cancel]').textContent='Cancel';q('[data-cancel]').hidden=false;q('[data-s="upload"] p').textContent='';progress(0);
   try{
-   if(d.mode==='photo'){
-    const blob=await shrinkPhoto(d.file);
+   if(media()){
+    const video=d.mode==='video',blob=video?d.file:await shrinkPhoto(d.file);
     const {data}=await supabase.auth.getSession();if(mine!==run)return;
     if(data.session?.user.id!==me)throw new Error('You switched accounts.');
-    path=me+'/'+crypto.randomUUID()+'.jpg';await send(path,blob,data.session.access_token);row.image=path;
+    path=me+'/'+crypto.randomUUID()+(video?({'video/webm':'.webm','video/quicktime':'.mov'}[blob.type]||'.mp4'):'.jpg');await send(bucket,path,blob,data.session.access_token);row[video?'video':'image']=path;
    }
-   if(mine!==run){if(path)supabase.storage.from('story-photos').remove([path]);return}
+   if(mine!==run){drop();return}
    q('[data-cancel]').hidden=true;progress(95,'Sharing…');
    const {error}=await supabase.from('stories').insert(row);
    if(error)throw error;
    busy=false;progress(100);close();storyToast();loadStories();
   }catch(e){
-   if(path)supabase.storage.from('story-photos').remove([path]);
+   drop();
    if(mine!==run)return;busy=false;
    q('[data-s="upload"] h2').textContent='Upload failed';q('[data-s="upload"] p').textContent=e.message||'Please try again.';
    q('[data-retry]').hidden=false;q('[data-cancel]').hidden=false;q('[data-cancel]').textContent='Back';
@@ -1453,22 +1504,29 @@ function createStory(){
 }
 function viewStories(queue,start,seen){
  const me=window.vybeSession.user.id,STORY_MS=6000;
+ document.getElementById('storyShared')?.remove();
  let g=start,i=0,anim=null,closed=false;const holds=new Set();
  let list,person;const urls=new Map();
- function photoUrl(st){if(!urls.has(st.id))urls.set(st.id,supabase.storage.from('story-photos').createSignedUrl(st.image,3600).then(r=>{if(!r.data?.signedUrl)throw new Error('no url');return r.data.signedUrl}).catch(e=>{urls.delete(st.id);throw e}));return urls.get(st.id)}
+ function photoUrl(st){if(!urls.has(st.id))urls.set(st.id,supabase.storage.from(st.video?'story-videos':'story-photos').createSignedUrl(st.video||st.image,3600).then(r=>{if(!r.data?.signedUrl)throw new Error('no url');return r.data.signedUrl}).catch(e=>{urls.delete(st.id);throw e}));return urls.get(st.id)}
  const v=document.createElement('div');v.className='story-view';v.setAttribute('role','dialog');v.setAttribute('aria-label','Story viewer');
- v.innerHTML='<div class="story-stage"><div class="story-bars"></div><div class="story-head"><div class="avatar"></div><div class="st-who"><b></b><small></small></div><button type="button" data-pause aria-label="Pause">❚❚</button><button type="button" data-more aria-label="More options">⋯</button><button type="button" data-close aria-label="Close">✕</button></div><div class="st-menu" hidden><button type="button" data-mute>Mute this person\'s stories</button><button type="button" data-del>Delete story</button></div><div class="story-body"></div><button type="button" class="st-views" data-views hidden></button><div class="st-react"></div><form class="story-reply"><input maxlength="1000" placeholder="Reply to story…" aria-label="Reply to story"><button>Send</button></form></div>';
+ v.innerHTML='<div class="story-stage"><div class="story-bars"></div><div class="story-head"><div class="avatar"></div><div class="st-who"><b></b><small></small></div><button type="button" data-sound aria-label="Sound" hidden>🔊</button><button type="button" data-pause aria-label="Pause">❚❚</button><button type="button" data-more aria-label="More options">⋯</button><button type="button" data-close aria-label="Close">✕</button></div><div class="st-menu" hidden><button type="button" data-mute>Mute this person\'s stories</button><button type="button" data-hl>Add to highlight</button><button type="button" data-del>Delete story</button></div><div class="story-body"></div><button type="button" class="st-views" data-views hidden></button><div class="st-react"></div><form class="story-reply"><input maxlength="1000" placeholder="Reply to story…" aria-label="Reply to story"><button>Send</button></form></div>';
  const q=x=>v.querySelector(x);
- const sync=()=>{if(anim)holds.size?anim.pause():anim.play();q('[data-pause]').textContent=holds.has('button')?'▶':'❚❚'};
+ let silent=false;
+ const video=()=>v.querySelector('.story-body video');
+ const sync=()=>{if(anim)holds.size?anim.pause():anim.play();q('[data-pause]').textContent=holds.has('button')?'▶':'❚❚';
+  const m=video();if(!m)return;m.muted=silent;
+  // Buffering stops the bar, not the video.
+  if([...holds].some(h=>h!=='buffer'))m.pause();else m.play().catch(()=>{if(!m.isConnected||m.muted)return;silent=m.muted=true;q('[data-sound]').textContent='🔇';m.play().catch(()=>{})});
+  q('[data-sound]').textContent=silent?'🔇':'🔊'};
  const hold=(why,on)=>{on?holds.add(why):holds.delete(why);sync()};
  const onVis=()=>hold('hidden',document.hidden);
- const onKey=e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape')close();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
- function teardown(){if(closed)return;closed=true;anim?.cancel();removeEventListener('popstate',teardown);document.removeEventListener('visibilitychange',onVis);document.removeEventListener('keydown',onKey);document.body.style.overflow='';v.classList.add('closing');setTimeout(()=>v.remove(),180);loadStories()}
+ const onKey=e=>{if(e.target.tagName==='INPUT'||v.querySelector('.st-seenby'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
+ function teardown(){if(closed)return;closed=true;anim?.cancel();video()?.pause();removeEventListener('popstate',teardown);document.removeEventListener('visibilitychange',onVis);document.removeEventListener('keydown',onKey);document.body.style.overflow='';v.classList.add('closing');setTimeout(()=>v.remove(),180);loadStories();document.querySelectorAll('[data-hl-box]').forEach(renderHighlights)}
  function close(){if(closed)return;if(history.state?.vybeStory)history.back();else teardown()}
  function step(d){const n=i+d;if(n>=0&&n<list.length){i=n;draw()}else if(d>0)jump(1);else if(g>0)jump(-1);else draw()}
  function jump(d){if(!queue[g+d]){if(d>0)close();return}g+=d;open()}
  function open(){
-  ({list,person}=queue[g]);const first=list.findIndex(x=>!seen.has(x.id));i=person.id===me||first<0?0:first;
+  ({list,person}=queue[g]);const first=list.findIndex(x=>!seen.has(x.id));i=person.hl||person.id===me||first<0?0:first;
   const av=q('.story-head .avatar');av.textContent=avatarText(person.username);paintAvatar(av,person.id);
   q('.story-reply').hidden=q('.st-react').hidden=person.id===me;q('[data-mute]').hidden=person.id===me;q('[data-del]').hidden=!(person.id===me||isAdmin);q('input').value='';draw();
  }
@@ -1495,7 +1553,7 @@ function viewStories(queue,start,seen){
   (data||[]).forEach(x=>{const p=map.get(x.viewer_id)||{username:'VYBE member'};const row=document.createElement('div');row.className='st-row';const av=document.createElement('div');av.className='avatar';av.textContent=avatarText(p.username);paintAvatar(av,x.viewer_id);const name=document.createElement('b');name.textContent=p.display_name||p.username;const time=document.createElement('small');time.textContent=ago(x.created_at);row.append(av,name,time);box.append(row)});
   sheet.querySelector('.st-seenx').onclick=()=>{sheet.remove();hold('viewers',false)};v.append(sheet);
  }
- const excerpt=st=>st.content.startsWith('__VYBE_POST_SHARE__:')?'a shared post':st.style?.nc?'a photo':'“'+st.content.slice(0,80)+'”';
+ const excerpt=st=>st.content.startsWith('__VYBE_POST_SHARE__:')?'a shared post':st.style?.nc?(st.video?'a video':'a photo'):'“'+st.content.slice(0,80)+'”';
  async function sendReply(text,label){
   const st=list[i],to=person.id;
   const {error}=await supabase.from('messages').insert({sender_id:me,receiver_id:to,content:label+' '+excerpt(st)+'\n'+text});
@@ -1504,21 +1562,32 @@ function viewStories(queue,start,seen){
  }
  function draw(){
   if(closed)return;const st=list[i];
-  if(new Date(st.expires_at)<=new Date()){list.splice(i,1);if(!list.length){jump(1);return}i=Math.min(i,list.length-1);draw();return}
-  q('.st-menu').hidden=true;holds.delete('menu');holds.delete('loading');holds.delete('button');
+  if(!person.hl&&new Date(st.expires_at)<=new Date()){list.splice(i,1);if(!list.length){jump(1);return}i=Math.min(i,list.length-1);draw();return}
+  q('.st-menu').hidden=true;holds.delete('menu');holds.delete('loading');holds.delete('button');holds.delete('buffer');
+  q('[data-sound]').hidden=!st.video;q('[data-hl]').hidden=person.id!==me;q('[data-hl]').textContent=st.highlight?'Remove from highlight':'Add to highlight';
   v.style.setProperty('--story-bg',STORY_BG[st.bg]||STORY_BG[0]);
-  const body=q('.story-body');body.innerHTML='';const rich=!!st.image||st.style?.x!=null;body.classList.toggle('rich',rich);
+  const body=q('.story-body');body.innerHTML='';const rich=!!st.image||!!st.video||st.style?.x!=null;body.classList.toggle('rich',rich);
   if(rich){holds.delete('loading');showRich(st,body)}else if(typeof st.content==='string'&&st.content.startsWith('__VYBE_POST_SHARE__:')){let p={};try{p=JSON.parse(st.content.slice(20))}catch{}const card=document.createElement('div');card.className='story-post-card';card.style.cssText='max-width:90%;margin:auto;padding:22px;border-radius:20px;background:#ffffffed;color:#211832;text-align:left;box-shadow:0 12px 40px #0003';const label=document.createElement('small');label.textContent='RESHARED POST';label.style.cssText='font-weight:800;letter-spacing:1px;color:#7545dc';const author=document.createElement('b');author.textContent='@'+(p.author||'VYBE member');author.style.cssText='display:block;margin:9px 0';const excerpt=document.createElement('p');excerpt.textContent=p.text||'Shared a post';excerpt.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px';card.append(label,author,excerpt);if(p.note){const note=document.createElement('p');note.textContent=p.note;note.style.cssText='margin:0 0 12px;font-style:italic';card.append(note)}const open=document.createElement('button');open.type='button';open.textContent='View original post ↗';open.style.cssText='border:0;border-radius:20px;padding:11px 16px;background:#7042d2;color:white;font-weight:750';open.onclick=e=>{e.stopPropagation();if(p.link)addEventListener('popstate',()=>{location.href=p.link},{once:true});close()};card.append(open);body.append(card)}else body.textContent=st.content;
   body.classList.toggle('long',!rich&&st.content.length>140);
   body.classList.remove('in');void body.offsetWidth;body.classList.add('in');
   q('.story-bars').innerHTML=list.map((_,n)=>'<i><s style="width:'+(n<i?100:0)+'%"></s></i>').join('');
   anim?.cancel();anim=q('.story-bars').children[i].firstChild.animate([{width:'0%'},{width:'100%'}],{duration:STORY_MS,fill:'forwards'});anim.onfinish=()=>step(1);sync();
-  q('.st-who b').textContent=person.id===me?'Your story':(person.display_name||person.username);q('.st-who small').textContent=ago(st.created_at)+(st.audience==='followers'?' · Followers only':'');
+  q('.st-who b').textContent=person.hl||(person.id===me?'Your story':(person.display_name||person.username));q('.st-who small').textContent=(person.hl?new Date(st.created_at).toLocaleDateString([], {day:'numeric',month:'short'}):ago(st.created_at))+(st.audience==='followers'?' · Followers only':'');
   recordStoryView(st);refreshStoryViews(st);
+ }
+ function showVideo(st,c){
+  c.classList.add('dark');holds.add('loading');c.innerHTML='<div class="st-spin" aria-label="Loading video"></div>';
+  const fail=()=>{if(list[i]!==st||!c.isConnected)return;hold('loading',true);c.innerHTML='<button type="button" class="st-retry">Video did not load. Tap to retry</button>';c.firstChild.onclick=()=>{urls.delete(st.id);draw()}};
+  photoUrl(st).then(url=>{if(closed||list[i]!==st||!c.isConnected)return;paintStory(c,st,url);const m=c.querySelector('video');
+   const spin=document.createElement('div');spin.className='st-spin';c.append(spin);
+   m.onloadeddata=()=>{spin.remove();const secs=Number.isFinite(m.duration)&&m.duration?Math.min(m.duration,31):30;anim?.effect.updateTiming({duration:secs*1000});hold('loading',false)};
+   m.onwaiting=()=>hold('buffer',true);m.onplaying=()=>hold('buffer',false);m.onerror=fail;
+  }).catch(fail);
  }
  function showRich(st,body){
   const wrap=document.createElement('div');wrap.className='se-fit';const c=document.createElement('div');c.className='st-canvas';wrap.append(c);body.append(wrap);
-  if(!st.image){c.classList.add('plain');paintStory(c,st);return}
+  if(!st.image&&!st.video){c.classList.add('plain');paintStory(c,st);return}
+  if(st.video){showVideo(st,c);return}
   holds.add('loading');c.innerHTML='<div class="st-spin" aria-label="Loading photo"></div>';
   const fail=()=>{if(list[i]!==st)return;c.innerHTML='<button type="button" class="st-retry">Photo did not load. Tap to retry</button>';c.firstChild.onclick=()=>{urls.delete(st.id);draw()}};
   photoUrl(st).then(url=>{const img=new Image();img.onload=()=>{if(closed||list[i]!==st||!c.isConnected)return;paintStory(c,st,url);hold('loading',false);const next=list[i+1];if(next?.image)photoUrl(next).then(u=>{new Image().src=u}).catch(()=>{})};img.onerror=fail;img.src=url}).catch(fail);
@@ -1538,8 +1607,34 @@ function viewStories(queue,start,seen){
  q('[data-del]').onclick=async e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';return}
   const {data,error}=await supabase.from('stories').delete().eq('id',list[i].id).select('id');
   if(error||!data?.length){toast('Could not delete: '+(error?.message||'blocked by your database rules'));return}
-  if(list[i].image)supabase.storage.from('story-photos').remove([list[i].image]);toast('Story deleted.');close()};
+  if(list[i].image)supabase.storage.from('story-photos').remove([list[i].image]);if(list[i].video)supabase.storage.from('story-videos').remove([list[i].video]);toast('Story deleted.');close()};
  q('[data-views]').onclick=()=>showStoryViewers(list[i]);
+ q('[data-sound]').onclick=()=>{silent=!silent;sync()};
+ async function setHighlight(st,title){
+  const {data,error}=await supabase.from('stories').update({highlight:title}).eq('id',st.id).select('id');
+  if(error||!data?.length){toast('Could not save: '+(error?.message||'blocked by your database rules'));return false}
+  st.highlight=title;return true;
+ }
+ q('[data-hl]').onclick=async()=>{
+  const st=list[i];q('.st-menu').hidden=true;
+  if(st.highlight){
+   if(!await setHighlight(st,null)){hold('menu',false);return}
+   toast('Removed from highlight.');
+   if(person.hl){list.splice(i,1);if(!list.length){close();return}i=Math.min(i,list.length-1);holds.delete('menu');draw()}else{hold('menu',false);q('[data-hl]').textContent='Add to highlight'}
+   return;
+  }
+  holds.delete('menu');hold('sheet',true);
+  const sheet=document.createElement('div');sheet.className='st-seenby';
+  sheet.innerHTML='<div class="st-seenin"><div class="st-seenhead"><h2>Add to highlight</h2><button type="button" class="st-seenx" aria-label="Close">✕</button></div><div class="hl-pick"></div><form class="hl-form"><input maxlength="30" placeholder="New highlight name" aria-label="New highlight name"><button>Save</button></form><p>Highlights stay on your profile after 24 hours, for the same people who could see the story.</p></div>';
+  const done=()=>{sheet.remove();hold('sheet',false)};
+  const save=async title=>{if(await setHighlight(st,title)){toast('Added to “'+title+'”.');done()}};
+  sheet.querySelector('.st-seenx').onclick=done;
+  const input=sheet.querySelector('input');
+  sheet.querySelector('form').onsubmit=e=>{e.preventDefault();const t=input.value.trim();if(!t){toast('Give the highlight a name.');return}save(t)};
+  v.append(sheet);
+  const {data}=await supabase.from('stories').select('highlight').eq('user_id',me).not('highlight','is',null);
+  [...new Set((data||[]).map(x=>x.highlight))].forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>save(t);sheet.querySelector('.hl-pick').append(b)});
+ };
  ['❤️','🔥','😂','😮','😢','👏'].forEach(emoji=>{const b=document.createElement('button');b.type='button';b.textContent=emoji;b.setAttribute('aria-label','React '+emoji);
   b.onclick=async()=>{b.disabled=true;const pop=document.createElement('span');pop.className='st-pop';pop.textContent=emoji;q('.story-stage').append(pop);setTimeout(()=>pop.remove(),900);if(await sendReply(emoji,'Reacted to your story:'))toast('Reaction sent.');b.disabled=false};q('.st-react').append(b)});
  const input=q('input');input.onfocus=()=>hold('typing',true);input.onblur=()=>hold('typing',!!input.value.trim());
@@ -1752,6 +1847,7 @@ async function refreshAuth(){
  paintAvatar($('sideProfileAvatar'),session.user.id);
  paintAvatar($('bottomProfileAvatar'),session.user.id);
  paintAvatar($('profileAvatar'),session.user.id);paintAvatar($('composeAvatar'),session.user.id);
+ showHighlights($('myHighlights'),session.user.id,{username:window.vybeUsername});
  await Promise.all([loadAvatars(),refreshProfileCounts(session.user.id),loadRoles(session.user.id),detectPhotos()]);
  await Promise.all([loadFeed(),loadStories(),loadPeople(),loadSuggestions(),loadMyProfile(),loadConversations(),loadNotifications()]);
  subscribeToUpdates();
@@ -1920,7 +2016,7 @@ async function openUserProfile(userId){
  const modal=document.createElement('div');modal.className='modal-backdrop';
  const isFollowing=!!followRow;
  await loadRequested();
- modal.innerHTML=`<div class="modal"><button class="modal-close" aria-label="Close">×</button><div class="avatar" style="width:68px;height:68px;font-size:25px">${safe(avatarText(p.username))}</div><h2>${safe(p.display_name||p.username)}</h2><p class="muted">@${safe(p.username)}</p><p>${safe(p.bio||'No bio yet.')}</p><div class="profile-stats"><button class="stat-link" data-list="followers"><b>${followers??0}</b> Followers</button><button class="stat-link" data-list="following"><b>${following??0}</b> Following</button></div><div style="display:flex;gap:8px;margin:16px 0"><button class="btn ${isFollowing?'soft':'primary'}" id="modalFollow">${isFollowing?'Following':'Follow'}</button><button class="btn primary" id="modalMessage">Message</button><button class="btn soft" id="modalBlock">Block</button></div><h3>Posts</h3><div id="otherUserPosts" class="muted">Loading posts...</div></div>`;
+ modal.innerHTML=`<div class="modal"><button class="modal-close" aria-label="Close">×</button><div class="avatar" style="width:68px;height:68px;font-size:25px">${safe(avatarText(p.username))}</div><h2>${safe(p.display_name||p.username)}</h2><p class="muted">@${safe(p.username)}</p><p>${safe(p.bio||'No bio yet.')}</p><div class="profile-stats"><button class="stat-link" data-list="followers"><b>${followers??0}</b> Followers</button><button class="stat-link" data-list="following"><b>${following??0}</b> Following</button></div><div style="display:flex;gap:8px;margin:16px 0"><button class="btn ${isFollowing?'soft':'primary'}" id="modalFollow">${isFollowing?'Following':'Follow'}</button><button class="btn primary" id="modalMessage">Message</button><button class="btn soft" id="modalBlock">Block</button></div><div data-highlights></div><h3>Posts</h3><div id="otherUserPosts" class="muted">Loading posts...</div></div>`;
  document.body.appendChild(modal);if(!isFollowing&&requested.has(userId)){const b=modal.querySelector('#modalFollow');b.textContent='Requested';b.classList.add('following','requested')}modal.querySelector('.modal-close').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
  modal.querySelector('#modalFollow').onclick=async()=>{const b=modal.querySelector('#modalFollow');await toggleFollow(userId,b);};
  modal.querySelector('#modalBlock').onclick=async()=>{if(!confirm('Block @'+p.username+'? They will not be able to message, call or follow you.'))return;const {error}=await supabase.from('blocks').insert({blocker_id:window.vybeSession.user.id,blocked_id:userId});if(error&&error.code!=='23505'){toast('Could not block: '+error.message);return}modal.remove();toast('Blocked. You can unblock them in Settings.');refreshProfileCounts(window.vybeSession.user.id);loadPeople()};
@@ -1928,6 +2024,7 @@ async function openUserProfile(userId){
  modal.querySelectorAll('[data-list]').forEach(b=>b.onclick=()=>{if(p.is_private&&userId!==window.vybeSession.user.id&&!isFollowing){toast('This account is private.');return}modal.remove();openFollowList(userId,b.dataset.list)});
  paintBadge(modal.querySelector('h2'),userId);paintAvatar(modal.querySelector('.modal .avatar'),userId);
  if(isAdmin){const vb=document.createElement('button');vb.className='btn soft';vb.textContent=verified.has(userId)?'Remove blue tick':'Give blue tick';vb.onclick=()=>toggleVerified(userId,vb);modal.querySelector('#modalMessage').after(vb);vb.parentElement.style.flexWrap='wrap'}
+ showHighlights(modal.querySelector('[data-highlights]'),userId,{username:p.username,display_name:p.display_name});
  const postsBox=modal.querySelector('#otherUserPosts');
  if(p.is_private&&userId!==window.vybeSession.user.id&&!isFollowing){postsBox.textContent='This account is private. Follow this user to see their posts.';return}
  const {data:posts, error:postError}=await supabase.from('posts').select(postCols()).eq('user_id',userId).order('created_at',{ascending:false}).limit(20);

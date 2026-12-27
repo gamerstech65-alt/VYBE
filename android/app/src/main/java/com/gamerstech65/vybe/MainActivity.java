@@ -111,7 +111,9 @@ public class MainActivity extends Activity {
                 fileCallback = callback;
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType("image/*");
+                boolean video = false;
+                for (String type : params.getAcceptTypes()) if (type != null && type.startsWith("video")) video = true;
+                i.setType(video ? "video/*" : "image/*");
                 i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                 try {
                     startActivityForResult(i, PICK_FILES);
