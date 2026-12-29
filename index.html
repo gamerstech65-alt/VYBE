@@ -1047,24 +1047,44 @@ html body.clips-full .bottomnav{display:flex!important}
 html body.clips-full #view-clips{position:fixed;inset:0;padding-bottom:var(--clips-bottom,64px);box-sizing:border-box;z-index:25;background:#000;color:#fff;animation:none;transform:none;margin:0}
 html[data-theme] body.clips-full #view-clips>.panel.clips-head{background:linear-gradient(#000c,transparent)!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none}
 body.clips-full .clips-head{position:absolute;z-index:4;top:0;left:50%;translate:-50% 0;width:min(100%,520px);margin:0;border:0;box-shadow:none;background:linear-gradient(#000c,transparent);padding:calc(env(safe-area-inset-top) + 10px) 12px 22px;pointer-events:none}
-body.clips-full .clips-head h2{color:#fff;font-size:19px;text-shadow:0 1px 6px #000}
-body.clips-full .clips-tools{pointer-events:auto}
-body.clips-full #clipsSound{width:40px;height:40px;border:0;border-radius:50%;background:#0008;color:#fff}
 body.clips-full #clipsFeed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
 body.clips-full #clipsFeed>.empty{color:#fff;padding-top:35vh}
 html body.clips-full #clipsFeed>.post{position:relative;height:100%;width:min(100%,520px);margin:0 auto;padding:0;border:0;border-radius:0;box-shadow:none;background:#000;color:#fff;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;animation:none;transform:none}
 body.clips-full #clipsFeed video.post-video{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;margin:0;border-radius:0}
 body.clips-full #clipsFeed .post-photos{display:none}
-html body.clips-full #clipsFeed .post-head{position:absolute;z-index:2;left:12px;right:80px;bottom:58px;margin:0;padding:0;text-shadow:0 1px 5px #000}
-body.clips-full #clipsFeed .post-head :is(.post-name,.handle){color:#fff}
-body.clips-full #clipsFeed .own-actions button{color:#fff}
-html body.clips-full #clipsFeed .post-text{position:absolute;z-index:2;left:12px;right:80px;bottom:12px;margin:0;color:#fff;font-size:14px;line-height:20px;max-height:40px;overflow:hidden;text-shadow:0 1px 5px #000;white-space:pre-wrap}
-html body.clips-full #clipsFeed .post-actions{position:absolute;z-index:2;right:8px;bottom:14px;width:66px;flex-direction:column;align-items:center;gap:10px;margin:0;padding:0;border:0}
-html body.clips-full #clipsFeed .post-actions button{width:62px;min-height:44px;padding:4px 2px;border:0;border-radius:16px;background:#0008;color:#fff;font-size:11px;font-weight:700}
-html body.clips-full #clipsFeed .post-actions button.liked{color:#ff5c9d}
 body.clips-full #clipsFeed .comment-area:not([hidden]){position:absolute;z-index:5;left:0;right:0;bottom:0;max-height:65%;overflow-y:auto;margin:0;padding:12px;border-radius:18px 18px 0 0;background:var(--card);color:var(--ink)}
 body.clips-full #clipsFeed .post.held::after{content:"▶";position:absolute;left:50%;top:50%;translate:-50% -50%;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#0009;font-size:28px;pointer-events:none}
 .bottomnav .bottom-corner-trigger span{white-space:nowrap}
+body.clips-full .clips-head h2{font-size:20px;font-weight:850;letter-spacing:.01em;background:linear-gradient(90deg,#fff,#ff9fce 60%,#b79bff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 5px #000a)}
+body.clips-full .clips-tools{pointer-events:auto;gap:10px}
+html body.clips-full :is(#clipsSound,#clipsAdd,#clipsFeed .post-actions button){position:relative;width:46px;height:46px;min-width:46px;min-height:46px;padding:0;margin:0;flex:none;border:1px solid #ffffff38;border-radius:50%;background:#14102866;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:0;box-shadow:0 6px 18px #0006;transition:transform .15s}
+html body.clips-full :is(#clipsSound,#clipsAdd,#clipsFeed .post-actions button):active{transform:scale(.88)}
+html body.clips-full :is(#clipsSound,#clipsAdd,#clipsFeed .post-actions button)::before{content:"";position:absolute;inset:11px;background:#fff;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+html body.clips-full #clipsAdd{background:linear-gradient(135deg,#ff4d9d,#7c3aed);--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+body.clips-full #clipsSound{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h4l5-4v13l-5-4H4Z'/%3E%3Cpath d='M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E")}
+body.clips-full #clipsSound.off{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h4l5-4v13l-5-4H4Z'/%3E%3Cpath d='m16.5 9.5 5 5M21.5 9.5l-5 5'/%3E%3C/svg%3E")}
+html body.clips-full #clipsFeed .post-actions{position:absolute;z-index:3;right:12px;left:auto;bottom:14px;display:flex;flex-direction:row;justify-content:flex-end;gap:10px;width:auto;margin:0;padding:0;border:0}
+html body.clips-full #clipsFeed .post-actions button.liked{background:linear-gradient(135deg,#ff3d8b,#ff7a59);border-color:transparent}
+body.clips-full #clipsFeed .post-actions button[data-count]:not([data-count=""])::after{content:attr(data-count);position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#fff;color:#1c1230;font-size:11px;font-weight:800;line-height:18px}
+body.clips-full #clipsFeed .post-actions button[data-act=like]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20.5S3.5 15.5 3.5 9.3A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.5 2.9c0 6.2-8.5 11.2-8.5 11.2Z'/%3E%3C/svg%3E")}
+body.clips-full #clipsFeed .post-actions button[data-act=like].liked{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 20.5S3.5 15.5 3.5 9.3A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.5 2.9c0 6.2-8.5 11.2-8.5 11.2Z'/%3E%3C/svg%3E")}
+body.clips-full #clipsFeed .post-actions button[data-act=comment]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 11.8a8.2 8.2 0 0 1-11.9 7.3L3.5 20.5l1.4-4.8a8.2 8.2 0 1 1 15.6-3.9Z'/%3E%3C/svg%3E")}
+body.clips-full #clipsFeed .post-actions button[data-act=share]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8Z'/%3E%3C/svg%3E")}
+body.clips-full #clipsFeed .post-actions button[data-act=edit]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16ZM13.5 6.5l4 4'/%3E%3C/svg%3E")}
+body.clips-full #clipsFeed .post-actions button[data-act=delete]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5'/%3E%3C/svg%3E")}
+body.clips-full #clipsFeed .clip-shade{position:absolute;z-index:1;left:0;right:0;bottom:0;height:46%;background:linear-gradient(transparent,#000000b8);pointer-events:none}
+html body.clips-full #clipsFeed .post-head{position:absolute;z-index:2;left:12px;right:12px;bottom:110px;margin:0;padding:0;align-items:center;text-shadow:0 1px 5px #000}
+body.clips-full #clipsFeed .post-head :is(.post-name,.handle){color:#fff}
+body.clips-full #clipsFeed .post-head .handle{opacity:.82}
+body.clips-full #clipsFeed .post-head .avatar{outline:2px solid #ff4d9d;outline-offset:2px}
+html body.clips-full #clipsFeed .post-text{position:absolute;z-index:2;left:12px;right:12px;bottom:68px;margin:0;color:#fff;font-size:14px;line-height:19px;max-height:38px;overflow:hidden;text-shadow:0 1px 5px #000;white-space:pre-wrap}
+body.clips-full #clipsFeed .post::before{content:"";position:absolute;z-index:4;left:0;bottom:0;height:3px;width:calc(var(--p,0)*100%);background:linear-gradient(90deg,#ff4d9d,#8b5cf6,#22d3ee)}
+html body.clips-full .bottomnav{background:#0d0a1cf2!important;border-color:#ffffff1f!important}
+html body.clips-full .bottomnav button,html body.clips-full .bottomnav .bottom-corner-trigger{color:#bdb6d0!important}
+html body.clips-full .bottomnav button.active:not(.bottom-corner-trigger){color:#fff!important}
+/* Boxes opened from a full-screen chat must sit above it. */
+html body.chat-open>:is(.modal-backdrop,.photo-full){z-index:100010!important}
+html body.chat-open>.toast{z-index:100020!important}
 </style>
 </head>
 <body>
@@ -1166,7 +1186,7 @@ body.clips-full #clipsFeed .post.held::after{content:"▶";position:absolute;lef
  </div>
 </section>
 
-<section class="view" id="view-clips"><div class="panel clips-head"><h2 class="section-title">VYBE Clips</h2><span class="clips-tools"><button type="button" id="clipsSound" aria-label="Sound">🔊</button><button type="button" class="btn primary" id="clipsAdd">＋ Add video</button></span></div><div id="clipsFeed"></div></section>
+<section class="view" id="view-clips"><div class="panel clips-head"><h2 class="section-title">VYBE Clips</h2><span class="clips-tools"><button type="button" id="clipsSound" aria-label="Sound on or off"></button><button type="button" id="clipsAdd" aria-label="Add video"></button></span></div><div id="clipsFeed"></div></section>
 
 <section class="view" id="view-create"><div class="panel" style="padding:18px"><h2 class="section-title">Create a post</h2><textarea id="createText" class="field" placeholder="Share what's on your mind..." style="min-height:150px"></textarea><div><button type="button" class="photo-btn" data-for="createText" hidden>📷 Add photos</button> <button type="button" class="video-btn" data-for="createText" hidden>🎬 Add video</button></div><div class="photo-row" data-preview="createText"></div><div class="video-row" data-video="createText"></div><button class="btn primary" style="margin-top:12px" onclick="createPost('createText')">Publish</button></div></section>
 
@@ -2105,7 +2125,7 @@ let clipsRun=0;
 let clipsMuted=false;
 const clipsOpen=()=>$('view-clips').classList.contains('active');
 const clipsCovered=()=>document.body.classList.contains('corner-menu-open')||!!document.querySelector('body>.modal-backdrop,body>.story-view,body>.se,body>.photo-full')||document.hidden;
-const clipsSoundIcon=()=>{$('clipsSound').textContent=clipsMuted?'🔇':'🔊'};
+const clipsSoundIcon=()=>{$('clipsSound').classList.toggle('off',clipsMuted)};
 const clipPlayer=new IntersectionObserver(list=>list.forEach(x=>{const m=x.target;m.dataset.seen=x.intersectionRatio>=.6?'1':'';if(!m.dataset.seen){m.pause();m.dataset.held='';const a=m.closest('.post').querySelector('.comment-area');a.hidden=true;return}
  // Fetch the next one early so swiping does not wait.
  const next=m.closest('.post').nextElementSibling?.querySelector('video.post-video');if(next&&!next.dataset.asked){next.dataset.asked='1';loadPostVideo(next)}
@@ -2126,6 +2146,14 @@ addEventListener('resize',placeClips);
 $('clipsSound').onclick=()=>{clipsMuted=!clipsMuted;clipsSoundIcon();document.querySelectorAll('#clipsFeed video.post-video').forEach(m=>m.muted=clipsMuted)};
 function dressClip(article){
  const m=article.querySelector('video.post-video');m.controls=false;m.loop=true;
+ // One row of icon buttons: like, comment, share, then edit and delete when allowed.
+ const row=article.querySelector('.post-actions'),own=article.querySelector('.own-actions');
+ const tag=(b,act,label)=>{b.dataset.act=act;b.setAttribute('aria-label',label);b.title=label};
+ ['like','comment','share'].forEach((act,n)=>tag(row.children[n],act,act[0].toUpperCase()+act.slice(1)));
+ if(own){[...own.children].forEach(b=>{const act=b.textContent.toLowerCase();tag(b,act,b.textContent);row.append(b)});own.remove()}
+ const handle=article.querySelector('.handle');handle.textContent=handle.textContent.split(' · ')[0];
+ const shade=document.createElement('div');shade.className='clip-shade';article.append(shade);
+ m.addEventListener('timeupdate',()=>article.style.setProperty('--p',m.duration?m.currentTime/m.duration:0));
  m.addEventListener('loadeddata',()=>playClip(m));m.addEventListener('play',()=>article.classList.remove('held'));
  m.onclick=()=>{const area=article.querySelector('.comment-area');if(!area.hidden){area.hidden=true;return}
   if(m.paused){m.dataset.held='';article.classList.remove('held');playClip(m)}else{m.dataset.held='1';article.classList.add('held');m.pause()}};
@@ -2219,7 +2247,7 @@ function renderPost(post,profile){
 async function loadLikeState(postId,button){
  const {count}=await supabase.from('likes').select('*',{count:'exact',head:true}).eq('post_id',postId);
  const {data}=await supabase.from('likes').select('post_id').eq('post_id',postId).eq('user_id',window.vybeSession.user.id).maybeSingle();
- button.classList.toggle('liked',!!data);button.textContent=(data?'♥ Liked':'♡ Like')+' · '+(count??0);
+ button.classList.toggle('liked',!!data);button.dataset.count=count||'';button.textContent=(data?'♥ Liked':'♡ Like')+' · '+(count??0);
 }
 async function toggleLike(postId,button){
  if(!requireUser())return;const liked=button.classList.contains('liked');
@@ -2524,6 +2552,7 @@ function deleteMessage(m){
   if(error){toast('Delete failed: '+error.message);return}
   if(!data?.length){toast('Delete was blocked by your database rules.');return}
   if(m.image)supabase.storage.from('chat-photos').remove([m.image]);
+  if(m.audio)supabase.storage.from('chat-voice').remove([m.audio]);
   if(composeState?.msg.id===m.id){if(composeState.kind==='edit')$('messageInput').value='';setComposeMode(null)}
   await loadChatMessages();await loadConversations();toast('Message unsent.')};
  document.body.append(modal);
