@@ -1085,6 +1085,8 @@ html body.clips-full .bottomnav button.active:not(.bottom-corner-trigger){color:
 /* Boxes opened from a full-screen chat must sit above it. */
 html body.chat-open>:is(.modal-backdrop,.photo-full){z-index:100010!important}
 html body.chat-open>.toast{z-index:100020!important}
+.get-app[hidden]{display:none!important}a.side-link.get-app{text-decoration:none;color:inherit}
+.get-app-card{display:grid;gap:3px;margin-top:16px;padding:15px 18px;border-radius:18px;background:linear-gradient(120deg,#ff4d9d,#7c3aed);color:#fff;text-decoration:none;text-align:center}.get-app-card small{font-size:12px;opacity:.9}
 </style>
 </head>
 <body>
@@ -1109,6 +1111,7 @@ html body.chat-open>.toast{z-index:100020!important}
 <small class="side-label">YOU</small>
 <button class="side-link" data-view="profile"><span class="side-icon profile-nav-avatar" id="sideProfileAvatar">◉</span>Profile</button>
 <button type="button" class="side-link side-corner" onclick="event.stopPropagation();toggleProductMenu(true)"><span class="side-icon">✦</span>VYBE Corner</button>
+<a class="get-app side-link" href="https://github.com/gamerstech65-alt/VYBE/releases/latest/download/VYBE.apk" rel="noopener" hidden><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg></span>Download app</a>
 <button class="side-link" onclick="openSettings()"><span class="side-icon">⚙️</span>Settings</button>
 <button class="btn primary side-create" onclick="goView('create')">＋ Create post</button>
 <p style="font-size:12px;color:#999;padding:10px">Your world. Your people. Your VYBE. 💜</p>
@@ -1216,9 +1219,11 @@ html body.chat-open>.toast{z-index:100020!important}
   <button type="button" class="corner-card corner-clips" onclick="switchProduct('clips')"><span class="corner-card-art"></span><span class="corner-card-icon">▶</span><span class="corner-card-copy"><span class="corner-card-eyebrow">SCROLL · CREATE · SHARE</span><b>VYBE CLIPS</b><small>Discover short videos, share your moments and find creators worth following.</small><span class="corner-card-action">EXPLORE CLIPS <span>↗</span></span></span></button>
   <div class="corner-card corner-studio corner-disabled" aria-disabled="true"><span class="corner-card-art"></span><span class="corner-card-icon">✦</span><span class="corner-card-copy"><span class="corner-card-eyebrow">CREATE · MANAGE · GROW</span><b>VYBE STUDIO</b><small>Your future creator space for content tools and audience insights.</small><span class="corner-card-action">CREATOR EXPERIENCE</span></span><span class="corner-soon-pill">COMING SOON</span></div>
  </div>
+ <a class="get-app get-app-card" href="https://github.com/gamerstech65-alt/VYBE/releases/latest/download/VYBE.apk" rel="noopener" hidden><b>⬇ Download the VYBE app</b><small>Latest version for Android phones and tablets</small></a>
  <div class="corner-footer"><span>ONE PLATFORM. MANY EXPERIENCES.</span><span>VYBE ✦</span></div>
 </div></div></div></nav>
 <div class="toast" id="toast"></div>
+<script>if(!window.VybeNative&&!/; wv\)|iPhone|iPad|iPod/.test(navigator.userAgent))document.querySelectorAll('.get-app').forEach(a=>a.hidden=false);</script>
 
 <script>
 function applyTheme(t){document.documentElement.dataset.theme=t;const b=document.getElementById('themeBtn');if(b)b.textContent=t==='dark'?'☀️':'🌙';try{localStorage.setItem('vybeTheme',t)}catch{}}

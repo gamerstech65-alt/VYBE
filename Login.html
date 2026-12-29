@@ -24,6 +24,7 @@ button:disabled{opacity:.65;cursor:wait}
 .links{text-align:center;font-size:14px;margin-top:20px;color:#766e83}
 a{color:#7545dc;font-weight:700;text-decoration:none}
 .back{display:block;text-align:center;margin-top:18px;font-size:13px;color:#81798e}
+.get-app[hidden]{display:none}.get-app-card{display:grid;gap:3px;margin-top:16px;padding:13px;border-radius:14px;background:linear-gradient(120deg,#ff4d9d,#7c3aed);color:#fff;text-decoration:none;text-align:center}.get-app-card small{font-size:12px;opacity:.9}
 </style>
 </head>
 <body>
@@ -43,6 +44,7 @@ a{color:#7545dc;font-weight:700;text-decoration:none}
   </form>
 
   <div class="links">New to VYBE? <a href="Register.html">Create an account</a></div>
+  <a class="get-app get-app-card" href="https://github.com/gamerstech65-alt/VYBE/releases/latest/download/VYBE.apk" rel="noopener" hidden><b>⬇ Download the VYBE app</b><small>Latest version for Android</small></a>
   <a class="back" href="index.html">← Back to VYBE</a>
 </main>
 
@@ -119,5 +121,6 @@ form.addEventListener("submit", async (event) => {
   }
 });
 </script>
+<script>if(!window.VybeNative&&!/; wv\)|iPhone|iPad|iPod/.test(navigator.userAgent))document.querySelectorAll('.get-app').forEach(a=>a.hidden=false);</script>
 </body>
 </html>
