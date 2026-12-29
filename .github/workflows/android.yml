@@ -4,7 +4,7 @@ on:
     branches: [android-app]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,3 +33,11 @@ jobs:
         with:
           name: Vybe-APK
           path: android/app/build/outputs/apk/release/app-release.apk
+      - name: Publish the APK for download
+        if: github.ref == 'refs/heads/android-app'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle)
+          cp android/app/build/outputs/apk/release/app-release.apk VYBE.apk
+          gh release create "v$V" VYBE.apk --target "$GITHUB_SHA" --title "VYBE $V" --notes "VYBE Android app $V" --latest || gh release upload "v$V" VYBE.apk --clobber
