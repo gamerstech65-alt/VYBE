@@ -1039,6 +1039,32 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
  html body .bottomnav>button,html body .bottomnav>.bottom-corner-wrap{flex:1 1 0;width:0;min-width:0;max-width:none;margin:0;padding-inline:0;white-space:nowrap}
  html body .bottomnav .bottom-corner-trigger{width:100%;min-width:0;padding-inline:0}
  html body .bottomnav button,html body .bottomnav .bottom-corner-trigger span{font-size:10px;letter-spacing:0}}
+/* Full-screen Clips, with the bottom bar kept on every screen size. */
+.clips-tools{display:flex;gap:8px;align-items:center}
+html body.clips-full{overflow:hidden}
+html body.clips-full .topbar{display:none}
+html body.clips-full .bottomnav{display:flex!important}
+html body.clips-full #view-clips{position:fixed;inset:0;padding-bottom:var(--clips-bottom,64px);box-sizing:border-box;z-index:25;background:#000;color:#fff;animation:none;transform:none;margin:0}
+html[data-theme] body.clips-full #view-clips>.panel.clips-head{background:linear-gradient(#000c,transparent)!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none}
+body.clips-full .clips-head{position:absolute;z-index:4;top:0;left:50%;translate:-50% 0;width:min(100%,520px);margin:0;border:0;box-shadow:none;background:linear-gradient(#000c,transparent);padding:calc(env(safe-area-inset-top) + 10px) 12px 22px;pointer-events:none}
+body.clips-full .clips-head h2{color:#fff;font-size:19px;text-shadow:0 1px 6px #000}
+body.clips-full .clips-tools{pointer-events:auto}
+body.clips-full #clipsSound{width:40px;height:40px;border:0;border-radius:50%;background:#0008;color:#fff}
+body.clips-full #clipsFeed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+body.clips-full #clipsFeed>.empty{color:#fff;padding-top:35vh}
+html body.clips-full #clipsFeed>.post{position:relative;height:100%;width:min(100%,520px);margin:0 auto;padding:0;border:0;border-radius:0;box-shadow:none;background:#000;color:#fff;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;animation:none;transform:none}
+body.clips-full #clipsFeed video.post-video{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;margin:0;border-radius:0}
+body.clips-full #clipsFeed .post-photos{display:none}
+html body.clips-full #clipsFeed .post-head{position:absolute;z-index:2;left:12px;right:80px;bottom:58px;margin:0;padding:0;text-shadow:0 1px 5px #000}
+body.clips-full #clipsFeed .post-head :is(.post-name,.handle){color:#fff}
+body.clips-full #clipsFeed .own-actions button{color:#fff}
+html body.clips-full #clipsFeed .post-text{position:absolute;z-index:2;left:12px;right:80px;bottom:12px;margin:0;color:#fff;font-size:14px;line-height:20px;max-height:40px;overflow:hidden;text-shadow:0 1px 5px #000;white-space:pre-wrap}
+html body.clips-full #clipsFeed .post-actions{position:absolute;z-index:2;right:8px;bottom:14px;width:66px;flex-direction:column;align-items:center;gap:10px;margin:0;padding:0;border:0}
+html body.clips-full #clipsFeed .post-actions button{width:62px;min-height:44px;padding:4px 2px;border:0;border-radius:16px;background:#0008;color:#fff;font-size:11px;font-weight:700}
+html body.clips-full #clipsFeed .post-actions button.liked{color:#ff5c9d}
+body.clips-full #clipsFeed .comment-area:not([hidden]){position:absolute;z-index:5;left:0;right:0;bottom:0;max-height:65%;overflow-y:auto;margin:0;padding:12px;border-radius:18px 18px 0 0;background:var(--card);color:var(--ink)}
+body.clips-full #clipsFeed .post.held::after{content:"▶";position:absolute;left:50%;top:50%;translate:-50% -50%;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#0009;font-size:28px;pointer-events:none}
+.bottomnav .bottom-corner-trigger span{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1140,7 +1166,7 @@ html[data-theme] body .modal.ep .ep-field input[name],html[data-theme] body .mod
  </div>
 </section>
 
-<section class="view" id="view-clips"><div class="panel clips-head"><h2 class="section-title">VYBE Clips</h2><button type="button" class="btn primary" id="clipsAdd">＋ Add video</button></div><div id="clipsFeed"></div></section>
+<section class="view" id="view-clips"><div class="panel clips-head"><h2 class="section-title">VYBE Clips</h2><span class="clips-tools"><button type="button" id="clipsSound" aria-label="Sound">🔊</button><button type="button" class="btn primary" id="clipsAdd">＋ Add video</button></span></div><div id="clipsFeed"></div></section>
 
 <section class="view" id="view-create"><div class="panel" style="padding:18px"><h2 class="section-title">Create a post</h2><textarea id="createText" class="field" placeholder="Share what's on your mind..." style="min-height:150px"></textarea><div><button type="button" class="photo-btn" data-for="createText" hidden>📷 Add photos</button> <button type="button" class="video-btn" data-for="createText" hidden>🎬 Add video</button></div><div class="photo-row" data-preview="createText"></div><div class="video-row" data-video="createText"></div><button class="btn primary" style="margin-top:12px" onclick="createPost('createText')">Publish</button></div></section>
 
@@ -1179,7 +1205,7 @@ function applyTheme(t){document.documentElement.dataset.theme=t;const b=document
 let savedTheme='dark';try{savedTheme=localStorage.getItem('vybeTheme')||'dark'}catch{}
 applyTheme(savedTheme);
 function toast(message){const el=document.getElementById('toast');el.textContent=message;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',3000)}
-function goView(name){document.querySelectorAll('video.post-video').forEach(m=>m.pause());if(document.body.classList.contains('corner-menu-open'))toggleProductMenu(false);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='messages')window.loadConversations?.();if(name==='notifications')window.loadNotifications?.();if(name==='profile')window.loadMyProfile?.();if(name==='explore')window.loadDiscover?.();if(name==='clips')window.loadClips?.()}
+function goView(name){document.body.classList.toggle('clips-full',name==='clips');document.querySelectorAll('video.post-video').forEach(m=>m.pause());if(document.body.classList.contains('corner-menu-open'))toggleProductMenu(false);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='messages')window.loadConversations?.();if(name==='notifications')window.loadNotifications?.();if(name==='profile')window.loadMyProfile?.();if(name==='explore')window.loadDiscover?.();if(name==='clips'){window.placeClips?.();window.loadClips?.()}}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.view)));
 /* Keep the Corner overlay outside the fixed bottom navigation so mobile browsers cannot clip it. */
 (function(){const menu=document.getElementById('productMenu');if(menu&&menu.parentElement!==document.body)document.body.appendChild(menu)})();
@@ -2075,9 +2101,36 @@ async function openUserProfile(userId){
 }
 
 let clipsRun=0;
-// In Clips, the video on screen starts by itself, muted. Sound is one tap on the player.
-const clipPlayer=new IntersectionObserver(list=>list.forEach(x=>{const m=x.target;m.dataset.seen=x.intersectionRatio>=.6?'1':'';if(!m.dataset.seen){m.pause();return}playClip(m)}),{threshold:[0,.6]});
-function playClip(m){if(m.dataset.seen&&m.src&&$('view-clips').classList.contains('active'))m.play().catch(()=>{})}
+// Full-screen Clips: the video on screen plays by itself, with sound when the browser allows it.
+let clipsMuted=false;
+const clipsOpen=()=>$('view-clips').classList.contains('active');
+const clipsCovered=()=>document.body.classList.contains('corner-menu-open')||!!document.querySelector('body>.modal-backdrop,body>.story-view,body>.se,body>.photo-full')||document.hidden;
+const clipsSoundIcon=()=>{$('clipsSound').textContent=clipsMuted?'🔇':'🔊'};
+const clipPlayer=new IntersectionObserver(list=>list.forEach(x=>{const m=x.target;m.dataset.seen=x.intersectionRatio>=.6?'1':'';if(!m.dataset.seen){m.pause();m.dataset.held='';const a=m.closest('.post').querySelector('.comment-area');a.hidden=true;return}
+ // Fetch the next one early so swiping does not wait.
+ const next=m.closest('.post').nextElementSibling?.querySelector('video.post-video');if(next&&!next.dataset.asked){next.dataset.asked='1';loadPostVideo(next)}
+ playClip(m)}),{threshold:[0,.6]});
+function playClip(m){
+ if(!m.dataset.seen||m.dataset.held||!m.src||!clipsOpen()||clipsCovered())return;
+ m.muted=clipsMuted;
+ m.play().catch(e=>{if(e.name!=='NotAllowedError'||m.muted)return;clipsMuted=true;m.muted=true;clipsSoundIcon();m.play().catch(()=>{})});
+}
+function syncClips(){if(!clipsOpen())return;document.querySelectorAll('#clipsFeed video.post-video').forEach(m=>{if(clipsCovered())m.pause();else playClip(m)})}
+new MutationObserver(syncClips).observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});
+document.addEventListener('visibilitychange',syncClips);
+function placeClips(){
+ const nav=document.querySelector('.bottomnav');
+ if(document.body.classList.contains('clips-full'))document.body.style.setProperty('--clips-bottom',Math.max(0,innerHeight-nav.getBoundingClientRect().top)+'px');
+}
+addEventListener('resize',placeClips);
+$('clipsSound').onclick=()=>{clipsMuted=!clipsMuted;clipsSoundIcon();document.querySelectorAll('#clipsFeed video.post-video').forEach(m=>m.muted=clipsMuted)};
+function dressClip(article){
+ const m=article.querySelector('video.post-video');m.controls=false;m.loop=true;
+ m.addEventListener('loadeddata',()=>playClip(m));m.addEventListener('play',()=>article.classList.remove('held'));
+ m.onclick=()=>{const area=article.querySelector('.comment-area');if(!area.hidden){area.hidden=true;return}
+  if(m.paused){m.dataset.held='';article.classList.remove('held');playClip(m)}else{m.dataset.held='1';article.classList.add('held');m.pause()}};
+ clipPlayer.observe(m);
+}
 async function loadClips(){
  if(!requireUser())return;const run=++clipsRun,box=$('clipsFeed'),note=t=>{box.innerHTML='<div class="empty"></div>';box.firstChild.textContent=t};
  if(!box.querySelector('.post'))note('Loading videos…');
@@ -2091,9 +2144,9 @@ async function loadClips(){
  if(run!==clipsRun)return;
  const map=new Map((profiles||[]).map(p=>[p.id,p]));
  box.innerHTML='';posts.forEach(p=>box.append(renderPost(p,map.get(p.user_id)||{username:'member'})));
- clipPlayer.disconnect();box.querySelectorAll('video.post-video').forEach(m=>{m.muted=true;m.loop=true;m.addEventListener('loadeddata',()=>playClip(m));clipPlayer.observe(m)});
+ clipPlayer.disconnect();box.scrollTop=0;box.querySelectorAll('.post').forEach(dressClip);
 }
-window.loadClips=loadClips;
+window.loadClips=loadClips;window.placeClips=placeClips;
 $('clipsAdd').onclick=()=>{goView('create');document.querySelector('.video-btn[data-for="createText"]').click()};
 async function loadFeed(){
  if(!requireUser())return;
