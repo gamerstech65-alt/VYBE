@@ -30,3 +30,6 @@ html.vybe-still :is(.vy-arrive svg.vy,.vy-pop svg.vy,.vy-ring svg.vy,.voice-bar 
 :root{--vy-active:#6d3df5}
 [data-theme=dark]{--vy-active:#a78bfa}
 html[data-theme] body .bottomnav [data-view].active,html[data-theme] body .side-link[data-view].active{color:var(--vy-active)}
+/* Admin mode */
+#adminModeBtn[hidden]{display:none}
+html body #adminModeBtn.on{color:var(--vy-active);border-color:var(--vy-cyan)}
