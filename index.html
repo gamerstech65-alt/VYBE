@@ -1088,7 +1088,7 @@ html body.chat-open>.toast{z-index:100020!important}
 .get-app[hidden]{display:none!important}a.side-link.get-app{text-decoration:none;color:inherit}
 .get-app-card{display:grid;gap:3px;margin-top:16px;padding:15px 18px;border-radius:18px;background:linear-gradient(120deg,#ff4d9d,#7c3aed);color:#fff;text-decoration:none;text-align:center}.get-app-card small{font-size:12px;opacity:.9}
 </style>
-<link rel="stylesheet" href="vybe-ui.css">
+<link rel="stylesheet" href="vybe-ui.css?v=2">
 </head>
 <body>
 <div id="vybeSplash" aria-hidden="true"><b>VYBE.</b><i></i><small>Your world. Your people.</small></div>
@@ -1264,7 +1264,7 @@ function requireLogin(){if(!window.vybeSession){toast('Please log in to use this
 document.getElementById('searchBox').addEventListener('keydown',e=>{if(e.key==='Enter'){if(!requireLogin())return;document.getElementById('userSearch').value=e.target.value.trim();goView('explore');window.searchVYBEUsers?.()}});
 </script>
 
-<script src="vybe-ui.js"></script>
+<script src="vybe-ui.js?v=2"></script>
 <script type="module">
 import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase.js";
 

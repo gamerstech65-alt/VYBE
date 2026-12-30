@@ -33,3 +33,9 @@ html[data-theme] body .bottomnav [data-view].active,html[data-theme] body .side-
 /* Admin mode */
 #adminModeBtn[hidden]{display:none}
 html body #adminModeBtn.on{color:var(--vy-active);border-color:var(--vy-cyan)}
+/* Shield: solid fill so it stands out in both themes. Violet = off, cyan = on. */
+html[data-theme] body #adminModeBtn{background:#6d3df5;border:2px solid #fff;color:#fff;box-shadow:0 2px 10px #6d3df588}
+html[data-theme=light] body #adminModeBtn{border-color:#2e1065}
+html[data-theme] body #adminModeBtn.on{background:#22d3ee;border-color:#fff;color:#0b0718}
+html[data-theme=light] body #adminModeBtn.on{border-color:#0b0718}
+html[data-theme] body #adminModeBtn svg.vy,html[data-theme] body #adminModeBtn svg.vy .vy-a{stroke:currentColor;width:24px;height:24px}
