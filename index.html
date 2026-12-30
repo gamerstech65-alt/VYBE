@@ -1088,7 +1088,7 @@ html body.chat-open>.toast{z-index:100020!important}
 .get-app[hidden]{display:none!important}a.side-link.get-app{text-decoration:none;color:inherit}
 .get-app-card{display:grid;gap:3px;margin-top:16px;padding:15px 18px;border-radius:18px;background:linear-gradient(120deg,#ff4d9d,#7c3aed);color:#fff;text-decoration:none;text-align:center}.get-app-card small{font-size:12px;opacity:.9}
 </style>
-<link rel="stylesheet" href="vybe-ui.css?v=2">
+<link rel="stylesheet" href="vybe-ui.css?v=3">
 </head>
 <body>
 <div id="vybeSplash" aria-hidden="true"><b>VYBE.</b><i></i><small>Your world. Your people.</small></div>
@@ -1205,7 +1205,7 @@ html body.chat-open>.toast{z-index:100020!important}
 <div class="pf-avatar"><div class="avatar" id="profileAvatar">V</div><button type="button" class="pf-camera avatar-btn" onclick="openAvatarMenu()" aria-label="Change profile photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
 <h2 id="profileName">Your profile</h2><div id="profileHandle" class="handle">@yourusername</div><p id="profileBio" class="muted">Your VYBE profile.</p>
 <div class="profile-stats"><span><b id="myPosts">0</b> Posts</span><button class="stat-link" onclick="openFollowList(null,'followers')"><b id="myFollowers">0</b> Followers</button><button class="stat-link" onclick="openFollowList(null,'following')"><b id="myFollowing">0</b> Following</button></div>
-<div class="pf-actions"><button type="button" class="pf-edit" onclick="editMyProfile()">Edit profile</button><button type="button" class="pf-gear" onclick="openSettings()" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button type="button" class="pf-admin" id="adminBtn" hidden onclick="openAdminPanel()">Admin panel</button></div>
+<div class="pf-actions"><button type="button" class="pf-edit" onclick="editMyProfile()">Edit profile</button><button type="button" class="pf-gear" onclick="openSettings()" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button type="button" class="pf-admin" id="adminBtn" hidden>Admin mode</button><button type="button" class="vy-newstory" onclick="vyNewStory()">Add to your story</button></div>
 <div id="myHighlights"></div>
 </div></div><div class="pf-posts-title">Posts</div><div id="myProfilePosts"></div></section>
 </main>
@@ -1264,7 +1264,8 @@ function requireLogin(){if(!window.vybeSession){toast('Please log in to use this
 document.getElementById('searchBox').addEventListener('keydown',e=>{if(e.key==='Enter'){if(!requireLogin())return;document.getElementById('userSearch').value=e.target.value.trim();goView('explore');window.searchVYBEUsers?.()}});
 </script>
 
-<script src="vybe-ui.js?v=2"></script>
+<script src="vybe-ui.js?v=3"></script>
+<script src="vybe-stories.js"></script>
 <script type="module">
 import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase.js";
 
@@ -1341,13 +1342,15 @@ function openAdminMode(){
  modal.querySelector('.modal-close').onclick=()=>modal.remove();document.body.append(modal);
 }
 $('adminModeBtn').onclick=openAdminMode;
+$('adminBtn').onclick=openAdminMode;
+window.vyNewStory=()=>createStory();
 async function loadRoles(userId){
  const [a,v]=await Promise.all([
   supabase.from('admins').select('user_id').eq('user_id',userId).maybeSingle(),
   supabase.from('verified_users').select('user_id').limit(5000)
  ]);
  const adminAccount=!a.error&&!!a.data;isAdmin=adminAccount&&adminModeOn();window.vybeIsAdmin=isAdmin;$('adminModeBtn').hidden=!adminAccount;$('adminModeBtn').classList.toggle('on',isAdmin);document.body.classList.toggle('admin-mode',isAdmin);verified=new Set((v.error?[]:v.data||[]).map(x=>x.user_id));
- $('adminBtn').hidden=!isAdmin;paintBadge($('profileName'),userId);
+ $('adminBtn').hidden=!adminAccount;$('adminBtn').textContent=isAdmin?'Admin mode: On':'Admin mode: Off';paintBadge($('profileName'),userId);
  document.dispatchEvent(new CustomEvent('vybe:roles-ready'));
 }
 function paintBadge(el,userId){
@@ -1468,11 +1471,11 @@ function storyToast(){
 function createStory(){
  if(!requireUser()||document.querySelector('.se'))return;
  const me=window.vybeSession.user.id;
- const d={mode:'text',bg:1,audience:'everyone',file:null,url:null,style:{x:.5,y:.5,s:8,f:0,a:0,p:0,fit:0}};
+ const d={mode:'text',bg:1,audience:'',file:null,url:null,style:{x:.5,y:.5,s:8,f:0,a:0,p:0,fit:0}};
  let xhr=null,busy=false,run=0,closed=false;
  const v=document.createElement('div');v.className='se';v.setAttribute('role','dialog');v.setAttribute('aria-label','New story');
  v.innerHTML=`<div class="se-screen" data-s="edit">
-  <div class="se-top"><button type="button" data-x aria-label="Close">✕</button><button type="button" data-pill aria-label="Text background" aria-pressed="false">Aa</button></div>
+  <div class="se-top"><button type="button" data-x aria-label="Close">${vyIcon('close')}</button><button type="button" data-pill aria-label="Text background" aria-pressed="false">Aa</button></div>
   <div class="se-fit"><div class="st-canvas" data-edit><div class="se-photo"></div><div class="st-text" contenteditable="true" role="textbox" aria-label="Story text" data-ph="Tap to type"></div></div></div>
   <div class="se-row" data-photo-row hidden><button type="button" data-gallery>Gallery</button><button type="button" data-camera>Camera</button><button type="button" data-fit hidden>Fit</button></div>
   <div class="se-row"><button type="button" data-font>Font</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-align>Align</button></div>
@@ -1491,7 +1494,9 @@ function createStory(){
  const pick=cam=>q('[data-file="'+(d.mode==='video'?(cam?'vc':'vg'):(cam?'c':'g'))+'"]').click();
  function teardown(){if(closed)return;closed=true;run++;xhr?.abort();removeEventListener('popstate',teardown);if(d.url)URL.revokeObjectURL(d.url);document.body.style.overflow='';v.remove()}
  const close=()=>{if(history.state?.vybeEditor)history.back();else teardown()};
+ let tools=null;
  function refresh(){
+  tools?.sync();
   placeText(text,d.style);
   canvas.style.background=STORY_BG[d.bg];
   const ph=q('.se-photo');ph.innerHTML='';
@@ -1513,7 +1518,7 @@ function createStory(){
  q('[data-font]').onclick=()=>{d.style.f=(d.style.f+1)%STORY_FONTS.length;refresh()};
  q('[data-align]').onclick=()=>{d.style.a=(d.style.a+1)%3;refresh()};
  v.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{d.style.s=Math.min(14,Math.max(4,d.style.s+Number(b.dataset.size)));refresh()});
- v.querySelectorAll('[data-aud]').forEach(b=>b.onclick=()=>{d.audience=b.dataset.aud;refresh()});
+ v.querySelectorAll('[data-aud]').forEach(b=>b.onclick=()=>{d.audience=b.dataset.aud;v.querySelectorAll('[data-aud]').forEach(x=>x.classList.remove('vy-need'));refresh()});
  v.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{d.mode=b.dataset.mode;refresh();if(media()&&d.kind!==d.mode)pick(false)});
  q('[data-gallery]').onclick=()=>pick(false);
  q('[data-camera]').onclick=()=>pick(true);
@@ -1539,8 +1544,9 @@ function createStory(){
  q('[data-preview]').onclick=()=>{
   if(media()&&d.kind!==d.mode){toast('Choose a '+d.mode+' first.');return}
   if(d.mode==='text'&&!value()){toast('Write something first.');return}
+  if(!d.audience){toast('Choose who can see it: Everyone or Followers only.');v.querySelectorAll('[data-aud]').forEach(b=>b.classList.add('vy-need'));return}
   text.blur();show('preview');q('[data-s="preview"] h2').textContent='Preview · '+(d.audience==='followers'?'Followers only':'Everyone');
-  const c=q('[data-final]');c.style.background=d.mode==='video'?'#000':STORY_BG[d.bg];paintStory(c,{...draft(),video:d.mode==='video'},media()?d.url:null);loopVideo(c);
+  const c=q('[data-final]');c.style.background=d.mode==='video'?'#000':STORY_BG[d.bg];paintStory(c,{...draft(),video:d.mode==='video'},media()?d.url:null);tools?.preview(c);loopVideo(c);
  };
  function draft(){const t=value().slice(0,500);return {content:t||(d.mode==='video'?'🎬':'📷'),bg:d.bg,audience:d.audience,style:{...d.style,nc:media()&&!t?1:0}}}
  q('[data-back]').onclick=()=>{q('[data-final]').innerHTML='';show('edit')};
@@ -1560,7 +1566,7 @@ function createStory(){
   show('upload');q('[data-retry]').hidden=true;q('[data-cancel]').textContent='Cancel';q('[data-cancel]').hidden=false;q('[data-s="upload"] p').textContent='';progress(0);
   try{
    if(media()){
-    const video=d.mode==='video',blob=video?d.file:await shrinkPhoto(d.file);
+    const video=d.mode==='video',blob=video?d.file:await shrinkPhoto(tools?await tools.file():d.file);
     const {data}=await supabase.auth.getSession();if(mine!==run)return;
     if(data.session?.user.id!==me)throw new Error('You switched accounts.');
     path=me+'/'+crypto.randomUUID()+(video?({'video/webm':'.webm','video/quicktime':'.mov'}[blob.type]||'.mp4'):'.jpg');await send(bucket,path,blob,data.session.access_token);row[video?'video':'image']=path;
@@ -1578,7 +1584,7 @@ function createStory(){
   }
  }
  history.pushState({vybeEditor:true},'');addEventListener('popstate',teardown);
- document.body.style.overflow='hidden';document.body.append(v);refresh();
+ document.body.style.overflow='hidden';document.body.append(v);tools=window.vyStoryTools?.(v,d);refresh();
 }
 function viewStories(queue,start,seen){
  const me=window.vybeSession.user.id,STORY_MS=6000;
@@ -1587,15 +1593,15 @@ function viewStories(queue,start,seen){
  let list,person;const urls=new Map();
  function photoUrl(st){if(!urls.has(st.id))urls.set(st.id,supabase.storage.from(st.video?'story-videos':'story-photos').createSignedUrl(st.video||st.image,3600).then(r=>{if(!r.data?.signedUrl)throw new Error('no url');return r.data.signedUrl}).catch(e=>{urls.delete(st.id);throw e}));return urls.get(st.id)}
  const v=document.createElement('div');v.className='story-view';v.setAttribute('role','dialog');v.setAttribute('aria-label','Story viewer');
- v.innerHTML='<div class="story-stage"><div class="story-bars"></div><div class="story-head"><div class="avatar"></div><div class="st-who"><b></b><small></small></div><button type="button" data-sound aria-label="Sound" hidden>🔊</button><button type="button" data-pause aria-label="Pause">❚❚</button><button type="button" data-more aria-label="More options">⋯</button><button type="button" data-close aria-label="Close">✕</button></div><div class="st-menu" hidden><button type="button" data-mute>Mute this person\'s stories</button><button type="button" data-hl>Add to highlight</button><button type="button" data-del>Delete story</button></div><div class="story-body"></div><button type="button" class="st-views" data-views hidden></button><div class="st-react"></div><form class="story-reply"><input maxlength="1000" placeholder="Reply to story…" aria-label="Reply to story"><button>Send</button></form></div>';
+ v.innerHTML='<div class="story-stage"><div class="story-bars"></div><div class="story-head"><div class="avatar"></div><div class="st-who"><b></b><small></small></div><button type="button" data-sound aria-label="Sound" hidden></button><button type="button" data-pause aria-label="Pause"></button><button type="button" data-more aria-label="More options">'+vyIcon('more')+'</button><button type="button" data-close aria-label="Close">'+vyIcon('close')+'</button></div><div class="st-menu" hidden><button type="button" data-mute>Mute this person\'s stories</button><button type="button" data-hl>Add to highlight</button><button type="button" data-del>Delete story</button></div><div class="story-body"></div><button type="button" class="st-views" data-views hidden></button><div class="st-react"></div><form class="story-reply"><input maxlength="1000" placeholder="Reply to story…" aria-label="Reply to story"><button>Send</button></form></div>';
  const q=x=>v.querySelector(x);
  let silent=false;
  const video=()=>v.querySelector('.story-body video');
- const sync=()=>{if(anim)holds.size?anim.pause():anim.play();q('[data-pause]').textContent=holds.has('button')?'▶':'❚❚';
+ const sync=()=>{if(anim)holds.size?anim.pause():anim.play();q('[data-pause]').innerHTML=vyIcon(holds.has('button')?'play':'pause');
   const m=video();if(!m)return;m.muted=silent;
   // Buffering stops the bar, not the video.
-  if([...holds].some(h=>h!=='buffer'))m.pause();else m.play().catch(()=>{if(!m.isConnected||m.muted)return;silent=m.muted=true;q('[data-sound]').textContent='🔇';m.play().catch(()=>{})});
-  q('[data-sound]').textContent=silent?'🔇':'🔊'};
+  if([...holds].some(h=>h!=='buffer'))m.pause();else m.play().catch(()=>{if(!m.isConnected||m.muted)return;silent=m.muted=true;q('[data-sound]').innerHTML=vyIcon('muted');m.play().catch(()=>{})});
+  q('[data-sound]').innerHTML=vyIcon(silent?'muted':'sound')};
  const hold=(why,on)=>{on?holds.add(why):holds.delete(why);sync()};
  const onVis=()=>hold('hidden',document.hidden);
  const onKey=e=>{if(e.target.tagName==='INPUT'||v.querySelector('.st-seenby'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};

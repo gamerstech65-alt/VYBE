@@ -39,3 +39,21 @@ html[data-theme=light] body #adminModeBtn{border-color:#2e1065}
 html[data-theme] body #adminModeBtn.on{background:#22d3ee;border-color:#fff;color:#0b0718}
 html[data-theme=light] body #adminModeBtn.on{border-color:#0b0718}
 html[data-theme] body #adminModeBtn svg.vy,html[data-theme] body #adminModeBtn svg.vy .vy-a{stroke:currentColor;width:24px;height:24px}
+/* Story editor extras */
+.st-canvas>.vy-layer{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.st-canvas>.vy-layer.on{pointer-events:auto;touch-action:none;cursor:crosshair}
+.vy-layer[hidden]{display:none}
+.vy-safe{position:absolute;inset:11% 6% 13%;border:1px dashed #ffffff55;border-radius:12px;pointer-events:none;z-index:2}
+.vy-tools[hidden],.vy-pens[hidden]{display:none}
+.vy-tools button{min-width:44px;min-height:44px}
+.vy-tools button[aria-pressed=true]{background:#6d3df5;color:#fff}
+.vy-pens{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.vy-pens button{width:44px;height:44px;border-radius:50%;border:2px solid #fff}
+[data-aud].vy-need{outline:2px solid #22d3ee}
+.story-view button svg.vy,.se button svg.vy{width:22px;height:22px;vertical-align:middle}
+.story-head button,.se-top button{min-width:44px;min-height:44px}
+/* Profile admin button: solid so it reads in both themes */
+html[data-theme] body #view-profile .pf-actions .pf-admin{background:#6d3df5;border:2px solid #fff;color:#fff}
+html[data-theme=light] body #view-profile .pf-actions .pf-admin{border-color:#2e1065}
+html[data-theme] body #view-profile .pf-admin[hidden]{display:none}
+.vy-newstory{grid-column:1/-1;border:1px solid var(--purple);background:transparent;color:var(--ink)}

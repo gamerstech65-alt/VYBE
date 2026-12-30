@@ -18,6 +18,12 @@
     clips: '<rect x="3" y="4" width="18" height="16" rx="5"/><path d="m10 9 5 3-5 3z"/><path class="vy-a" d="M7 4.3h4"/>',
     create: '<rect x="3" y="3" width="18" height="18" rx="6"/><path d="M12 8v8M8 12h8"/><path class="vy-a" d="M16.500 3.500a6 6 0 0 1 4 4"/>',
     admin: '<path d="M12 3 4.500 6v5.500c0 4.500 3 7.800 7.500 9.500 4.500-1.700 7.500-5 7.500-9.500V6z"/><path class="vy-a" d="m8.800 12 2.300 2.300 4.200-4.300"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    pause: '<path d="M8.500 5v14M15.500 5v14"/>',
+    play: '<path d="m8 5 11 7-11 7z"/>',
+    more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
+    sound: '<path d="M4 9v6h4l5 4V5L8 9z"/><path class="vy-a" d="M16.500 8.500a5 5 0 0 1 0 7"/>',
+    muted: '<path d="M4 9v6h4l5 4V5L8 9z"/><path class="vy-a" d="m16.500 9.500 5 5m0-5-5 5"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.5 12H22M4.9 4.900l1.8 1.800M17.3 17.300l1.8 1.800M4.9 19.100l1.8-1.800M17.3 6.700l1.8-1.8"/>',
     moon: '<path d="M20 14.500A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.500z"/>'
   };
