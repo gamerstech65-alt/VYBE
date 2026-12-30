@@ -1,0 +1,32 @@
+/* VYBE signature icons and motion */
+:root{--vy-cyan:#0891b2}
+[data-theme=dark]{--vy-cyan:#22d3ee}
+html body svg.vy{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:none;flex:none}
+html body svg.vy .vy-a{stroke:var(--vy-cyan)}
+.side-icon svg.vy,.bottomnav svg.vy,.header-quick svg.vy,#themeBtn svg.vy{width:23px;height:23px;display:block}
+.post-actions svg.vy{width:20px;height:20px;vertical-align:-5px;margin-right:6px}
+.post-actions button{min-height:44px;min-width:44px}
+.post-actions button.liked svg.vy path:first-child{fill:currentColor}
+.header-quick,#themeBtn{min-width:44px;min-height:44px}
+#themeBtn{display:grid;place-items:center;color:var(--ink)}
+.bottomnav>button,.bottomnav .bottom-corner-trigger{min-height:48px;min-width:44px}
+html body .bottomnav>button.active,html body .side-link.active{color:var(--purple)}
+[data-view]:focus-visible,.header-quick:focus-visible,.post-actions button:focus-visible{outline:2px solid var(--vy-cyan);outline-offset:2px}
+/* Clips draws its own round icon buttons */
+html body.clips-full #clipsFeed .post-actions svg.vy{display:none}
+#storiesLogin{padding:35px 18px}
+/* Recording: cyan only while the recording bar is showing */
+html body .voice-bar .rec-dot{background:#22d3ee;animation:vyRec 1.2s infinite}
+@keyframes vyRec{0%{box-shadow:0 0 0 0 #22d3ee99}70%,100%{box-shadow:0 0 0 9px #22d3ee00}}
+.vy-arrive svg.vy{animation:vyArrive .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes vyArrive{0%{transform:translateY(3px) scale(.82);opacity:.5}65%{transform:translateY(-2px) scale(1.12);opacity:1}}
+.vy-pop svg.vy{animation:vyPop .4s ease-out}
+@keyframes vyPop{45%{transform:scale(1.35)}}
+.vy-ring svg.vy{animation:vyRing .8s ease-in-out;transform-origin:50% 10%}
+@keyframes vyRing{20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){.vy-arrive svg.vy,.vy-pop svg.vy,.vy-ring svg.vy,html body .voice-bar .rec-dot{animation:none!important}}
+html.vybe-still :is(.vy-arrive svg.vy,.vy-pop svg.vy,.vy-ring svg.vy,.voice-bar .rec-dot){animation:none!important}
+/* Active navigation is Electric Violet; cyan stays on the signature stroke */
+:root{--vy-active:#6d3df5}
+[data-theme=dark]{--vy-active:#a78bfa}
+html[data-theme] body .bottomnav [data-view].active,html[data-theme] body .side-link[data-view].active{color:var(--vy-active)}

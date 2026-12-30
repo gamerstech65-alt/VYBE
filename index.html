@@ -1088,6 +1088,7 @@ html body.chat-open>.toast{z-index:100020!important}
 .get-app[hidden]{display:none!important}a.side-link.get-app{text-decoration:none;color:inherit}
 .get-app-card{display:grid;gap:3px;margin-top:16px;padding:15px 18px;border-radius:18px;background:linear-gradient(120deg,#ff4d9d,#7c3aed);color:#fff;text-decoration:none;text-align:center}.get-app-card small{font-size:12px;opacity:.9}
 </style>
+<link rel="stylesheet" href="vybe-ui.css">
 </head>
 <body>
 <div id="vybeSplash" aria-hidden="true"><b>VYBE.</b><i></i><small>Your world. Your people.</small></div>
@@ -1100,6 +1101,7 @@ html body.chat-open>.toast{z-index:100020!important}
 <aside class="sidebar">
 <small class="side-label">DISCOVER</small>
 <button class="side-link active" data-view="home"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button>
+<button class="side-link" data-view="stories"><span class="side-icon"></span>Stories</button>
 <button class="side-link" data-view="clips"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="m10 9 5 3-5 3z"/></svg></span>VYBE Clips</button>
 <button class="side-link" data-view="explore"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m16.5 16.5 4 4"/></svg></span>Discover</button>
 <small class="side-label">ACTIVITY</small>
@@ -1118,6 +1120,8 @@ html body.chat-open>.toast{z-index:100020!important}
 </aside>
 
 <main>
+<section class="view" id="view-stories"><div class="panel empty" id="storiesLogin">Log in to see Stories.</div></section>
+
 <section class="view active" id="view-home">
 <div class="panel" id="storiesPanel" hidden><div class="strip-title">Stories</div><div class="stories" id="storyStrip"></div></div>
 <div class="panel" id="peoplePanel" hidden><div class="strip-title">Tap to message</div><div class="stories" id="peopleStrip"></div></div>
@@ -1209,7 +1213,7 @@ html body.chat-open>.toast{z-index:100020!important}
 <aside class="rightbox"><div class="panel"><h3 style="margin:0">Who to follow</h3><p style="font-size:12px;color:var(--muted)">Find people in Discover.</p></div></aside>
 </div>
 
-<nav class="bottomnav"><button class="active" data-view="home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button><button data-view="clips" aria-label="VYBE Clips"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="m10 9 5 3-5 3z"/></svg></span>VYBE Clips</button><button data-view="create"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Create</button><button data-view="messages" aria-label="Messages"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M7 11h10M7 14h6"/></svg></span>Messages</button><div class="product-switcher-wrap bottom-corner-wrap"><button class="product-switcher-trigger bottom-corner-trigger" id="productSwitcherTrigger" type="button" aria-label="Open VYBE Corner" aria-expanded="false" onclick="toggleProductMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>VYBE Corner</span></button><div class="product-menu corner-panel" id="productMenu" hidden aria-label="VYBE Corner">
+<nav class="bottomnav" aria-label="Main"><button class="active" data-view="home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button><button data-view="messages" aria-label="Messages"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M7 11h10M7 14h6"/></svg></span>Messages</button><button data-view="stories" aria-label="Stories"><span></span>Stories</button><div class="product-switcher-wrap bottom-corner-wrap"><button class="product-switcher-trigger bottom-corner-trigger" id="productSwitcherTrigger" type="button" aria-label="Open VYBE Corner" aria-expanded="false" onclick="toggleProductMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>VYBE Corner</span></button><div class="product-menu corner-panel" id="productMenu" hidden aria-label="VYBE Corner">
  <div class="corner-topline"><span class="corner-brand-mark">V</span><span class="corner-topcopy"><b>THE VYBE UNIVERSE</b><small>One world. Different ways to connect.</small></span><span class="corner-space-count">04 SPACES</span><button type="button" class="corner-close" aria-label="Close VYBE Corner" onclick="toggleProductMenu(false)">×</button></div>
  <div class="corner-hero"><div class="corner-kicker"><span class="corner-live-dot"></span> ENTER YOUR NEXT EXPERIENCE</div><b>Find your next <em>vibe.</em></b><p>Meet your people, discover shared interests and experience more together.</p><div class="corner-orbit corner-orbit-one"></div><div class="corner-orbit corner-orbit-two"></div></div>
  <div class="corner-section-label"><span>CHOOSE YOUR SPACE</span><span>YOUR WORLD STARTS HERE</span></div>
@@ -1221,7 +1225,7 @@ html body.chat-open>.toast{z-index:100020!important}
  </div>
  <a class="get-app get-app-card" href="https://github.com/gamerstech65-alt/VYBE/releases/latest/download/VYBE.apk" rel="noopener" hidden><b>⬇ Download the VYBE app</b><small>Latest version for Android phones and tablets</small></a>
  <div class="corner-footer"><span>ONE PLATFORM. MANY EXPERIENCES.</span><span>VYBE ✦</span></div>
-</div></div></div></nav>
+</div></div></div><button data-view="profile" aria-label="Profile"><span></span>Profile</button></nav>
 <div class="toast" id="toast"></div>
 <script>if(!window.VybeNative&&!/; wv\)|iPhone|iPad|iPod/.test(navigator.userAgent))document.querySelectorAll('.get-app').forEach(a=>a.hidden=false);</script>
 
@@ -1260,6 +1264,7 @@ function requireLogin(){if(!window.vybeSession){toast('Please log in to use this
 document.getElementById('searchBox').addEventListener('keydown',e=>{if(e.key==='Enter'){if(!requireLogin())return;document.getElementById('userSearch').value=e.target.value.trim();goView('explore');window.searchVYBEUsers?.()}});
 </script>
 
+<script src="vybe-ui.js"></script>
 <script type="module">
 import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase.js";
 
@@ -1379,6 +1384,7 @@ const mutedKey=me=>'vybe-muted-stories-'+me;
 function readMuted(me){try{return new Set(JSON.parse(localStorage.getItem(mutedKey(me))||'[]'))}catch{return new Set()}}
 function writeMuted(me,set){try{localStorage.setItem(mutedKey(me),JSON.stringify([...set]))}catch{}}
 let storyLoad=0;
+window.vybeLoadStories=()=>loadStories();
 async function loadStories(){
  if(!window.vybeSession)return;const me=window.vybeSession.user.id,panel=$('storiesPanel'),strip=$('storyStrip'),run=++storyLoad;
  panel.hidden=false;
@@ -2235,9 +2241,9 @@ function renderPost(post,profile){
  head.style.cursor='pointer';head.onclick=()=>openUserProfile(post.user_id);
  const content=document.createElement('p');content.className='post-text';content.textContent=post.content;
  const actions=document.createElement('div');actions.className='post-actions';
- const like=document.createElement('button');like.textContent='♡ Like';like.onclick=()=>toggleLike(post.id,like);
- const comment=document.createElement('button');comment.textContent='◯ Comment';comment.onclick=()=>{const area=article.querySelector('.comment-area');if(area.hidden)loadComments(post.id,article);else area.hidden=true};
- const share=document.createElement('button');share.textContent='↗ Share';share.setAttribute('aria-label','Share post');share.onclick=()=>openPostShareMenu(post,profile);
+ const like=document.createElement('button');like.innerHTML=vyIcon('like')+'Like';like.onclick=()=>toggleLike(post.id,like);
+ const comment=document.createElement('button');comment.innerHTML=vyIcon('comment')+'Comment';comment.onclick=()=>{const area=article.querySelector('.comment-area');if(area.hidden)loadComments(post.id,article);else area.hidden=true};
+ const share=document.createElement('button');share.innerHTML=vyIcon('share')+'Share';share.setAttribute('aria-label','Share post');share.onclick=()=>openPostShareMenu(post,profile);
  actions.append(like,comment,share);article.append(head,content);if(post.images?.length)article.append(photoGrid(post.images));if(post.video)article.append(postVideo(post.video));article.append(actions);
  const area=document.createElement('div');area.className='comment-area';area.hidden=true;article.append(area);
  if(window.vybeSession&&(isAdmin||post.user_id===window.vybeSession.user.id)){
@@ -2252,13 +2258,14 @@ function renderPost(post,profile){
 async function loadLikeState(postId,button){
  const {count}=await supabase.from('likes').select('*',{count:'exact',head:true}).eq('post_id',postId);
  const {data}=await supabase.from('likes').select('post_id').eq('post_id',postId).eq('user_id',window.vybeSession.user.id).maybeSingle();
- button.classList.toggle('liked',!!data);button.dataset.count=count||'';button.textContent=(data?'♥ Liked':'♡ Like')+' · '+(count??0);
+ button.classList.toggle('liked',!!data);button.dataset.count=count||'';button.innerHTML=vyIcon('like')+(data?'Liked':'Like')+' · '+Number(count??0);
 }
 async function toggleLike(postId,button){
  if(!requireUser())return;const liked=button.classList.contains('liked');
  const result=liked?await supabase.from('likes').delete().eq('post_id',postId).eq('user_id',window.vybeSession.user.id):await supabase.from('likes').insert({post_id:postId,user_id:window.vybeSession.user.id});
  if(result.error){toast('Like failed: '+result.error.message);return}
  await loadLikeState(postId,button);
+ if(!liked)vyPop(button);
 }
 let repliesSupported=null;
 async function loadComments(postId,article){
@@ -2646,7 +2653,7 @@ window.loadNotifications=loadNotifications;
  if(messageAlertChannel)supabase.removeChannel(messageAlertChannel);
  messageAlertChannel=supabase.channel('vybe-message-alerts-'+window.vybeSession.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'receiver_id=eq.'+window.vybeSession.user.id},payload=>{const msg=payload.new;if(!msg||msg.sender_id===window.vybeSession.user.id)return;loadConversations();if(activeChatUser?.id!==msg.sender_id){playMessageAlert(msg.sender_id);toast('New message received.')}}).subscribe();
  if(notificationChannel)supabase.removeChannel(notificationChannel);
- notificationChannel=supabase.channel('vybe-notifications-'+window.vybeSession.user.id).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'recipient_id=eq.'+window.vybeSession.user.id},payload=>{if(payload.eventType==='INSERT'&&document.visibilityState==='visible')window.vybePlayMessageTone?.(payload.new?.actor_id);loadNotifications()}).subscribe();
+ notificationChannel=supabase.channel('vybe-notifications-'+window.vybeSession.user.id).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'recipient_id=eq.'+window.vybeSession.user.id},payload=>{if(payload.eventType==='INSERT'&&document.visibilityState==='visible'){window.vybePlayMessageTone?.(payload.new?.actor_id);window.vyRing?.()}loadNotifications()}).subscribe();
 }
 
 userSearch.addEventListener('keydown',e=>{if(e.key==='Enter')searchVYBEUsers()});
