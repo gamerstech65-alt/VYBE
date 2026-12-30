@@ -2130,12 +2130,12 @@ async function openUserProfile(userId){
  modal.querySelector('#modalFollow').onclick=async()=>{const b=modal.querySelector('#modalFollow');await toggleFollow(userId,b);};
  modal.querySelector('#modalBlock').onclick=async()=>{if(!confirm('Block @'+p.username+'? They will not be able to message, call or follow you.'))return;const {error}=await supabase.from('blocks').insert({blocker_id:window.vybeSession.user.id,blocked_id:userId});if(error&&error.code!=='23505'){toast('Could not block: '+error.message);return}modal.remove();toast('Blocked. You can unblock them in Settings.');refreshProfileCounts(window.vybeSession.user.id);loadPeople()};
  modal.querySelector('#modalMessage').onclick=()=>{modal.remove();goView('messages');openChat({id:p.id,username:p.username,display_name:p.display_name})};
- modal.querySelectorAll('[data-list]').forEach(b=>b.onclick=()=>{if(p.is_private&&userId!==window.vybeSession.user.id&&!isFollowing){toast('This account is private.');return}modal.remove();openFollowList(userId,b.dataset.list)});
+ modal.querySelectorAll('[data-list]').forEach(b=>b.onclick=()=>{if(p.is_private&&userId!==window.vybeSession.user.id&&!isFollowing&&!isAdmin){toast('This account is private.');return}modal.remove();openFollowList(userId,b.dataset.list)});
  paintBadge(modal.querySelector('h2'),userId);paintAvatar(modal.querySelector('.modal .avatar'),userId);
  if(isAdmin){const vb=document.createElement('button');vb.className='btn soft';vb.textContent=verified.has(userId)?'Remove blue tick':'Give blue tick';vb.onclick=()=>toggleVerified(userId,vb);modal.querySelector('#modalMessage').after(vb);vb.parentElement.style.flexWrap='wrap'}
  showHighlights(modal.querySelector('[data-highlights]'),userId,{username:p.username,display_name:p.display_name});
  const postsBox=modal.querySelector('#otherUserPosts');
- if(p.is_private&&userId!==window.vybeSession.user.id&&!isFollowing){postsBox.textContent='This account is private. Follow this user to see their posts.';return}
+ if(p.is_private&&userId!==window.vybeSession.user.id&&!isFollowing&&!isAdmin){postsBox.textContent='This account is private. Follow this user to see their posts.';return}
  const {data:posts, error:postError}=await supabase.from('posts').select(postCols()).eq('user_id',userId).order('created_at',{ascending:false}).limit(20);
  if(postError){postsBox.textContent='Could not load posts.';return}
  postsBox.innerHTML='';if(!posts?.length){postsBox.textContent='No posts yet.';return}
@@ -2367,7 +2367,7 @@ async function openSharedPost(){
  if(error||!post){toast('This post is no longer available.');return}
  const me=window.vybeSession.user.id;
  const {data:p}=await supabase.from('profiles').select('id,username,display_name,is_private').eq('id',post.user_id).maybeSingle();
- if(p?.is_private&&post.user_id!==me){const {data:f}=await supabase.from('follows').select('follower_id').eq('follower_id',me).eq('following_id',post.user_id).maybeSingle();if(!f){toast('This post is from a private account.');return}}
+ if(p?.is_private&&post.user_id!==me&&!isAdmin){const {data:f}=await supabase.from('follows').select('follower_id').eq('follower_id',me).eq('following_id',post.user_id).maybeSingle();if(!f){toast('This post is from a private account.');return}}
  const modal=document.createElement('div');modal.className='modal-backdrop';
  modal.innerHTML='<div class="modal"><button class="modal-close" aria-label="Close">×</button><h2>Post</h2></div>';
  modal.querySelector('.modal-close').onclick=()=>modal.remove();
