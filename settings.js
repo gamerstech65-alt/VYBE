@@ -1,7 +1,7 @@
 // VYBE Settings 2.0: settings service + two-level settings screen.
 import { supabase } from "./supabase.js";
 
-const DEFAULTS = { theme: "dark", accent: "violet", text: "normal", motion: false, contrast: false };
+const DEFAULTS = { theme: "dark", accent: "violet", text: "normal", motion: false, contrast: false, snap: true, rotate: true, haptic: true };
 const ACCENTS = { violet: ["", ""], cyan: ["#0e7490", "#67e8f9"], rose: ["#be185d", "#f9a8d4"], green: ["#047857", "#6ee7b7"] };
 const SIZES = { small: 0.92, normal: 1, large: 1.1 };
 const dark = matchMedia("(prefers-color-scheme: dark)");
@@ -34,6 +34,9 @@ async function save(change) {
   const { error } = await supabase.from("user_settings").upsert({ user_id: uid(), prefs, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) toast("Saved on this device only: " + error.message);
 }
+// Touch settings used by the story editor.
+window.vyTouchPrefs = () => ({ snap: prefs.snap !== false, rotate: prefs.rotate !== false, haptic: prefs.haptic !== false });
+window.vySetTouch = (key, value) => save({ [key]: !!value });
 async function load() {
   const id = uid(); if (!id) return;
   const { data, error } = await supabase.from("user_settings").select("prefs").eq("user_id", id).maybeSingle();
@@ -69,6 +72,9 @@ const PAGES = {
   accessibility: { icon: line('<circle cx="12" cy="4" r="2"/><path d="M5 9h14M12 9v5m0 0-4 7m4-7 4 7"/>'), title: "Accessibility", words: "text size reduce motion high contrast", body: () =>
     select("text", "Text size", "Makes the whole interface larger or smaller", prefs.text, [["small", "Small"], ["normal", "Default"], ["large", "Large"]]) +
     toggle("motion", "Reduce motion", "Turns off transitions", prefs.motion) + toggle("contrast", "High contrast", "Stronger secondary text and lines", prefs.contrast) },
+  touch: { icon: line('<path d="M9 11V5a1.5 1.5 0 0 1 3 0v5l5 1.5c1.3.4 2 1.4 1.8 2.7L18 20h-7l-5-6c-.8-1.2.8-2.5 2-1.3z"/>'), title: "Stories & touch", words: "story gesture drag pinch rotate snap vibration haptic", body: () =>
+    toggle("snap", "Snap to centre", "Guides help you line things up", prefs.snap !== false) + toggle("rotate", "Two-finger rotate", "Twist text and stickers", prefs.rotate !== false) +
+    toggle("haptic", "Vibration", "A light tap when something snaps", prefs.haptic !== false) },
   about: { icon: line('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>'), title: "About VYBE", words: "version what's new", body: () =>
     `<p><b>VYBE Community</b><br><span class="vs-empty">Your space. Your rules. Your VYBE.</span></p><h4>What's new</h4><p>Settings 2.0, follow requests, blocking, and message controls.</p>` }
 };
@@ -143,7 +149,7 @@ async function change(e) {
   const el = e.target, key = el.dataset.set; if (!key) return;
   const value = el.type === "checkbox" ? el.checked : el.value;
   const undo = error => { toast("Could not save: " + error.message); if (el.type === "checkbox") el.checked = !value; };
-  if (["theme", "accent", "text", "motion", "contrast"].includes(key)) return save({ [key]: value });
+  if (["theme", "accent", "text", "motion", "contrast", "snap", "rotate", "haptic"].includes(key)) return save({ [key]: value });
   if (key === "splash") return store.set("vybeNoSplash", value ? null : "1");
   if (key === "private") {
     const { error } = await supabase.from("profiles").update({ is_private: value }).eq("id", uid());

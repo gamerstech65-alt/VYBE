@@ -1088,7 +1088,7 @@ html body.chat-open>.toast{z-index:100020!important}
 .get-app[hidden]{display:none!important}a.side-link.get-app{text-decoration:none;color:inherit}
 .get-app-card{display:grid;gap:3px;margin-top:16px;padding:15px 18px;border-radius:18px;background:linear-gradient(120deg,#ff4d9d,#7c3aed);color:#fff;text-decoration:none;text-align:center}.get-app-card small{font-size:12px;opacity:.9}
 </style>
-<link rel="stylesheet" href="vybe-ui.css?v=3">
+<link rel="stylesheet" href="vybe-ui.css?v=4">
 </head>
 <body>
 <div id="vybeSplash" aria-hidden="true"><b>VYBE.</b><i></i><small>Your world. Your people.</small></div>
@@ -1265,7 +1265,7 @@ document.getElementById('searchBox').addEventListener('keydown',e=>{if(e.key==='
 </script>
 
 <script src="vybe-ui.js?v=3"></script>
-<script src="vybe-stories.js"></script>
+<script src="vybe-stories.js?v=4"></script>
 <script type="module">
 import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase.js";
 
@@ -1460,7 +1460,7 @@ function paintStory(canvas,st,url){
  const t=document.createElement('div');t.className='st-text';t.textContent=st.content;placeText(t,o);canvas.append(t);
  requestAnimationFrame(()=>fitText(canvas,t,o.s||8));
 }
-function placeText(t,o){Object.assign(t.style,{left:(o.x??.5)*100+'%',top:(o.y??.5)*100+'%',fontSize:(o.s||8)+'cqw',fontFamily:STORY_FONTS[o.f||0],textAlign:['center','left','right'][o.a||0]});t.classList.toggle('pill',!!o.p)}
+function placeText(t,o){Object.assign(t.style,{left:(o.x??.5)*100+'%',top:(o.y??.5)*100+'%',fontSize:(o.s||8)+'cqw',fontFamily:STORY_FONTS[o.f||0],textAlign:['center','left','right'][o.a||0],transform:'translate(-50%,-50%) rotate('+(Number(o.r)||0)+'deg)'});t.classList.toggle('pill',!!o.p)}
 function fitText(canvas,t,size){while(size>3&&t.offsetHeight>canvas.clientHeight*.86){size-=.5;t.style.fontSize=size+'cqw'}}
 function storyToast(){
  document.getElementById('storyShared')?.remove();
@@ -1471,14 +1471,13 @@ function storyToast(){
 function createStory(){
  if(!requireUser()||document.querySelector('.se'))return;
  const me=window.vybeSession.user.id;
- const d={mode:'text',bg:1,audience:'',file:null,url:null,style:{x:.5,y:.5,s:8,f:0,a:0,p:0,fit:0}};
+ const d={mode:'text',bg:1,audience:'',file:null,url:null,style:{x:.5,y:.5,s:8,r:0,f:0,a:0,p:0,fit:0}};
  let xhr=null,busy=false,run=0,closed=false;
  const v=document.createElement('div');v.className='se';v.setAttribute('role','dialog');v.setAttribute('aria-label','New story');
  v.innerHTML=`<div class="se-screen" data-s="edit">
-  <div class="se-top"><button type="button" data-x aria-label="Close">${vyIcon('close')}</button><button type="button" data-pill aria-label="Text background" aria-pressed="false">Aa</button></div>
+  <div class="se-top"><button type="button" data-x aria-label="Close">${vyIcon('close')}</button><span class="se-tools"><button type="button" data-font aria-label="Change font">Font</button><button type="button" data-pill aria-label="Text background" aria-pressed="false">Aa</button><button type="button" data-touch aria-label="Touch settings">⚙</button></span></div>
   <div class="se-fit"><div class="st-canvas" data-edit><div class="se-photo"></div><div class="st-text" contenteditable="true" role="textbox" aria-label="Story text" data-ph="Tap to type"></div></div></div>
   <div class="se-row" data-photo-row hidden><button type="button" data-gallery>Gallery</button><button type="button" data-camera>Camera</button><button type="button" data-fit hidden>Fit</button></div>
-  <div class="se-row"><button type="button" data-font>Font</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-align>Align</button></div>
   <div class="se-row se-sw"></div>
   <div class="se-row se-seg" aria-label="Who can see it"><button type="button" data-aud="everyone">Everyone</button><button type="button" data-aud="followers">Followers only</button></div>
   <div class="se-row se-seg"><button type="button" data-mode="text">Text</button><button type="button" data-mode="photo">Photo</button><button type="button" data-mode="video">Video</button></div>
@@ -1516,8 +1515,6 @@ function createStory(){
  q('[data-x]').onclick=close;
  q('[data-pill]').onclick=()=>{d.style.p=d.style.p?0:1;refresh()};
  q('[data-font]').onclick=()=>{d.style.f=(d.style.f+1)%STORY_FONTS.length;refresh()};
- q('[data-align]').onclick=()=>{d.style.a=(d.style.a+1)%3;refresh()};
- v.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{d.style.s=Math.min(14,Math.max(4,d.style.s+Number(b.dataset.size)));refresh()});
  v.querySelectorAll('[data-aud]').forEach(b=>b.onclick=()=>{d.audience=b.dataset.aud;v.querySelectorAll('[data-aud]').forEach(x=>x.classList.remove('vy-need'));refresh()});
  v.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{d.mode=b.dataset.mode;refresh();if(media()&&d.kind!==d.mode)pick(false)});
  q('[data-gallery]').onclick=()=>pick(false);
@@ -1536,11 +1533,6 @@ function createStory(){
   if(d.url)URL.revokeObjectURL(d.url);d.file=f;d.url=url;d.kind=kind;d.mode=kind;refresh()});
  text.oninput=()=>{if(text.innerText.length>500){text.textContent=text.innerText.slice(0,500);getSelection().selectAllChildren(text);getSelection().collapseToEnd();toast('Stories are limited to 500 characters.')}if(!value())text.textContent='';fitText(canvas,text,d.style.s)};
  text.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};
- let drag=null;
- text.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,sx:d.style.x,sy:d.style.y,moved:false};text.setPointerCapture(e.pointerId)};
- text.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<8)return;drag.moved=true;text.blur();const r=canvas.getBoundingClientRect(),c=n=>Math.round(Math.min(.9,Math.max(.1,n))*1000)/1000;d.style.x=c(drag.sx+dx/r.width);d.style.y=c(drag.sy+dy/r.height);placeText(text,d.style)};
- text.onpointerup=text.onpointercancel=()=>{drag=null};
- canvas.onclick=e=>{if(!text.contains(e.target))text.focus()};
  q('[data-preview]').onclick=()=>{
   if(media()&&d.kind!==d.mode){toast('Choose a '+d.mode+' first.');return}
   if(d.mode==='text'&&!value()){toast('Write something first.');return}
@@ -1584,7 +1576,7 @@ function createStory(){
   }
  }
  history.pushState({vybeEditor:true},'');addEventListener('popstate',teardown);
- document.body.style.overflow='hidden';document.body.append(v);tools=window.vyStoryTools?.(v,d);refresh();
+ document.body.style.overflow='hidden';document.body.append(v);tools=window.vyStoryTools?.(v,d,()=>{placeText(text,d.style);fitText(canvas,text,d.style.s)});refresh();
 }
 function viewStories(queue,start,seen){
  const me=window.vybeSession.user.id,STORY_MS=6000;
