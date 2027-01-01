@@ -1,4 +1,4 @@
-// VYBE AI in VYBE Corner: assistant chat and AI photo editor.
+// VYBE AI in VYBE Corner: one assistant chat that can also edit a photo.
 import { supabase } from './supabase.js';
 
 const API = location.hostname === 'getvybe.pages.dev' || location.hostname.endsWith('.getvybe.pages.dev') || location.hostname === '127.0.0.1' ? '/api/ai' : 'https://getvybe.pages.dev/api/ai';
@@ -29,29 +29,7 @@ function screen(title, html) {
   return v;
 }
 
-function openChat() {
-  const v = screen('VYBE AI', `<div class="vai-log" aria-live="polite"></div>
-    <div class="vai-chips"><button type="button">Caption for my photo</button><button type="button">Story ideas</button><button type="button">Translate to Malayalam</button></div>
-    <form class="vai-send"><input maxlength="2000" placeholder="Ask VYBE AI…" aria-label="Ask VYBE AI"><button>Send</button></form>
-    <p class="vai-note">AI can be wrong. Messages are sent to Cloudflare AI and are not saved by VYBE.</p>`);
-  const log = v.querySelector('.vai-log'), input = v.querySelector('input'), send = v.querySelector('form button');
-  const bubble = (role, text) => { const b = document.createElement('div'); b.className = 'vai-msg ' + role; b.textContent = text; log.append(b); log.scrollTop = log.scrollHeight; return b; };
-  if (!chat.length) bubble('assistant', 'Hi! I can help with captions, ideas, replies, translations and questions.');
-  chat.forEach(m => bubble(m.role, m.content));
-  v.querySelectorAll('.vai-chips button').forEach(b => b.onclick = () => { input.value = b.textContent + ': '; input.focus(); });
-  v.querySelector('form').onsubmit = async e => {
-    e.preventDefault();
-    const content = input.value.trim(); if (!content || send.disabled) return;
-    input.value = ''; send.disabled = true;
-    const mine = bubble('user', content), wait = bubble('assistant', 'Thinking…');
-    chat.push({ role: 'user', content });
-    try { const text = await ask('chat', chat.slice(-10)); chat.push({ role: 'assistant', content: text }); wait.textContent = text; }
-    catch (err) { chat.pop(); mine.remove(); wait.textContent = err.message; input.value = content; }
-    send.disabled = false; log.scrollTop = log.scrollHeight;
-  };
-}
-
-// ---- Photo editor. The photo stays on the phone; only the typed request goes to the AI. ----
+// ---- Photo editing. The photo stays on the phone; only the typed request and slider numbers go to the AI. ----
 const SLIDERS = [['brightness', 'Light', -100], ['contrast', 'Contrast', -100], ['saturation', 'Colour', -100], ['warmth', 'Warmth', -100], ['fade', 'Fade', 0], ['blur', 'Blur', 0], ['vignette', 'Vignette', 0]];
 const zero = () => Object.fromEntries(SLIDERS.map(([k]) => [k, 0]));
 const clamp = (n, lo) => Math.max(lo, Math.min(100, Math.round(Number(n) || 0)));
@@ -94,94 +72,126 @@ function autoLevels(source) {
 
 const picture = canvas => new Promise((ok, no) => canvas.toBlob(b => b ? ok(new File([b], 'vybe-edit.jpg', { type: 'image/jpeg' })) : no(new Error('Could not save this photo.')), 'image/jpeg', .92));
 
-function openPhoto() {
-  const v = screen('AI Photo Editor', `<label class="vai-pick">Choose a photo<input type="file" accept="image/*" hidden></label>
-    <div class="vai-edit" hidden><div class="vai-stage"><canvas></canvas></div>
-    <form class="vai-send"><input maxlength="200" placeholder="Try: warm golden hour" aria-label="Describe the look you want"><button>Apply</button></form>
-    <p class="vai-note" data-note>Describe a look, or tap Auto. Your photo stays on this phone.</p>
-    <div class="vai-chips"><button type="button" data-auto>✨ Auto</button><button type="button" data-hold>Hold to compare</button><button type="button" data-reset>Reset</button></div>
-    <div class="vai-sliders">${SLIDERS.map(([k, n, min]) => `<label><span>${n}</span><input type="range" min="${min}" max="100" value="0" data-k="${k}"></label>`).join('')}</div>
-    <div class="vai-actions"><button type="button" data-story>Use in story</button><button type="button" data-save>Save</button></div></div>`);
-  const q = s => v.querySelector(s), canvas = q('canvas'), source = document.createElement('canvas'), note = q('[data-note]');
-  let values = zero(), frame = 0;
-  const draw = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => render(canvas, source, values)); };
-  const set = next => { values = next; v.querySelectorAll('[data-k]').forEach(i => i.value = values[i.dataset.k]); draw(); };
-  q('input[type=file]').onchange = async e => {
-    const file = e.target.files[0]; if (!file) return;
-    let image;
-    try { image = await createImageBitmap(file); } catch { toast('This photo could not be opened.'); return; }
-    const k = Math.min(1, 1440 / Math.max(image.width, image.height));
-    source.width = Math.round(image.width * k); source.height = Math.round(image.height * k);
-    source.getContext('2d').drawImage(image, 0, 0, source.width, source.height); image.close();
-    q('.vai-edit').hidden = false; q('.vai-pick').firstChild.textContent = 'Change photo'; set(zero());
-  };
-  v.querySelectorAll('[data-k]').forEach(i => i.oninput = () => { values[i.dataset.k] = Number(i.value); draw(); });
-  q('[data-auto]').onclick = () => { set(autoLevels(source)); note.textContent = 'Auto balanced light and colour.'; };
-  q('[data-reset]').onclick = () => set(zero());
+let photo = null; // { source, values, card } for the photo being edited in the chat.
+
+// A photo in the chat, with its own sliders and buttons.
+function photoCard(source) {
+  const card = document.createElement('div'); card.className = 'vai-photo';
+  card.innerHTML = `<canvas></canvas>
+    <div class="vai-chips"><button type="button" data-auto>✨ Auto</button><button type="button" data-hold>Hold to compare</button><button type="button" data-adjust aria-expanded="false">Adjust</button><button type="button" data-reset>Reset</button></div>
+    <div class="vai-sliders" hidden>${SLIDERS.map(([k, n, min]) => `<label><span>${n}</span><input type="range" min="${min}" max="100" value="0" data-k="${k}"></label>`).join('')}</div>
+    <div class="vai-actions"><button type="button" data-story>Use in story</button><button type="button" data-save>Save</button></div>`;
+  const q = s => card.querySelector(s), canvas = q('canvas'), item = { source, values: zero(), card };
+  let frame = 0;
+  const draw = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => render(canvas, source, item.values)); };
+  item.set = next => { item.values = next; card.querySelectorAll('[data-k]').forEach(i => i.value = next[i.dataset.k]); draw(); };
+  const file = () => { cancelAnimationFrame(frame); render(canvas, source, item.values); return picture(canvas); };
+  card.querySelectorAll('[data-k]').forEach(i => i.oninput = () => { item.values[i.dataset.k] = Number(i.value); draw(); });
+  q('[data-auto]').onclick = () => item.set(autoLevels(source));
+  q('[data-reset]').onclick = () => item.set(zero());
+  q('[data-adjust]').onclick = e => { const box = q('.vai-sliders'); box.hidden = !box.hidden; e.target.setAttribute('aria-expanded', String(!box.hidden)); };
   const hold = q('[data-hold]');
   hold.onpointerdown = () => { cancelAnimationFrame(frame); render(canvas, source, zero()); };
   hold.onpointerup = hold.onpointerleave = hold.onpointercancel = draw;
-  q('form').onsubmit = async e => {
-    e.preventDefault();
-    const input = q('form input'), button = q('form button'), content = input.value.trim(); if (!content || button.disabled) return;
-    button.disabled = true; note.textContent = 'Working on your look…';
-    try {
-      const text = await ask('edit', [{ role: 'user', content }]);
-      let out; try { out = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { throw new Error('Try describing the look another way.'); }
-      if (!out.unsupported) set(Object.fromEntries(SLIDERS.map(([k, , min]) => [k, clamp(out[k], min)])));
-      note.textContent = String(out.note || 'Done. Fine-tune with the sliders.').slice(0, 160);
-    } catch (err) { note.textContent = err.message; }
-    button.disabled = false;
-  };
   // The Android app cannot download from the page, so it offers "Use in story" only.
   q('[data-save]').hidden = !!window.VybeNative;
   q('[data-save]').onclick = async () => {
-    render(canvas, source, values);
-    const file = await picture(canvas), a = document.createElement('a');
-    a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    const out = await file(), a = document.createElement('a');
+    a.href = URL.createObjectURL(out); a.download = out.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };
-  q('[data-story]').onclick = async () => {
-    render(canvas, source, values);
-    const file = await picture(canvas);
-    addEventListener('popstate', () => setTimeout(() => {
-      window.goView?.('home');
-      let tries = 0, opened = false;
-      const timer = setInterval(() => {
-        const add = document.querySelector('#storyStrip .st-plus');
-        if (!opened && add) { add.click(); opened = true; }
-        const input = document.querySelector('.se [data-file="g"]');
-        if (input) { const d = new DataTransfer(); d.items.add(file); input.files = d.files; input.dispatchEvent(new Event('change')); }
-        if (input || ++tries > 30) clearInterval(timer);
-      }, 100);
-    }), { once: true });
-    v.close();
+  q('[data-story]').onclick = async () => useInStory(await file(), card.closest('.vai'));
+  draw();
+  return item;
+}
+
+function useInStory(file, v) {
+  addEventListener('popstate', () => setTimeout(() => {
+    window.goView?.('home');
+    let tries = 0, opened = false;
+    const timer = setInterval(() => {
+      const add = document.querySelector('#storyStrip .st-plus');
+      if (!opened && add) { add.click(); opened = true; }
+      const input = document.querySelector('.se [data-file="g"]');
+      if (input) { const d = new DataTransfer(); d.items.add(file); input.files = d.files; input.dispatchEvent(new Event('change')); }
+      if (input || ++tries > 30) clearInterval(timer);
+    }, 100);
+  }), { once: true });
+  v.close();
+}
+
+function openChat() {
+  const v = screen('VYBE AI', `<div class="vai-log" aria-live="polite"></div>
+    <div class="vai-chips vai-ideas"><button type="button">Caption for my photo</button><button type="button">Story ideas</button><button type="button">Translate to Malayalam</button></div>
+    <div class="vai-attached" hidden><span>Editing your photo</span><button type="button" data-drop>Done ✕</button></div>
+    <form class="vai-send"><label class="vai-add" aria-label="Add a photo">＋<input type="file" accept="image/*" hidden></label><input maxlength="2000" placeholder="Ask VYBE AI…" aria-label="Ask VYBE AI"><button>Send</button></form>
+    <p class="vai-note">AI can be wrong. Messages are sent to Cloudflare AI and are not saved by VYBE. Your photos stay on this phone.</p>`);
+  const log = v.querySelector('.vai-log'), input = v.querySelector('form input:not([type=file])'), picker = v.querySelector('input[type=file]'), attached = v.querySelector('.vai-attached'), send = v.querySelector('form button');
+  const bubble = (role, text) => { const b = document.createElement('div'); b.className = 'vai-msg ' + role; b.textContent = text; log.append(b); log.scrollTop = log.scrollHeight; return b; };
+  if (!chat.length) bubble('assistant', 'Hi! I can help with captions, ideas, replies, translations and questions. Tap ＋ to add a photo and edit it.');
+  chat.forEach(m => bubble(m.role, m.content));
+  const editing = on => { attached.hidden = !on; v.querySelector('.vai-ideas').hidden = on; input.placeholder = on ? 'Try: warm golden hour' : 'Ask VYBE AI…'; };
+  if (photo) { log.append(photo.card); editing(true); }
+  attached.querySelector('button').onclick = () => { photo = null; editing(false); };
+  picker.onchange = async () => {
+    const file = picker.files[0]; picker.value = ''; if (!file) return;
+    let image;
+    try { image = await createImageBitmap(file); } catch { toast('This photo could not be opened.'); return; }
+    const k = Math.min(1, 1440 / Math.max(image.width, image.height)), source = document.createElement('canvas');
+    source.width = Math.round(image.width * k); source.height = Math.round(image.height * k);
+    source.getContext('2d').drawImage(image, 0, 0, source.width, source.height); image.close();
+    photo = photoCard(source); log.append(photo.card); editing(true);
+    bubble('assistant', 'Photo added. Tell me the look you want, or tap Auto.'); photo.card.scrollIntoView({ block: 'nearest' });
+  };
+  v.querySelectorAll('.vai-ideas button').forEach(b => b.onclick = () => { input.value = b.textContent + ': '; input.focus(); });
+  v.querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    const content = input.value.trim(); if (!content || send.disabled) return;
+    input.value = ''; send.disabled = true;
+    const mine = bubble('user', content), wait = bubble('assistant', 'Thinking…');
+    try {
+      let edit = null;
+      if (photo) {
+        const text = await ask('edit', [{ role: 'user', content: 'Current settings: ' + JSON.stringify(photo.values) + '. Request: ' + content.slice(0, 500) }]);
+        try { edit = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { throw new Error('Try describing the look another way.'); }
+      }
+      if (edit && !edit.chat) {
+        if (!edit.unsupported) { photo.set(Object.fromEntries(SLIDERS.map(([k, , min]) => [k, clamp(edit[k] ?? photo.values[k], min)]))); log.insertBefore(photo.card, wait); }
+        wait.textContent = String(edit.note || 'Done.').slice(0, 160);
+      } else {
+        // A normal question, even while a photo is open.
+        chat.push({ role: 'user', content });
+        try { const text = await ask('chat', chat.slice(-10)); chat.push({ role: 'assistant', content: text }); wait.textContent = text; }
+        catch (err) { chat.pop(); throw err; }
+      }
+    } catch (err) { mine.remove(); wait.textContent = err.message; input.value = content; }
+    send.disabled = false; log.scrollTop = log.scrollHeight;
   };
 }
 
-window.openVybeAI = kind => {
+window.openVybeAI = () => {
   window.toggleProductMenu?.(false);
   if (!window.vybeSession) { toast('Please log in to use VYBE AI.'); return; }
-  kind === 'photo' ? openPhoto() : openChat();
+  openChat();
 };
 
 const style = document.createElement('style');
 style.textContent = `
 .corner-ai .corner-card-icon{background:linear-gradient(145deg,#0891b2,#7c3aed)}
 .vai{position:fixed;inset:0;z-index:5500;overflow:auto;background:#0b0d1c;color:#fff}
-.vai-in{max-width:560px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px)}
+.vai-in{max-width:560px;height:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px)}
 .vai header{display:flex;align-items:center;gap:12px}.vai h2{margin:0;font-size:19px}
 .vai [hidden]{display:none!important}
-.vai button,.vai-pick{border:0;border-radius:24px;background:#181a2f;color:#fff;font-weight:600;font-size:14px;font-family:inherit;min-height:42px;padding:0 16px;cursor:pointer}
+.vai button{border:0;border-radius:24px;background:#181a2f;color:#fff;font-weight:600;font-size:14px;font-family:inherit;min-height:42px;padding:0 16px;cursor:pointer}
 .vai header button{width:42px;padding:0;font-size:20px}.vai button:disabled{opacity:.5}
-.vai-log{flex:1;min-height:200px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.vai-log{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
 .vai-msg{max-width:86%;padding:11px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:15px;background:#181a2f;align-self:flex-start}
 .vai-msg.user{background:#7c3aed;align-self:flex-end}
 .vai-chips{display:flex;gap:8px;overflow-x:auto;flex:none}.vai-chips button{white-space:nowrap;min-height:36px;font-size:13px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .vai-send{display:flex;gap:8px}.vai-send input{flex:1;min-width:0;border:1px solid #ffffff26;border-radius:24px;background:#14182a;color:#fff;padding:12px 16px;font:inherit}
-.vai-send button,.vai .vai-actions button:first-child,.vai-pick{background:#7c3aed}
-.vai-pick{display:grid;place-items:center;flex:none}
-.vai-edit{display:flex;flex-direction:column;gap:10px}
-.vai-stage{display:grid;place-items:center}.vai-stage canvas{max-width:100%;max-height:45dvh;border-radius:18px}
+.vai-send button,.vai .vai-actions button:first-child{background:#7c3aed}
+.vai-add{display:grid;place-items:center;flex:none;width:46px;border-radius:50%;background:#181a2f;font-size:22px;cursor:pointer}
+.vai-attached{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#a7a3c2}.vai-attached button{min-height:32px;font-size:12px}
+.vai-photo{display:flex;flex-direction:column;gap:8px;flex:none;width:100%}.vai-photo canvas{align-self:center;max-width:100%;max-height:42dvh;border-radius:18px}
 .vai-note{margin:0;font-size:12px;color:#a7a3c2;text-align:center}
 .vai-sliders{display:grid;gap:4px}.vai-sliders label{display:grid;grid-template-columns:72px 1fr;align-items:center;font-size:13px}.vai-sliders input{accent-color:#8b5cf6;width:100%}
 .vai-actions{display:flex;gap:8px}.vai-actions button{flex:1}`;
