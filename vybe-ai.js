@@ -5,21 +5,62 @@ const API = location.hostname === 'getvybe.pages.dev' || location.hostname.endsW
 const toast = m => window.toast?.(m);
 const chat = [];
 
-async function ask(mode, messages) {
+async function call(payload) {
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw new Error('Please log in first.');
   let res;
-  try { res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + data.session.access_token }, body: JSON.stringify({ mode, messages }) }); }
+  try { res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + data.session.access_token }, body: JSON.stringify(payload) }); }
   catch { throw new Error('Check your internet connection.'); }
+  if (res.ok && res.headers.get('Content-Type')?.startsWith('audio/')) return { audio: await res.blob() };
   const out = await res.json().catch(() => ({}));
-  if (!res.ok || !out.text) throw new Error(out.error || 'VYBE AI is not available right now.');
+  if (!res.ok) throw new Error(out.error || 'VYBE AI is not available right now.');
+  return out;
+}
+async function ask(mode, messages, extra) {
+  const out = await call({ mode, messages, ...extra });
+  if (!out.text) throw new Error(out.error || 'VYBE AI is not available right now.');
   return out.text;
+}
+
+// Memory: only what the user adds, kept in their own account, removable any time.
+let memory = [];
+async function loadMemory() {
+  const { data, error } = await supabase.from('ai_memory').select('id,note').order('created_at').limit(20);
+  if (!error) memory = data || [];
+}
+async function remember(note) {
+  if (memory.length >= 20) throw new Error('Memory is full. Delete something first.');
+  const { error } = await supabase.from('ai_memory').insert({ note: note.slice(0, 200), user_id: window.vybeSession.user.id });
+  if (error) throw new Error('Could not save that.');
+  await loadMemory();
+}
+function showMemory(v) {
+  v.querySelector('.vai-memory')?.remove();
+  const box = document.createElement('div'); box.className = 'vai-memory';
+  box.innerHTML = '<div><h3>Memory</h3><p class="vai-note">VYBE AI only remembers what you add here, or say after “remember”.</p><ul></ul><button type="button" data-done>Done</button></div>';
+  const list = box.querySelector('ul');
+  if (!memory.length) list.textContent = 'Nothing saved yet.';
+  memory.forEach(m => {
+    const li = document.createElement('li'), text = document.createElement('span'), del = document.createElement('button');
+    text.textContent = m.note; del.type = 'button'; del.textContent = '✕'; del.setAttribute('aria-label', 'Forget this');
+    del.onclick = async () => { const { error } = await supabase.from('ai_memory').delete().eq('id', m.id); if (error) return toast('Could not delete.'); await loadMemory(); showMemory(v); };
+    li.append(text, del); list.append(li);
+  });
+  box.querySelector('[data-done]').onclick = () => box.remove();
+  v.append(box);
+}
+
+const WANTS_IMAGE = /^\s*(please\s+)?(create|generate|draw|make|design)\b[^.?!]{0,40}\b(image|picture|photo|art|artwork|logo|wallpaper|poster|illustration)\b/i;
+async function imageCanvas(base64) {
+  const image = await createImageBitmap(await (await fetch('data:image/jpeg;base64,' + base64)).blob());
+  const c = document.createElement('canvas'); c.width = image.width; c.height = image.height; c.getContext('2d').drawImage(image, 0, 0); image.close();
+  return c;
 }
 
 function screen(title, html) {
   document.querySelector('.vai')?.remove();
   const v = document.createElement('div'); v.className = 'vai'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', title);
-  v.innerHTML = `<div class="vai-in"><header><button type="button" data-x aria-label="Back">←</button><h2>${title}</h2></header>${html}</div>`;
+  v.innerHTML = `<div class="vai-in"><header><button type="button" data-x aria-label="Back">←</button><h2>${title}</h2><button type="button" data-memory>Memory</button></header>${html}</div>`;
   const drop = () => { removeEventListener('popstate', drop); document.body.style.overflow = ''; v.remove(); };
   v.close = () => history.state?.vybeAI ? history.back() : drop();
   v.querySelector('[data-x]').onclick = v.close;
@@ -121,17 +162,48 @@ function useInStory(file, v) {
 
 function openChat() {
   const v = screen('VYBE AI', `<div class="vai-log" aria-live="polite"></div>
-    <div class="vai-chips vai-ideas"><button type="button">Caption for my photo</button><button type="button">Story ideas</button><button type="button">Translate to Malayalam</button></div>
+    <div class="vai-chips vai-ideas"><button type="button">Create an image of</button><button type="button">Write a caption</button><button type="button">Write an email</button><button type="button">Story ideas</button><button type="button">Translate to Malayalam</button></div>
     <div class="vai-attached" hidden><span>Editing your photo</span><button type="button" data-drop>Done ✕</button></div>
-    <form class="vai-send"><label class="vai-add" aria-label="Add a photo">＋<input type="file" accept="image/*" hidden></label><input maxlength="2000" placeholder="Ask VYBE AI…" aria-label="Ask VYBE AI"><button>Send</button></form>
-    <p class="vai-note">AI can be wrong. Messages are sent to Cloudflare AI and are not saved by VYBE. Your photos stay on this phone.</p>`);
-  const log = v.querySelector('.vai-log'), input = v.querySelector('form input:not([type=file])'), picker = v.querySelector('input[type=file]'), attached = v.querySelector('.vai-attached'), send = v.querySelector('form button');
+    <form class="vai-send"><label class="vai-add" aria-label="Add a photo">＋<input type="file" accept="image/*" hidden></label><button type="button" class="vai-mic" aria-label="Talk to VYBE AI" aria-pressed="false">🎤</button><input maxlength="2000" placeholder="Ask VYBE AI…" aria-label="Ask VYBE AI"><button>Send</button></form>
+    <p class="vai-note">AI can be wrong. Messages and voice are sent to Cloudflare AI. Chats are not saved by VYBE. Photos you add stay on this phone.</p>`);
+  const log = v.querySelector('.vai-log'), input = v.querySelector('form input:not([type=file])'), picker = v.querySelector('input[type=file]'), attached = v.querySelector('.vai-attached'), send = v.querySelector('form button:not([type])');
   const bubble = (role, text) => { const b = document.createElement('div'); b.className = 'vai-msg ' + role; b.textContent = text; log.append(b); log.scrollTop = log.scrollHeight; return b; };
   if (!chat.length) bubble('assistant', 'Hi! I can help with captions, ideas, replies, translations and questions. Tap ＋ to add a photo and edit it.');
   chat.forEach(m => bubble(m.role, m.content));
   const editing = on => { attached.hidden = !on; v.querySelector('.vai-ideas').hidden = on; input.placeholder = on ? 'Try: warm golden hour' : 'Ask VYBE AI…'; };
   if (photo) { log.append(photo.card); editing(true); }
   attached.querySelector('button').onclick = () => { photo = null; editing(false); };
+  loadMemory();
+  v.querySelector('[data-memory]').onclick = async () => { await loadMemory(); showMemory(v); };
+  const mic = v.querySelector('.vai-mic'), player = new Audio();
+  let recorder = null, voiced = false, limit = 0;
+  const say = async text => {
+    try { const out = await call({ mode: 'speak', messages: [{ role: 'user', content: text.slice(0, 600) }] }); if (!out.audio || !v.isConnected) return; player.src = URL.createObjectURL(out.audio); await player.play(); }
+    catch { /* The written answer is already on screen. */ }
+  };
+  const stopVoice = () => { clearTimeout(limit); if (recorder?.state === 'recording') recorder.stop(); };
+  mic.onclick = async () => {
+    if (recorder?.state === 'recording') return stopVoice();
+    player.pause();
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { toast('Allow the microphone to talk to VYBE AI.'); return; }
+    const parts = []; recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = e => parts.push(e.data);
+    recorder.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop()); mic.setAttribute('aria-pressed', 'false');
+      if (!v.isConnected) return;
+      mic.disabled = true; input.placeholder = 'Listening back…';
+      try {
+        const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(new Blob(parts, { type: recorder.mimeType })); });
+        const text = await ask('voice', [], { audio: data });
+        input.value = text; voiced = true; v.querySelector('form').requestSubmit();
+      } catch (err) { toast(err.message); }
+      mic.disabled = false; input.placeholder = 'Ask VYBE AI…';
+    };
+    recorder.start(); mic.setAttribute('aria-pressed', 'true'); input.placeholder = 'Listening… tap 🎤 to send';
+    limit = setTimeout(stopVoice, 30000);
+  };
+  addEventListener('popstate', () => { stopVoice(); player.pause(); }, { once: true });
   picker.onchange = async () => {
     const file = picker.files[0]; picker.value = ''; if (!file) return;
     let image;
@@ -142,14 +214,25 @@ function openChat() {
     photo = photoCard(source); log.append(photo.card); editing(true);
     bubble('assistant', 'Photo added. Tell me the look you want, or tap Auto.'); photo.card.scrollIntoView({ block: 'nearest' });
   };
-  v.querySelectorAll('.vai-ideas button').forEach(b => b.onclick = () => { input.value = b.textContent + ': '; input.focus(); });
+  v.querySelectorAll('.vai-ideas button').forEach(b => b.onclick = () => { input.value = b.textContent + (b.textContent.endsWith(' of') ? ' ' : ': '); input.focus(); });
   v.querySelector('form').onsubmit = async e => {
     e.preventDefault();
     const content = input.value.trim(); if (!content || send.disabled) return;
     input.value = ''; send.disabled = true;
+    const spoken = voiced; voiced = false;
     const mine = bubble('user', content), wait = bubble('assistant', 'Thinking…');
     try {
+      const note = content.match(/^\s*remember( that)?[:,]?\s+(.{3,})/i);
       let edit = null;
+      if (note) { await remember(note[2]); wait.textContent = 'Saved to Memory. You can remove it there any time.'; }
+      else if (!photo && WANTS_IMAGE.test(content)) {
+        wait.textContent = 'Creating your picture…';
+        const out = await call({ mode: 'image', messages: [{ role: 'user', content }] });
+        if (!out.image) throw new Error('No picture came back. Try again.');
+        photo = photoCard(await imageCanvas(out.image)); log.insertBefore(photo.card, wait); editing(true);
+        wait.textContent = 'Here it is. Describe a change of colour or light, or tap Done.';
+      }
+      else {
       if (photo) {
         const text = await ask('edit', [{ role: 'user', content: 'Current settings: ' + JSON.stringify(photo.values) + '. Request: ' + content.slice(0, 500) }]);
         try { edit = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { throw new Error('Try describing the look another way.'); }
@@ -160,8 +243,9 @@ function openChat() {
       } else {
         // A normal question, even while a photo is open.
         chat.push({ role: 'user', content });
-        try { const text = await ask('chat', chat.slice(-10)); chat.push({ role: 'assistant', content: text }); wait.textContent = text; }
+        try { const text = await ask('chat', chat.slice(-10), { memory: memory.map(m => m.note) }); chat.push({ role: 'assistant', content: text }); wait.textContent = text; if (spoken) say(text); }
         catch (err) { chat.pop(); throw err; }
+      }
       }
     } catch (err) { mine.remove(); wait.textContent = err.message; input.value = content; }
     send.disabled = false; log.scrollTop = log.scrollHeight;
@@ -182,7 +266,11 @@ style.textContent = `
 .vai header{display:flex;align-items:center;gap:12px}.vai h2{margin:0;font-size:19px}
 .vai [hidden]{display:none!important}
 .vai button{border:0;border-radius:24px;background:#181a2f;color:#fff;font-weight:600;font-size:14px;font-family:inherit;min-height:42px;padding:0 16px;cursor:pointer}
-.vai header button{width:42px;padding:0;font-size:20px}.vai button:disabled{opacity:.5}
+.vai header [data-x]{width:42px;padding:0;font-size:20px}.vai header [data-memory]{margin-left:auto;font-size:13px}
+.vai .vai-mic{width:46px;flex:none;padding:0;font-size:18px}.vai .vai-mic[aria-pressed=true]{background:#e11d48}
+.vai-memory{position:fixed;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;background:#000a}
+.vai-memory>div{width:100%;max-width:560px;max-height:75dvh;overflow:auto;box-sizing:border-box;padding:18px;border-radius:24px 24px 0 0;background:#14162a;display:grid;gap:10px}
+.vai-memory h3{margin:0}.vai-memory ul{list-style:none;margin:0;padding:0}.vai-memory li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff14}.vai button:disabled{opacity:.5}
 .vai-log{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
 .vai-msg{max-width:86%;padding:11px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:15px;background:#181a2f;align-self:flex-start}
 .vai-msg.user{background:#7c3aed;align-self:flex-end}
