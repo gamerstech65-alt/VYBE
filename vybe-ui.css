@@ -71,3 +71,6 @@ html[data-theme] body #view-profile .pf-admin[hidden]{display:none}
 .vy-sheet>div{width:100%;max-width:460px;padding:18px 20px calc(env(safe-area-inset-bottom) + 16px);border-radius:24px 24px 0 0;background:#14162a;display:grid;gap:4px}
 .vy-sheet label{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #ffffff14}
 .vy-sheet input{width:22px;height:22px;accent-color:#7c3aed}
+
+/* Mic icon matches the camera and send icons */
+html body .chat-mic svg{width:22px;height:22px}
